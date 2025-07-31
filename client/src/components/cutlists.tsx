@@ -459,6 +459,18 @@ export default function Cutlists() {
                     name: "Wall Paneling",
                     icon: Package,
                     description: "Wainscoting or full wall paneling systems"
+                  },
+                  {
+                    id: "faceframes",
+                    name: "Cabinet Face Frames",
+                    icon: Settings,
+                    description: "Face frame rails and stiles for cabinet boxes"
+                  },
+                  {
+                    id: "windowtrim",
+                    name: "Window Trim",
+                    icon: Ruler,
+                    description: "Window casing and apron trim calculations"
                   }
                 ].map((generator) => {
                   const IconComponent = generator.icon;
@@ -651,6 +663,228 @@ export default function Cutlists() {
                 </div>
               )}
 
+              {selectedGenerator === "baseboard" && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Baseboard Trim Configuration</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Room Length (feet) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.roomLength || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomLength: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Room Width (feet) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.roomWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomWidth: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Baseboard Height (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.baseboardHeight || 5.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, baseboardHeight: parseFloat(e.target.value) || 5.5}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Doorway Width (feet)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.doorwayWidth || 3} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorwayWidth: parseFloat(e.target.value) || 3}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Material Thickness</Label>
+                      <Input 
+                        value={generatorParams.thickness || "11/16"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, thickness: e.target.value}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Material</Label>
+                      <Input 
+                        value={generatorParams.material || "Pine"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {selectedGenerator === "paneling" && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Wall Paneling Configuration</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Wall Height (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.wallHeight || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, wallHeight: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Wall Width (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.wallWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, wallWidth: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Panel Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.panelWidth || 12} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, panelWidth: parseFloat(e.target.value) || 12}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Panel Height (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.panelHeight || 24} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, panelHeight: parseFloat(e.target.value) || 24}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Stile Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.stileWidth || 2} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, stileWidth: parseFloat(e.target.value) || 2}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Rail Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.railWidth || 2} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, railWidth: parseFloat(e.target.value) || 2}))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {selectedGenerator === "faceframes" && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Cabinet Face Frame Configuration</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Cabinet Width (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.cabinetWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, cabinetWidth: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Cabinet Height (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.cabinetHeight || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, cabinetHeight: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Number of Doors *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.doorCount || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorCount: parseInt(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Stile Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.stileWidth || 1.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, stileWidth: parseFloat(e.target.value) || 1.5}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Rail Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.railWidth || 1.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, railWidth: parseFloat(e.target.value) || 1.5}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Center Stile Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.centerStileWidth || 1.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, centerStileWidth: parseFloat(e.target.value) || 1.5}))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {selectedGenerator === "windowtrim" && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Window Trim Configuration</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Window Width (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.windowWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, windowWidth: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Window Height (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.windowHeight || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, windowHeight: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Casing Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.casingWidth || 3.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingWidth: parseFloat(e.target.value) || 3.5}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Reveal (inches)</Label>
+                      <Input 
+                        type="number" 
+                        step="0.125"
+                        value={generatorParams.reveal || 0.25} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, reveal: parseFloat(e.target.value) || 0.25}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Apron Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.apronWidth || 3.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, apronWidth: parseFloat(e.target.value) || 3.5}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Material</Label>
+                      <Input 
+                        value={generatorParams.material || "Pine"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="border-t pt-4">
                 <div>
                   <Label>Associate with Job</Label>
@@ -786,6 +1020,168 @@ export default function Cutlists() {
                             thickness: "1/2",
                             quantity: coffersX * coffersY,
                             material: "MDF",
+                          });
+
+                          return cutlist;
+                        }
+                      },
+                      {
+                        id: "baseboard",
+                        name: "Baseboard Trim",
+                        generator: (params: any) => {
+                          const { roomLength, roomWidth, baseboardHeight = 5.5, doorwayWidth = 0 } = params;
+                          const perimeter = (2 * roomLength) + (2 * roomWidth) - doorwayWidth;
+                          const totalLength = perimeter * 1.15; // 15% waste
+                          const piecesNeeded = Math.ceil(totalLength / 8);
+                          
+                          return [{
+                            description: `Baseboard - ${baseboardHeight}" height`,
+                            length: 8,
+                            width: baseboardHeight,
+                            thickness: params.thickness || "11/16",
+                            quantity: piecesNeeded,
+                            material: params.material || "Pine",
+                            notes: `Room perimeter: ${perimeter}', minus doorway: ${doorwayWidth}'`,
+                          }];
+                        }
+                      },
+                      {
+                        id: "paneling",
+                        name: "Wall Paneling",
+                        generator: (params: any) => {
+                          const { wallHeight, wallWidth, panelWidth = 12, panelHeight = 24, stileWidth = 2, railWidth = 2 } = params;
+                          const cutlist = [];
+
+                          const panelsX = Math.floor(wallWidth / panelWidth);
+                          const panelsY = Math.floor(wallHeight / panelHeight);
+                          const totalPanels = panelsX * panelsY;
+
+                          cutlist.push({
+                            description: "Vertical Stiles",
+                            length: panelHeight,
+                            width: stileWidth,
+                            thickness: params.thickness || "3/4",
+                            quantity: (panelsX + 1) * panelsY,
+                            material: params.material || "Hardwood",
+                          });
+
+                          cutlist.push({
+                            description: "Horizontal Rails",
+                            length: panelWidth,
+                            width: railWidth,
+                            thickness: params.thickness || "3/4",
+                            quantity: (panelsY + 1) * panelsX,
+                            material: params.material || "Hardwood",
+                          });
+
+                          cutlist.push({
+                            description: "Wall Panels",
+                            length: panelHeight - (2 * railWidth),
+                            width: panelWidth - (2 * stileWidth),
+                            thickness: params.panelThickness || "1/4",
+                            quantity: totalPanels,
+                            material: params.panelMaterial || "Plywood",
+                          });
+
+                          return cutlist;
+                        }
+                      },
+                      {
+                        id: "faceframes",
+                        name: "Cabinet Face Frames",
+                        generator: (params: any) => {
+                          const { cabinetWidth, cabinetHeight, doorCount = 2, stileWidth = 1.5, railWidth = 1.5, centerStileWidth = 1.5 } = params;
+                          const cutlist = [];
+
+                          // Outer stiles
+                          cutlist.push({
+                            description: "Left Outer Stile",
+                            length: cabinetHeight,
+                            width: stileWidth,
+                            thickness: "3/4",
+                            quantity: 1,
+                            material: params.material || "Hardwood",
+                          });
+
+                          cutlist.push({
+                            description: "Right Outer Stile",
+                            length: cabinetHeight,
+                            width: stileWidth,
+                            thickness: "3/4",
+                            quantity: 1,
+                            material: params.material || "Hardwood",
+                          });
+
+                          // Center stile for two-door cabinets
+                          if (doorCount === 2) {
+                            cutlist.push({
+                              description: "Center Stile",
+                              length: cabinetHeight,
+                              width: centerStileWidth,
+                              thickness: "3/4",
+                              quantity: 1,
+                              material: params.material || "Hardwood",
+                            });
+                          }
+
+                          // Rails
+                          const railLength = cabinetWidth - (2 * stileWidth);
+                          cutlist.push({
+                            description: "Top Rail",
+                            length: railLength,
+                            width: railWidth,
+                            thickness: "3/4",
+                            quantity: 1,
+                            material: params.material || "Hardwood",
+                          });
+
+                          cutlist.push({
+                            description: "Bottom Rail",
+                            length: railLength,
+                            width: railWidth,
+                            thickness: "3/4",
+                            quantity: 1,
+                            material: params.material || "Hardwood",
+                          });
+
+                          return cutlist;
+                        }
+                      },
+                      {
+                        id: "windowtrim",
+                        name: "Window Trim",
+                        generator: (params: any) => {
+                          const { windowWidth, windowHeight, casingWidth = 3.5, reveal = 0.25, apronWidth = 3.5 } = params;
+                          const cutlist = [];
+
+                          // Head casing
+                          cutlist.push({
+                            description: "Head Casing",
+                            length: windowWidth + (2 * casingWidth) + (2 * reveal),
+                            width: casingWidth,
+                            thickness: params.thickness || "11/16",
+                            quantity: 1,
+                            material: params.material || "Pine",
+                          });
+
+                          // Side casings
+                          cutlist.push({
+                            description: "Side Casings",
+                            length: windowHeight + casingWidth + (2 * reveal),
+                            width: casingWidth,
+                            thickness: params.thickness || "11/16",
+                            quantity: 2,
+                            material: params.material || "Pine",
+                          });
+
+                          // Apron
+                          cutlist.push({
+                            description: "Window Apron",
+                            length: windowWidth + (2 * casingWidth),
+                            width: apronWidth,
+                            thickness: params.thickness || "11/16",
+                            quantity: 1,
+                            material: params.material || "Pine",
                           });
 
                           return cutlist;
