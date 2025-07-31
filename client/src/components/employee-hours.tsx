@@ -17,9 +17,15 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle } from "lucide-react";
 import type { Employee, TimeEntry, Job } from "@shared/schema";
 import { JobLocationManager } from "./job-location-manager";
+import { useLanguage } from "@/hooks/use-language";
+import { t } from "@/lib/translations";
 
 export default function EmployeeHours() {
   const { toast } = useToast();
+  const { language, isAdmin } = useLanguage();
+  
+  // Admin mode always shows English, employee mode shows selected language
+  const displayLang = isAdmin ? 'en' : language;
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
   const [selectedJobId, setSelectedJobId] = useState<string>("");
   const [manualEntry, setManualEntry] = useState({
@@ -334,8 +340,8 @@ export default function EmployeeHours() {
   const handleClockIn = async () => {
     if (!selectedEmployeeId) {
       toast({
-        title: "Select Employee",
-        description: "Please select an employee to clock in.",
+        title: t("selectEmployeeToClock", displayLang),
+        description: t("selectEmployeeToClock", displayLang),
         variant: "destructive",
       });
       return;
@@ -362,15 +368,21 @@ export default function EmployeeHours() {
         
         if (distance > geofenceRadius) {
           toast({
-            title: "Location Alert",
-            description: `You appear to be ${Math.round(distance)}m from the job site (${selectedJob.jobAddress}). Expected within ${geofenceRadius}m.`,
+            title: t("locationAlert", displayLang),
+            description: t("outsideJobSite", displayLang, {
+              distance: Math.round(distance).toString(),
+              address: selectedJob.jobAddress || '',
+              radius: geofenceRadius.toString()
+            }),
             variant: "destructive",
           });
           // Still allow clock in but with warning
         } else {
           toast({
-            title: "Location Verified",
-            description: `You are at the correct job site (${Math.round(distance)}m from center).`,
+            title: t("locationVerified", displayLang),
+            description: t("atCorrectJobSite", displayLang, {
+              distance: Math.round(distance).toString()
+            }),
           });
         }
       }
@@ -564,24 +576,24 @@ export default function EmployeeHours() {
     <div className="space-y-6">
       <Tabs defaultValue="timeclock" className="w-full">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="timeclock">Time Clock</TabsTrigger>
-          <TabsTrigger value="records">Time Records</TabsTrigger>
-          <TabsTrigger value="export">Payroll Export</TabsTrigger>
-          <TabsTrigger value="geofencing">Job Locations</TabsTrigger>
+          <TabsTrigger value="timeclock">{t("timeClock", displayLang)}</TabsTrigger>
+          <TabsTrigger value="records">{t("timeRecords", displayLang)}</TabsTrigger>
+          <TabsTrigger value="export">{t("payrollExport", displayLang)}</TabsTrigger>
+          <TabsTrigger value="geofencing">{t("jobLocations", displayLang)}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="timeclock" className="space-y-6">
           {/* Clock In/Out Section */}
           <Card>
         <CardContent className="p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Clock In/Out</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t("quickClockInOut", displayLang)}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-4">
               <div>
-                <Label htmlFor="employee-select">Employee</Label>
+                <Label htmlFor="employee-select">{t("employee", displayLang)}</Label>
                 <Select value={selectedEmployeeId} onValueChange={setSelectedEmployeeId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Employee" />
+                    <SelectValue placeholder={t("selectEmployee", displayLang)} />
                   </SelectTrigger>
                   <SelectContent>
                     {employees.map((employee) => (
@@ -593,10 +605,10 @@ export default function EmployeeHours() {
                 </Select>
               </div>
               <div>
-                <Label htmlFor="job-select">Job *</Label>
+                <Label htmlFor="job-select">{t("job", displayLang)} *</Label>
                 <Select value={selectedJobId} onValueChange={setSelectedJobId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Job (Required)" />
+                    <SelectValue placeholder={t("selectJob", displayLang)} />
                   </SelectTrigger>
                   <SelectContent>
                     {jobs.map((job) => (
@@ -621,7 +633,7 @@ export default function EmployeeHours() {
                   className="flex-1 bg-success hover:bg-green-600"
                 >
                   <Play size={16} className="mr-2" />
-                  Clock In
+                  {t("clockIn", displayLang)}
                 </Button>
                 <Button 
                   onClick={handleClockOut} 
@@ -629,17 +641,17 @@ export default function EmployeeHours() {
                   className="flex-1 bg-error hover:bg-red-600"
                 >
                   <Square size={16} className="mr-2" />
-                  Clock Out
+                  {t("clockOut", displayLang)}
                 </Button>
               </div>
             </div>
             
             <div className="md:col-span-2">
               <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-sm font-medium text-gray-900 mb-3">Currently Clocked In</h3>
+                <h3 className="text-sm font-medium text-gray-900 mb-3">{t("currentlyClockedIn", displayLang)}</h3>
                 <div className="space-y-2">
                   {activeEntries.length === 0 ? (
-                    <p className="text-sm text-gray-500">No employees currently clocked in</p>
+                    <p className="text-sm text-gray-500">{t("noEmployeesClockedIn", displayLang)}</p>
                   ) : (
                     activeEntries.map((entry) => {
                       const job = jobs.find(j => j.id === entry.jobId);
@@ -668,7 +680,7 @@ export default function EmployeeHours() {
                             </div>
                           </div>
                           <span className="text-sm text-gray-600">
-                            Started: {new Date(entry.clockIn).toLocaleTimeString()} ({formatDuration(entry.clockIn)})
+                            {t("started", displayLang)}: {new Date(entry.clockIn).toLocaleTimeString()} ({formatDuration(entry.clockIn)})
                           </span>
                         </div>
                       );
@@ -685,18 +697,18 @@ export default function EmployeeHours() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card>
           <CardContent className="p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Today's Summary</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">{t("todaysSummary", displayLang)}</h3>
             <div className="space-y-3">
               <div className="flex justify-between">
-                <span className="text-gray-600">Total Hours:</span>
+                <span className="text-gray-600">{t("totalHours", displayLang)}:</span>
                 <span className="font-semibold">{totalHoursToday.toFixed(1)}h</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Active Employees:</span>
+                <span className="text-gray-600">{t("activeEmployees", displayLang)}:</span>
                 <span className="font-semibold">{activeEmployeesCount}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Avg Hours/Employee:</span>
+                <span className="text-gray-600">{t("avgHoursPerEmployee", displayLang)}:</span>
                 <span className="font-semibold">{avgHoursPerEmployee.toFixed(1)}h</span>
               </div>
             </div>

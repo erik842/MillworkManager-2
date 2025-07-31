@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { Hammer, Clock, Folder, ListChecks, Wrench, Bell, User } from "lucide-react";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useLanguage } from "@/hooks/use-language";
+import { t } from "@/lib/translations";
 import EmployeeHours from "@/components/employee-hours";
 import JobFolders from "@/components/job-folders";
 import Cutlists from "@/components/cutlists";
@@ -7,12 +10,16 @@ import Shop from "@/components/shop";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("hours");
+  const { language, isAdmin } = useLanguage();
+  
+  // Admin mode always shows English, employee mode shows selected language
+  const displayLang = isAdmin ? 'en' : language;
 
   const tabs = [
-    { id: "hours", label: "Time Sheets", icon: Clock, component: EmployeeHours },
-    { id: "jobs", label: "Job Folders", icon: Folder, component: JobFolders },
-    { id: "shop", label: "Shop", icon: Wrench, component: Shop },
-    { id: "cutlists", label: "Cutlists", icon: ListChecks, component: Cutlists },
+    { id: "hours", label: t("timeTracking", displayLang), icon: Clock, component: EmployeeHours },
+    { id: "jobs", label: t("jobFolders", displayLang), icon: Folder, component: JobFolders },
+    { id: "shop", label: t("shop", displayLang), icon: Wrench, component: Shop },
+    { id: "cutlists", label: t("cutlists", displayLang), icon: ListChecks, component: Cutlists },
   ];
 
   const ActiveComponent = tabs.find(tab => tab.id === activeTab)?.component || EmployeeHours;
@@ -36,6 +43,7 @@ export default function Home() {
             </div>
             
             <div className="flex items-center space-x-4">
+              <LanguageSwitcher />
               <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
                 <Bell size={20} />
               </button>
@@ -45,7 +53,7 @@ export default function Home() {
                 </div>
                 <div className="hidden sm:block">
                   <p className="text-sm font-medium text-gray-900">John Davis</p>
-                  <p className="text-xs text-gray-600">Administrator</p>
+                  <p className="text-xs text-gray-600">{isAdmin ? "Administrator" : "Funcionário"}</p>
                 </div>
               </div>
             </div>

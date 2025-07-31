@@ -7,11 +7,16 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 ## Recent Changes
 
 - **January 31, 2025**: Major system expansion completed:
-  - ✅ Enhanced timesheet functionality with multi-tab interface (Time Clock, Records, Payroll Export)
+  - ✅ Enhanced timesheet functionality with multi-tab interface (Time Clock, Records, Payroll Export, Job Locations)
   - ✅ Comprehensive geolocation tracking for employee punch in/out with automatic address lookup
   - ✅ Automatic 30-minute lunch deduction system with admin-only override capability
   - ✅ Enhanced time records display with location data and working hours calculations
   - ✅ Admin lunch management dashboard for payroll accuracy
+  - ✅ Comprehensive job location management with geofencing capabilities
+  - ✅ Real-time distance calculation and geofence alerts during clock in/out
+  - ✅ Visual indicators for employees outside job geofence areas
+  - ✅ Complete multilingual support (Portuguese/English) with admin/employee language modes
+  - ✅ Language switcher with admin mode toggle for Brazilian employees
   - ✅ Comprehensive job folder management with detailed tabs (Overview, Schedule, Contacts, Plans, Costs, Tasks)
   - ✅ Shop management system with materials inventory, requests, and scheduling
   - ✅ Advanced cutlist generation with algorithmic capabilities for common millwork (doors, crown, coffered ceilings, baseboards, paneling)
@@ -24,9 +29,12 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 
 - **Communication style**: Simple, everyday language
 - **Business focus**: Interior millwork company operations
+- **Team composition**: Brazilian employees who speak Portuguese as primary language
+- **Language requirements**: Employees use Portuguese interface, admin reviews in English
 - **Key priorities**: Payroll integration, comprehensive job tracking, shop management, intelligent cutlist generation
 - **Integration needs**: External payroll systems (BizChecks mentioned), spreadsheet exports for payroll
 - **Administrative control**: Lunch deductions require admin approval to prevent abuse and ensure payroll accuracy
+- **Geolocation requirements**: Job site location tracking with geofencing alerts for accurate time tracking
 
 ## System Architecture
 
