@@ -28,6 +28,7 @@ export const jobs = pgTable("jobs", {
   jobNumber: text("job_number").notNull().unique(),
   name: text("name").notNull(),
   client: text("client").notNull(),
+  builder: text("builder"),
   status: text("status").notNull().default("active"), // active, completed, on_hold
   budget: decimal("budget", { precision: 12, scale: 2 }),
   actualCost: decimal("actual_cost", { precision: 12, scale: 2 }),

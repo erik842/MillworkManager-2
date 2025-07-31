@@ -92,6 +92,7 @@ export class MemStorage implements IStorage {
     const employee: Employee = {
       ...insertEmployee,
       id,
+      isActive: insertEmployee.isActive ?? true,
       createdAt: new Date(),
     };
     this.employees.set(id, employee);
@@ -134,6 +135,9 @@ export class MemStorage implements IStorage {
     const timeEntry: TimeEntry = {
       ...insertTimeEntry,
       id,
+      description: insertTimeEntry.description ?? null,
+      jobId: insertTimeEntry.jobId ?? null,
+      clockOut: insertTimeEntry.clockOut ?? null,
       totalHours,
       createdAt: new Date(),
     };
@@ -214,6 +218,7 @@ export class MemStorage implements IStorage {
       ...insertJob,
       id,
       jobNumber,
+      builder: insertJob.builder ?? null,
       createdAt: new Date(),
       completedDate: null,
       actualCost: null,
@@ -249,6 +254,12 @@ export class MemStorage implements IStorage {
     const cutlist: Cutlist = {
       ...insertCutlist,
       id,
+      status: insertCutlist.status ?? "draft",
+      totalPieces: insertCutlist.totalPieces ?? 0,
+      completedPieces: insertCutlist.completedPieces ?? 0,
+      estimatedWaste: insertCutlist.estimatedWaste ?? null,
+      sheetCount: insertCutlist.sheetCount ?? null,
+      boardFeet: insertCutlist.boardFeet ?? null,
       createdAt: new Date(),
     };
     this.cutlists.set(id, cutlist);
@@ -276,6 +287,12 @@ export class MemStorage implements IStorage {
     const item: CutlistItem = {
       ...insertItem,
       id,
+      length: insertItem.length ?? null,
+      width: insertItem.width ?? null,
+      thickness: insertItem.thickness ?? null,
+      grainDirection: insertItem.grainDirection ?? null,
+      notes: insertItem.notes ?? null,
+      status: insertItem.status ?? "pending",
       createdAt: new Date(),
     };
     this.cutlistItems.set(id, item);

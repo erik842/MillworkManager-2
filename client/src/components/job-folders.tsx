@@ -25,6 +25,7 @@ export default function JobFolders() {
   const [newJob, setNewJob] = useState({
     name: "",
     client: "",
+    builder: "",
     dueDate: "",
     budget: "",
     jobAddress: "",
@@ -86,6 +87,7 @@ export default function JobFolders() {
       setNewJob({
         name: "",
         client: "",
+        builder: "",
         dueDate: "",
         budget: "",
         jobAddress: "",
@@ -152,7 +154,8 @@ export default function JobFolders() {
   const filteredJobs = jobs.filter((job) => {
     const matchesSearch = job.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         job.jobNumber.toLowerCase().includes(searchTerm.toLowerCase());
+                         job.jobNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (job.builder && job.builder.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesStatus = statusFilter === "all" || job.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -223,6 +226,12 @@ export default function JobFolders() {
                     <span className="text-gray-600">Client:</span>
                     <span className="font-medium">{job.client}</span>
                   </div>
+                  {job.builder && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Builder:</span>
+                      <span className="font-medium">{job.builder}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Due Date:</span>
                     <span className="font-medium">
@@ -296,6 +305,16 @@ export default function JobFolders() {
                   placeholder="Client name..."
                   value={newJob.client}
                   onChange={(e) => setNewJob(prev => ({ ...prev, client: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="job-builder">Builder</Label>
+                <Input
+                  id="job-builder"
+                  type="text"
+                  placeholder="Builder/contractor name..."
+                  value={newJob.builder}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, builder: e.target.value }))}
                 />
               </div>
               <div>
@@ -400,6 +419,16 @@ export default function JobFolders() {
                         Job Information
                       </h4>
                       <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Client:</span>
+                          <span>{selectedJob.client}</span>
+                        </div>
+                        {selectedJob.builder && (
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Builder:</span>
+                            <span>{selectedJob.builder}</span>
+                          </div>
+                        )}
                         <div className="flex justify-between">
                           <span className="text-gray-600">Address:</span>
                           <span>{selectedJob.jobAddress || "Not set"}</span>
