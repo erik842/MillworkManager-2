@@ -431,10 +431,10 @@ export default function Cutlists() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[
                   {
-                    id: "doors",
-                    name: "Cabinet Doors",
+                    id: "doorinstall",
+                    name: "Door Installation",
                     icon: Home,
-                    description: "Frame and panel doors with rails, stiles, and panels"
+                    description: "Standard door hanging with casing and trim"
                   },
                   {
                     id: "crown",
@@ -498,9 +498,9 @@ export default function Cutlists() {
             </TabsContent>
 
             <TabsContent value="configure" className="space-y-4">
-              {selectedGenerator === "doors" && (
+              {selectedGenerator === "doorinstall" && (
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Cabinet Door Configuration</h3>
+                  <h3 className="text-lg font-semibold">Door Installation Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Number of Doors *</Label>
@@ -527,42 +527,41 @@ export default function Cutlists() {
                       />
                     </div>
                     <div>
-                      <Label>Stile Width (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.stileWidth || 2.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, stileWidth: parseFloat(e.target.value) || 2.5}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Rail Width (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.railWidth || 2.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, railWidth: parseFloat(e.target.value) || 2.5}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Panel Inset (inches)</Label>
+                      <Label>Wall Thickness (inches)</Label>
                       <Input 
                         type="number" 
                         step="0.125"
-                        value={generatorParams.panelInset || 0.375} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, panelInset: parseFloat(e.target.value) || 0.375}))}
+                        value={generatorParams.wallThickness || 4.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, wallThickness: parseFloat(e.target.value) || 4.5}))}
                       />
                     </div>
                     <div>
-                      <Label>Frame Material</Label>
+                      <Label>Casing Width (inches)</Label>
                       <Input 
-                        value={generatorParams.material || "Hardwood"} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
+                        type="number" 
+                        value={generatorParams.casingWidth || 3.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingWidth: parseFloat(e.target.value) || 3.5}))}
                       />
                     </div>
                     <div>
-                      <Label>Panel Material</Label>
+                      <Label>Jamb Material Thickness</Label>
                       <Input 
-                        value={generatorParams.panelMaterial || "Plywood"} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, panelMaterial: e.target.value}))}
+                        value={generatorParams.jambThickness || "11/16"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, jambThickness: e.target.value}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Jamb Material</Label>
+                      <Input 
+                        value={generatorParams.jambMaterial || "Pine"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, jambMaterial: e.target.value}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Casing Material</Label>
+                      <Input 
+                        value={generatorParams.casingMaterial || "Pine"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingMaterial: e.target.value}))}
                       />
                     </div>
                   </div>
@@ -912,56 +911,63 @@ export default function Cutlists() {
                   onClick={async () => {
                     const generator = [
                       {
-                        id: "doors",
-                        name: "Cabinet Doors",
+                        id: "doorinstall",
+                        name: "Door Installation",
                         generator: (params: any) => {
-                          const { doorCount, doorWidth, doorHeight, stileWidth = 2.5, railWidth = 2.5, panelInset = 0.375 } = params;
+                          const { doorCount, doorWidth, doorHeight, wallThickness = 4.5, casingWidth = 3.5 } = params;
                           const cutlist = [];
 
                           for (let i = 1; i <= doorCount; i++) {
-                            cutlist.push(
-                              {
-                                description: `Door ${i} - Left Stile`,
-                                length: doorHeight,
-                                width: stileWidth,
-                                thickness: "3/4",
-                                quantity: 1,
-                                material: params.material || "Hardwood",
-                              },
-                              {
-                                description: `Door ${i} - Right Stile`,
-                                length: doorHeight,
-                                width: stileWidth,
-                                thickness: "3/4",
-                                quantity: 1,
-                                material: params.material || "Hardwood",
-                              },
-                              {
-                                description: `Door ${i} - Top Rail`,
-                                length: doorWidth - (2 * stileWidth),
-                                width: railWidth,
-                                thickness: "3/4",
-                                quantity: 1,
-                                material: params.material || "Hardwood",
-                              },
-                              {
-                                description: `Door ${i} - Bottom Rail`,
-                                length: doorWidth - (2 * stileWidth),
-                                width: railWidth,
-                                thickness: "3/4",
-                                quantity: 1,
-                                material: params.material || "Hardwood",
-                              },
-                              {
-                                description: `Door ${i} - Panel`,
-                                length: doorHeight - (2 * railWidth) - (2 * panelInset),
-                                width: doorWidth - (2 * stileWidth) - (2 * panelInset),
-                                thickness: "1/4",
-                                quantity: 1,
-                                material: params.panelMaterial || "Plywood",
-                              }
-                            );
+                            // Door jambs
+                            cutlist.push({
+                              description: `Door ${i} - Head Jamb`,
+                              length: doorWidth,
+                              width: wallThickness,
+                              thickness: params.jambThickness || "11/16",
+                              quantity: 1,
+                              material: params.jambMaterial || "Pine",
+                            });
+
+                            cutlist.push({
+                              description: `Door ${i} - Side Jambs`,
+                              length: doorHeight + 1, // Allow for adjustments
+                              width: wallThickness,
+                              thickness: params.jambThickness || "11/16",
+                              quantity: 2,
+                              material: params.jambMaterial || "Pine",
+                            });
+
+                            // Door casing (both sides)
+                            cutlist.push({
+                              description: `Door ${i} - Head Casing`,
+                              length: doorWidth + (2 * casingWidth) + 2, // Extra for miters
+                              width: casingWidth,
+                              thickness: params.jambThickness || "11/16",
+                              quantity: 2, // Both sides of door
+                              material: params.casingMaterial || "Pine",
+                            });
+
+                            cutlist.push({
+                              description: `Door ${i} - Side Casing`,
+                              length: doorHeight + casingWidth + 2, // Extra for miters
+                              width: casingWidth,
+                              thickness: params.jambThickness || "11/16",
+                              quantity: 4, // Two per side, both sides of door
+                              material: params.casingMaterial || "Pine",
+                            });
+
+                            // Door stops
+                            cutlist.push({
+                              description: `Door ${i} - Door Stops`,
+                              length: 8, // Standard 8-foot length, cut to fit
+                              width: 0.5,
+                              thickness: 0.25,
+                              quantity: 3, // Head and two sides
+                              material: params.jambMaterial || "Pine",
+                              notes: "Cut to fit door opening",
+                            });
                           }
+
                           return cutlist;
                         }
                       },
