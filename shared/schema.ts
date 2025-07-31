@@ -357,3 +357,30 @@ export const insertJobPhotoSchema = createInsertSchema(jobPhotos).omit({
 
 export type JobPhoto = typeof jobPhotos.$inferSelect;
 export type InsertJobPhoto = z.infer<typeof insertJobPhotoSchema>;
+
+// Employee Schedule for planning and coordination
+export const employeeSchedule = pgTable("employee_schedule", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull().references(() => employees.id),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  scheduleDate: timestamp("schedule_date").notNull(),
+  startTime: text("start_time").notNull(), // HH:MM format
+  endTime: text("end_time").notNull(), // HH:MM format
+  estimatedHours: decimal("estimated_hours", { precision: 5, scale: 2 }),
+  taskDescription: text("task_description"),
+  priority: text("priority").notNull().default("normal"), // urgent, high, normal, low
+  status: text("status").notNull().default("scheduled"), // scheduled, confirmed, in_progress, completed, cancelled
+  notes: text("notes"),
+  createdBy: varchar("created_by").notNull().references(() => employees.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertEmployeeScheduleSchema = createInsertSchema(employeeSchedule).omit({ 
+  id: true, 
+  createdAt: true,
+  updatedAt: true
+});
+
+export type EmployeeSchedule = typeof employeeSchedule.$inferSelect;
+export type InsertEmployeeSchedule = z.infer<typeof insertEmployeeScheduleSchema>;

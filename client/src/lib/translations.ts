@@ -34,8 +34,6 @@ export const translations = {
     // Manual Entry
     manualTimeEntry: "Manual Time Entry",
     date: "Date",
-    startTime: "Start Time",
-    endTime: "End Time",
     description: "Description",
     addEntry: "Add Entry",
     
@@ -119,7 +117,42 @@ export const translations = {
     noPhotosYet: "No photos uploaded yet. Upload your first photo to document work progress.",
     markForSocialMedia: "Mark for Social Media",
     posted: "Posted",
-    notPosted: "Not Posted"
+    notPosted: "Not Posted",
+    
+    // Employee Scheduling
+    employeeScheduling: "Employee Scheduling",
+    scheduleEmployee: "Schedule Employee",
+    viewSchedule: "View Schedule",
+    weekView: "Week View",
+    monthView: "Month View",
+    scheduleDate: "Schedule Date",
+    startTime: "Start Time",
+    endTime: "End Time",
+    estimatedHours: "Estimated Hours",
+    taskDescription: "Task Description",
+    priority: "Priority",
+    urgent: "Urgent",
+    high: "High",
+    normal: "Normal",
+    low: "Low",
+    status: "Status",
+    scheduled: "Scheduled",
+    confirmed: "Confirmed",
+    inProgress: "In Progress",
+    cancelled: "Cancelled",
+    notes: "Notes",
+    createSchedule: "Create Schedule",
+    updateSchedule: "Update Schedule",
+    deleteSchedule: "Delete Schedule",
+    noSchedulesFound: "No schedules found for the selected period",
+    scheduleCreated: "Schedule created successfully",
+    scheduleUpdated: "Schedule updated successfully",
+    scheduleDeleted: "Schedule deleted successfully",
+    managerView: "Manager View",
+    employeeView: "Employee View",
+    upcomingAssignments: "Upcoming Assignments",
+    todaysSchedule: "Today's Schedule",
+    thisWeeksSchedule: "This Week's Schedule"
   },
   
   pt: {
@@ -157,8 +190,6 @@ export const translations = {
     // Manual Entry
     manualTimeEntry: "Entrada Manual de Tempo",
     date: "Data",
-    startTime: "Hora de Início",
-    endTime: "Hora de Fim",
     description: "Descrição",
     addEntry: "Adicionar Entrada",
     
@@ -242,7 +273,42 @@ export const translations = {
     noPhotosYet: "Nenhuma foto enviada ainda. Envie sua primeira foto para documentar o progresso do trabalho.",
     markForSocialMedia: "Marcar para Redes Sociais",
     posted: "Publicado",
-    notPosted: "Não Publicado"
+    notPosted: "Não Publicado",
+    
+    // Employee Scheduling
+    employeeScheduling: "Agendamento de Funcionários",
+    scheduleEmployee: "Agendar Funcionário",
+    viewSchedule: "Ver Agenda",
+    weekView: "Visualização Semanal",
+    monthView: "Visualização Mensal",
+    scheduleDate: "Data do Agendamento",
+    startTime: "Hora de Início",
+    endTime: "Hora de Término",
+    estimatedHours: "Horas Estimadas",
+    taskDescription: "Descrição da Tarefa",
+    priority: "Prioridade",
+    urgent: "Urgente",
+    high: "Alta",
+    normal: "Normal",
+    low: "Baixa",
+    status: "Status",
+    scheduled: "Agendado",
+    confirmed: "Confirmado",
+    inProgress: "Em Andamento",
+    cancelled: "Cancelado",
+    notes: "Observações",
+    createSchedule: "Criar Agendamento",
+    updateSchedule: "Atualizar Agendamento",
+    deleteSchedule: "Deletar Agendamento",
+    noSchedulesFound: "Nenhum agendamento encontrado para o período selecionado",
+    scheduleCreated: "Agendamento criado com sucesso",
+    scheduleUpdated: "Agendamento atualizado com sucesso",
+    scheduleDeleted: "Agendamento deletado com sucesso",
+    managerView: "Visualização de Gerente",
+    employeeView: "Visualização de Funcionário",
+    upcomingAssignments: "Próximas Tarefas",
+    todaysSchedule: "Agenda de Hoje",
+    thisWeeksSchedule: "Agenda desta Semana"
   }
 };
 

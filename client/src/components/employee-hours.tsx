@@ -18,6 +18,7 @@ import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, E
 import type { Employee, TimeEntry, Job } from "@shared/schema";
 import { JobLocationManager } from "./job-location-manager";
 import { WorkPhotos } from "./work-photos";
+import { EmployeeScheduling } from "./employee-scheduling";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
 
@@ -576,11 +577,12 @@ export default function EmployeeHours() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="timeclock" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="timeclock">{t("timeClock", displayLang)}</TabsTrigger>
           <TabsTrigger value="records">{t("timeRecords", displayLang)}</TabsTrigger>
           <TabsTrigger value="export">{t("payrollExport", displayLang)}</TabsTrigger>
           <TabsTrigger value="photos">{t("workPhotos", displayLang)}</TabsTrigger>
+          <TabsTrigger value="schedule">{t("employeeScheduling", displayLang)}</TabsTrigger>
           <TabsTrigger value="geofencing">{t("jobLocations", displayLang)}</TabsTrigger>
         </TabsList>
 
@@ -1144,6 +1146,10 @@ export default function EmployeeHours() {
 
         <TabsContent value="photos">
           <WorkPhotos />
+        </TabsContent>
+
+        <TabsContent value="schedule" className="space-y-6">
+          <EmployeeScheduling />
         </TabsContent>
 
         <TabsContent value="geofencing" className="space-y-6">

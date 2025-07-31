@@ -7,7 +7,8 @@ import {
   insertJobSchema, 
   insertCutlistSchema,
   insertCutlistItemSchema,
-  insertJobPhotoSchema
+  insertJobPhotoSchema,
+  insertEmployeeScheduleSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -411,6 +412,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting job photo:", error);
       res.status(500).json({ error: "Failed to delete job photo" });
+    }
+  });
+
+  // Employee schedule routes
+  app.get("/api/employee-schedules", async (req, res) => {
+    try {
+      const { employeeId, startDate, endDate } = req.query;
+      const schedules = await storage.getEmployeeSchedules(
+        employeeId as string, 
+        startDate as string, 
+        endDate as string
+      );
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching employee schedules:", error);
+      res.status(500).json({ error: "Failed to fetch employee schedules" });
+    }
+  });
+
+  app.post("/api/employee-schedules", async (req, res) => {
+    try {
+      const result = insertEmployeeScheduleSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const schedule = await storage.createEmployeeSchedule(result.data);
+      res.status(201).json(schedule);
+    } catch (error) {
+      console.error("Error creating employee schedule:", error);
+      res.status(500).json({ error: "Failed to create employee schedule" });
+    }
+  });
+
+  app.patch("/api/employee-schedules/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const schedule = await storage.updateEmployeeSchedule(id, req.body);
+      
+      if (!schedule) {
+        return res.status(404).json({ error: "Schedule not found" });
+      }
+      
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error updating employee schedule:", error);
+      res.status(500).json({ error: "Failed to update employee schedule" });
+    }
+  });
+
+  app.delete("/api/employee-schedules/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteEmployeeSchedule(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Schedule not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting employee schedule:", error);
+      res.status(500).json({ error: "Failed to delete employee schedule" });
+    }
+  });
+
+  app.get("/api/jobs/:jobId/schedules", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const schedules = await storage.getJobSchedules(jobId);
+      res.json(schedules);
+    } catch (error) {
+      console.error("Error fetching job schedules:", error);
+      res.status(500).json({ error: "Failed to fetch job schedules" });
     }
   });
 

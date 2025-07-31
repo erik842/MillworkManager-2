@@ -10,7 +10,9 @@ import {
   type CutlistItem,
   type InsertCutlistItem,
   type JobPhoto,
-  type InsertJobPhoto
+  type InsertJobPhoto,
+  type EmployeeSchedule,
+  type InsertEmployeeSchedule
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -53,6 +55,14 @@ export interface IStorage {
   createJobPhoto(photo: InsertJobPhoto): Promise<JobPhoto>;
   updateJobPhoto(id: string, photo: Partial<JobPhoto>): Promise<JobPhoto | undefined>;
   deleteJobPhoto(id: string): Promise<boolean>;
+
+  // Employee schedule methods
+  getEmployeeSchedules(employeeId?: string, startDate?: string, endDate?: string): Promise<EmployeeSchedule[]>;
+  getEmployeeSchedule(id: string): Promise<EmployeeSchedule | undefined>;
+  createEmployeeSchedule(schedule: InsertEmployeeSchedule): Promise<EmployeeSchedule>;
+  updateEmployeeSchedule(id: string, schedule: Partial<EmployeeSchedule>): Promise<EmployeeSchedule | undefined>;
+  deleteEmployeeSchedule(id: string): Promise<boolean>;
+  getJobSchedules(jobId: string): Promise<EmployeeSchedule[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -62,6 +72,7 @@ export class MemStorage implements IStorage {
   private cutlists: Map<string, Cutlist>;
   private cutlistItems: Map<string, CutlistItem>;
   private jobPhotos: Map<string, JobPhoto>;
+  private employeeSchedules: Map<string, EmployeeSchedule>;
   private jobCounter: number;
 
   constructor() {
@@ -71,6 +82,7 @@ export class MemStorage implements IStorage {
     this.cutlists = new Map();
     this.cutlistItems = new Map();
     this.jobPhotos = new Map();
+    this.employeeSchedules = new Map();
     this.jobCounter = 1;
 
     // Initialize with some default employees
@@ -487,6 +499,66 @@ export class MemStorage implements IStorage {
 
   async deleteJobPhoto(id: string): Promise<boolean> {
     return this.jobPhotos.delete(id);
+  }
+
+  // Employee schedule methods
+  async getEmployeeSchedules(employeeId?: string, startDate?: string, endDate?: string): Promise<EmployeeSchedule[]> {
+    let schedules = Array.from(this.employeeSchedules.values());
+    
+    if (employeeId) {
+      schedules = schedules.filter(schedule => schedule.employeeId === employeeId);
+    }
+    
+    if (startDate && endDate) {
+      schedules = schedules.filter(schedule => {
+        const scheduleDate = new Date(schedule.scheduleDate).toISOString().split('T')[0];
+        return scheduleDate >= startDate && scheduleDate <= endDate;
+      });
+    }
+    
+    return schedules.sort((a, b) => new Date(a.scheduleDate).getTime() - new Date(b.scheduleDate).getTime());
+  }
+
+  async getEmployeeSchedule(id: string): Promise<EmployeeSchedule | undefined> {
+    return this.employeeSchedules.get(id);
+  }
+
+  async createEmployeeSchedule(insertSchedule: InsertEmployeeSchedule): Promise<EmployeeSchedule> {
+    const id = randomUUID();
+    const schedule: EmployeeSchedule = {
+      ...insertSchedule,
+      id,
+      estimatedHours: insertSchedule.estimatedHours ?? null,
+      taskDescription: insertSchedule.taskDescription ?? null,
+      notes: insertSchedule.notes ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.employeeSchedules.set(id, schedule);
+    return schedule;
+  }
+
+  async updateEmployeeSchedule(id: string, updates: Partial<EmployeeSchedule>): Promise<EmployeeSchedule | undefined> {
+    const schedule = this.employeeSchedules.get(id);
+    if (!schedule) return undefined;
+
+    const updated = { 
+      ...schedule, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.employeeSchedules.set(id, updated);
+    return updated;
+  }
+
+  async deleteEmployeeSchedule(id: string): Promise<boolean> {
+    return this.employeeSchedules.delete(id);
+  }
+
+  async getJobSchedules(jobId: string): Promise<EmployeeSchedule[]> {
+    return Array.from(this.employeeSchedules.values())
+      .filter(schedule => schedule.jobId === jobId)
+      .sort((a, b) => new Date(a.scheduleDate).getTime() - new Date(b.scheduleDate).getTime());
   }
 }
 
