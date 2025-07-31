@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle } from "lucide-react";
 import type { Employee, TimeEntry, Job } from "@shared/schema";
 import { JobLocationManager } from "./job-location-manager";
+import { WorkPhotos } from "./work-photos";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
 
@@ -575,10 +576,11 @@ export default function EmployeeHours() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="timeclock" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="timeclock">{t("timeClock", displayLang)}</TabsTrigger>
           <TabsTrigger value="records">{t("timeRecords", displayLang)}</TabsTrigger>
           <TabsTrigger value="export">{t("payrollExport", displayLang)}</TabsTrigger>
+          <TabsTrigger value="photos">{t("workPhotos", displayLang)}</TabsTrigger>
           <TabsTrigger value="geofencing">{t("jobLocations", displayLang)}</TabsTrigger>
         </TabsList>
 
@@ -1138,6 +1140,10 @@ export default function EmployeeHours() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="photos">
+          <WorkPhotos />
         </TabsContent>
 
         <TabsContent value="geofencing" className="space-y-6">

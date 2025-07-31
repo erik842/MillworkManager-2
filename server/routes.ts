@@ -6,7 +6,8 @@ import {
   insertTimeEntrySchema, 
   insertJobSchema, 
   insertCutlistSchema,
-  insertCutlistItemSchema 
+  insertCutlistItemSchema,
+  insertJobPhotoSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -351,6 +352,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error) {
       res.status(500).json({ message: "Failed to export timesheet" });
+    }
+  });
+
+  // Job photo routes
+  app.get("/api/job-photos", async (req, res) => {
+    try {
+      const { jobId } = req.query;
+      const photos = await storage.getJobPhotos(jobId as string);
+      res.json(photos);
+    } catch (error) {
+      console.error("Error fetching job photos:", error);
+      res.status(500).json({ error: "Failed to fetch job photos" });
+    }
+  });
+
+  app.post("/api/job-photos", async (req, res) => {
+    try {
+      const result = insertJobPhotoSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const photo = await storage.createJobPhoto(result.data);
+      res.status(201).json(photo);
+    } catch (error) {
+      console.error("Error creating job photo:", error);
+      res.status(500).json({ error: "Failed to create job photo" });
+    }
+  });
+
+  app.patch("/api/job-photos/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const photo = await storage.updateJobPhoto(id, req.body);
+      
+      if (!photo) {
+        return res.status(404).json({ error: "Photo not found" });
+      }
+      
+      res.json(photo);
+    } catch (error) {
+      console.error("Error updating job photo:", error);
+      res.status(500).json({ error: "Failed to update job photo" });
+    }
+  });
+
+  app.delete("/api/job-photos/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteJobPhoto(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Photo not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting job photo:", error);
+      res.status(500).json({ error: "Failed to delete job photo" });
     }
   });
 

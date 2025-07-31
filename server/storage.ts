@@ -8,7 +8,9 @@ import {
   type Cutlist,
   type InsertCutlist,
   type CutlistItem,
-  type InsertCutlistItem
+  type InsertCutlistItem,
+  type JobPhoto,
+  type InsertJobPhoto
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -44,6 +46,13 @@ export interface IStorage {
   getCutlistItems(cutlistId: string): Promise<CutlistItem[]>;
   createCutlistItem(item: InsertCutlistItem): Promise<CutlistItem>;
   updateCutlistItem(id: string, item: Partial<CutlistItem>): Promise<CutlistItem | undefined>;
+
+  // Job photo methods
+  getJobPhotos(jobId?: string): Promise<JobPhoto[]>;
+  getJobPhoto(id: string): Promise<JobPhoto | undefined>;
+  createJobPhoto(photo: InsertJobPhoto): Promise<JobPhoto>;
+  updateJobPhoto(id: string, photo: Partial<JobPhoto>): Promise<JobPhoto | undefined>;
+  deleteJobPhoto(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -52,6 +61,7 @@ export class MemStorage implements IStorage {
   private jobs: Map<string, Job>;
   private cutlists: Map<string, Cutlist>;
   private cutlistItems: Map<string, CutlistItem>;
+  private jobPhotos: Map<string, JobPhoto>;
   private jobCounter: number;
 
   constructor() {
@@ -60,6 +70,7 @@ export class MemStorage implements IStorage {
     this.jobs = new Map();
     this.cutlists = new Map();
     this.cutlistItems = new Map();
+    this.jobPhotos = new Map();
     this.jobCounter = 1;
 
     // Initialize with some default employees
@@ -435,6 +446,47 @@ export class MemStorage implements IStorage {
     }
 
     return updated;
+  }
+
+  // Job photo methods
+  async getJobPhotos(jobId?: string): Promise<JobPhoto[]> {
+    const photos = Array.from(this.jobPhotos.values());
+    if (jobId) {
+      return photos.filter(photo => photo.jobId === jobId);
+    }
+    return photos.sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime());
+  }
+
+  async getJobPhoto(id: string): Promise<JobPhoto | undefined> {
+    return this.jobPhotos.get(id);
+  }
+
+  async createJobPhoto(insertPhoto: InsertJobPhoto): Promise<JobPhoto> {
+    const id = randomUUID();
+    const photo: JobPhoto = {
+      ...insertPhoto,
+      id,
+      thumbnailUrl: insertPhoto.thumbnailUrl ?? null,
+      description: insertPhoto.description ?? null,
+      location: insertPhoto.location ?? null,
+      tags: insertPhoto.tags ?? null,
+      uploadedAt: new Date(),
+    };
+    this.jobPhotos.set(id, photo);
+    return photo;
+  }
+
+  async updateJobPhoto(id: string, updates: Partial<JobPhoto>): Promise<JobPhoto | undefined> {
+    const photo = this.jobPhotos.get(id);
+    if (!photo) return undefined;
+
+    const updated = { ...photo, ...updates };
+    this.jobPhotos.set(id, updated);
+    return updated;
+  }
+
+  async deleteJobPhoto(id: string): Promise<boolean> {
+    return this.jobPhotos.delete(id);
   }
 }
 

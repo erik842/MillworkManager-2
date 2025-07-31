@@ -332,3 +332,28 @@ export type InsertShopSchedule = z.infer<typeof insertShopScheduleSchema>;
 
 export type TimesheetExport = typeof timesheetExports.$inferSelect;
 export type InsertTimesheetExport = z.infer<typeof insertTimesheetExportSchema>;
+
+// Job Photos for work progress documentation
+export const jobPhotos = pgTable("job_photos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  employeeId: varchar("employee_id").notNull().references(() => employees.id),
+  photoUrl: text("photo_url").notNull(),
+  thumbnailUrl: text("thumbnail_url"),
+  description: text("description"),
+  category: text("category").notNull().default("progress"), // 'before', 'progress', 'completed', 'detail'
+  uploadedAt: timestamp("uploaded_at").notNull().defaultNow(),
+  location: text("location"), // GPS coordinates where photo was taken
+  isPublic: boolean("is_public").notNull().default(false), // Can be used for social media
+  socialMediaPosted: boolean("social_media_posted").notNull().default(false),
+  likes: integer("likes").notNull().default(0),
+  tags: text("tags"), // JSON string of hashtags and categories
+});
+
+export const insertJobPhotoSchema = createInsertSchema(jobPhotos).omit({ 
+  id: true, 
+  uploadedAt: true 
+});
+
+export type JobPhoto = typeof jobPhotos.$inferSelect;
+export type InsertJobPhoto = z.infer<typeof insertJobPhotoSchema>;

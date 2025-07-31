@@ -103,7 +103,23 @@ export const translations = {
     yes: "Yes",
     no: "No",
     totalTime: "Total Time",
-    location: "Location"
+    location: "Location",
+    
+    // Work Progress Photos
+    workPhotos: "Work Photos",
+    uploadPhoto: "Upload Photo",
+    photoDescription: "Photo Description",
+    photoCategory: "Photo Category",
+    before: "Before",
+    progress: "Progress", 
+    completed: "Completed",
+    detail: "Detail",
+    socialMediaReady: "Ready for Social Media",
+    uploadSuccess: "Photo uploaded successfully!",
+    noPhotosYet: "No photos uploaded yet. Upload your first photo to document work progress.",
+    markForSocialMedia: "Mark for Social Media",
+    posted: "Posted",
+    notPosted: "Not Posted"
   },
   
   pt: {
@@ -210,7 +226,23 @@ export const translations = {
     yes: "Sim",
     no: "Não",
     totalTime: "Tempo Total",
-    location: "Local"
+    location: "Local",
+    
+    // Work Progress Photos
+    workPhotos: "Fotos do Trabalho",
+    uploadPhoto: "Enviar Foto",
+    photoDescription: "Descrição da Foto",
+    photoCategory: "Categoria da Foto",
+    before: "Antes",
+    progress: "Progresso",
+    completed: "Concluído",
+    detail: "Detalhe",
+    socialMediaReady: "Pronto para Redes Sociais",
+    uploadSuccess: "Foto enviada com sucesso!",
+    noPhotosYet: "Nenhuma foto enviada ainda. Envie sua primeira foto para documentar o progresso do trabalho.",
+    markForSocialMedia: "Marcar para Redes Sociais",
+    posted: "Publicado",
+    notPosted: "Não Publicado"
   }
 };
 
