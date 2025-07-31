@@ -8,6 +8,10 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 
 - **January 31, 2025**: Major system expansion completed:
   - ✅ Enhanced timesheet functionality with multi-tab interface (Time Clock, Records, Payroll Export)
+  - ✅ Comprehensive geolocation tracking for employee punch in/out with automatic address lookup
+  - ✅ Automatic 30-minute lunch deduction system with admin-only override capability
+  - ✅ Enhanced time records display with location data and working hours calculations
+  - ✅ Admin lunch management dashboard for payroll accuracy
   - ✅ Comprehensive job folder management with detailed tabs (Overview, Schedule, Contacts, Plans, Costs, Tasks)
   - ✅ Shop management system with materials inventory, requests, and scheduling
   - ✅ Advanced cutlist generation with algorithmic capabilities for common millwork (doors, crown, coffered ceilings, baseboards, paneling)
@@ -22,6 +26,7 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 - **Business focus**: Interior millwork company operations
 - **Key priorities**: Payroll integration, comprehensive job tracking, shop management, intelligent cutlist generation
 - **Integration needs**: External payroll systems (BizChecks mentioned), spreadsheet exports for payroll
+- **Administrative control**: Lunch deductions require admin approval to prevent abuse and ensure payroll accuracy
 
 ## System Architecture
 

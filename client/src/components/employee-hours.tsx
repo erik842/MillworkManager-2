@@ -28,7 +28,6 @@ export default function EmployeeHours() {
     startTime: "",
     endTime: "",
     description: "",
-    noLunchTaken: false,
   });
 
   const [exportSettings, setExportSettings] = useState({
@@ -131,7 +130,7 @@ export default function EmployeeHours() {
         clockIn: clockIn.toISOString(),
         clockOut: clockOut.toISOString(),
         description: entry.description || null,
-        noLunchTaken: entry.noLunchTaken,
+        noLunchTaken: false, // Default to false, admin can change later
         lunchDeducted: true,
       });
       return response.json();
@@ -149,7 +148,6 @@ export default function EmployeeHours() {
         startTime: "",
         endTime: "",
         description: "",
-        noLunchTaken: false,
       });
     },
     onError: () => {
@@ -743,15 +741,10 @@ export default function EmployeeHours() {
                 onChange={(e) => setManualEntry(prev => ({ ...prev, description: e.target.value }))}
               />
             </div>
-            <div className="md:col-span-2 flex items-center space-x-2">
-              <Checkbox
-                id="no-lunch"
-                checked={manualEntry.noLunchTaken}
-                onCheckedChange={(checked) => setManualEntry(prev => ({ ...prev, noLunchTaken: checked as boolean }))}
-              />
-              <Label htmlFor="no-lunch" className="text-sm">
-                No lunch taken - pay full hours (30 min normally deducted for lunch)
-              </Label>
+            <div className="md:col-span-2">
+              <p className="text-xs text-gray-600 italic">
+                Note: 30 minutes will be automatically deducted for lunch on shifts over 6 hours. Contact admin to adjust if no lunch was taken.
+              </p>
             </div>
             <div className="flex items-end">
               <Button type="submit" disabled={manualEntryMutation.isPending} className="w-full">
@@ -851,7 +844,7 @@ export default function EmployeeHours() {
                       <TableCell>
                         <div className="flex items-center space-x-2">
                           {entry.noLunchTaken ? (
-                            <Badge variant="secondary" className="text-xs">No Lunch</Badge>
+                            <Badge variant="secondary" className="text-xs">Admin: No Lunch</Badge>
                           ) : (
                             <Badge variant="outline" className="text-xs">30min deducted</Badge>
                           )}
@@ -862,15 +855,22 @@ export default function EmployeeHours() {
                                 size="sm" 
                                 className="h-6 w-6 p-0"
                                 onClick={() => setEditingEntry(entry)}
+                                title="Admin: Edit lunch settings"
                               >
                                 <Edit className="h-3 w-3" />
                               </Button>
                             </DialogTrigger>
                             <DialogContent>
                               <DialogHeader>
-                                <DialogTitle>Edit Lunch Settings</DialogTitle>
+                                <DialogTitle>Admin: Edit Lunch Settings</DialogTitle>
                               </DialogHeader>
                               <div className="space-y-4">
+                                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded">
+                                  <p className="text-sm text-yellow-800 font-medium">Admin Override</p>
+                                  <p className="text-xs text-yellow-700 mt-1">
+                                    Only administrators should modify lunch deductions. This affects payroll calculations.
+                                  </p>
+                                </div>
                                 <div className="flex items-center space-x-2">
                                   <Checkbox
                                     id="edit-no-lunch"
@@ -885,11 +885,11 @@ export default function EmployeeHours() {
                                     }}
                                   />
                                   <Label htmlFor="edit-no-lunch">
-                                    No lunch taken - pay full hours
+                                    Employee did not take lunch - pay full hours
                                   </Label>
                                 </div>
                                 <p className="text-sm text-gray-600">
-                                  If checked, no lunch time will be deducted. If unchecked, 30 minutes will be automatically deducted for lunch.
+                                  Check this only if the employee genuinely worked through their entire shift without taking any lunch break or extended breaks.
                                 </p>
                               </div>
                             </DialogContent>
@@ -906,6 +906,75 @@ export default function EmployeeHours() {
         </TabsContent>
 
         <TabsContent value="export" className="space-y-6">
+          {/* Admin Lunch Management Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <AlertCircle className="h-5 w-5 text-orange-500" />
+                <span>Admin: Lunch Override Management</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                  <h4 className="font-medium text-amber-800 mb-2">Lunch Deduction Policy</h4>
+                  <p className="text-sm text-amber-700">
+                    • 30 minutes is automatically deducted for lunch on shifts over 6 hours<br/>
+                    • Only administrators can override lunch deductions<br/>
+                    • Override should only be used when employee genuinely worked through entire shift without breaks
+                  </p>
+                </div>
+                
+                <h4 className="font-semibold">Recent Time Entries Requiring Review</h4>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Employee</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Total Hours</TableHead>
+                      <TableHead>Working Hours</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {timeEntries
+                      .filter(entry => entry.clockOut && parseFloat(entry.totalHours || "0") > 6)
+                      .slice(0, 5)
+                      .map((entry) => (
+                      <TableRow key={entry.id}>
+                        <TableCell className="font-medium">{getEmployeeName(entry.employeeId)}</TableCell>
+                        <TableCell>{new Date(entry.clockIn).toLocaleDateString()}</TableCell>
+                        <TableCell>{entry.totalHours}h</TableCell>
+                        <TableCell className="font-medium">{entry.workingHours}h</TableCell>
+                        <TableCell>
+                          {entry.noLunchTaken ? (
+                            <Badge variant="secondary" className="text-xs">No Lunch Deducted</Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-xs">Lunch Deducted</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              updateLunchMutation.mutate({
+                                id: entry.id,
+                                noLunchTaken: !entry.noLunchTaken
+                              });
+                            }}
+                          >
+                            {entry.noLunchTaken ? "Apply Lunch Deduction" : "Remove Lunch Deduction"}
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
           {/* Payroll Export Section */}
           <Card>
             <CardContent className="p-6">
