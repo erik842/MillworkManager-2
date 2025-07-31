@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,14 +10,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign } from "lucide-react";
-import type { Employee, TimeEntry } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle } from "lucide-react";
+import type { Employee, TimeEntry, Job } from "@shared/schema";
 
 export default function EmployeeHours() {
   const { toast } = useToast();
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>("");
+  const [selectedJobId, setSelectedJobId] = useState<string>("");
   const [manualEntry, setManualEntry] = useState({
     employeeId: "",
+    jobId: "",
     date: new Date().toISOString().split('T')[0],
     startTime: "",
     endTime: "",
@@ -28,11 +33,23 @@ export default function EmployeeHours() {
     startDate: new Date(new Date().setDate(new Date().getDate() - 14)).toISOString().split('T')[0],
     endDate: new Date().toISOString().split('T')[0],
     format: "csv",
+    employeeId: "all",
   });
+
+  const [editingEntry, setEditingEntry] = useState<TimeEntry | null>(null);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [filterByJob, setFilterByJob] = useState<string>("all");
+  const [filterByEmployee, setFilterByEmployee] = useState<string>("all");
+  const [filterByDate, setFilterByDate] = useState<string>("");
 
   // Fetch employees
   const { data: employees = [], isLoading: loadingEmployees } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
+  });
+
+  // Fetch jobs
+  const { data: jobs = [] } = useQuery<Job[]>({
+    queryKey: ["/api/jobs"],
   });
 
   // Fetch time entries
@@ -48,8 +65,11 @@ export default function EmployeeHours() {
 
   // Clock in mutation
   const clockInMutation = useMutation({
-    mutationFn: async ({ employeeId }: { employeeId: string }) => {
-      const response = await apiRequest("POST", "/api/time-entries/clock-in", { employeeId });
+    mutationFn: async ({ employeeId, jobId }: { employeeId: string; jobId?: string }) => {
+      const response = await apiRequest("POST", "/api/time-entries/clock-in", { 
+        employeeId, 
+        jobId: jobId || null 
+      });
       return response.json();
     },
     onSuccess: () => {
@@ -60,6 +80,7 @@ export default function EmployeeHours() {
         description: "Employee has been clocked in successfully.",
       });
       setSelectedEmployeeId("");
+      setSelectedJobId("");
     },
     onError: (error: any) => {
       toast({
@@ -84,6 +105,7 @@ export default function EmployeeHours() {
         description: "Employee has been clocked out successfully.",
       });
       setSelectedEmployeeId("");
+      setSelectedJobId("");
     },
     onError: (error: any) => {
       toast({
@@ -102,6 +124,7 @@ export default function EmployeeHours() {
       
       const response = await apiRequest("POST", "/api/time-entries", {
         employeeId: entry.employeeId,
+        jobId: entry.jobId === "none" ? null : entry.jobId || null,
         clockIn: clockIn.toISOString(),
         clockOut: clockOut.toISOString(),
         description: entry.description || null,
@@ -116,6 +139,7 @@ export default function EmployeeHours() {
       });
       setManualEntry({
         employeeId: "",
+        jobId: "",
         date: new Date().toISOString().split('T')[0],
         startTime: "",
         endTime: "",
@@ -126,6 +150,52 @@ export default function EmployeeHours() {
       toast({
         title: "Failed to Add Entry",
         description: "Could not create manual time entry.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Edit time entry mutation
+  const editEntryMutation = useMutation({
+    mutationFn: async (entry: TimeEntry) => {
+      const response = await apiRequest("PUT", `/api/time-entries/${entry.id}`, entry);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/time-entries"] });
+      toast({
+        title: "Entry Updated",
+        description: "Time entry has been updated successfully.",
+      });
+      setEditingEntry(null);
+      setShowEditDialog(false);
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Could not update time entry.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete time entry mutation
+  const deleteEntryMutation = useMutation({
+    mutationFn: async (entryId: string) => {
+      const response = await apiRequest("DELETE", `/api/time-entries/${entryId}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/time-entries"] });
+      toast({
+        title: "Entry Deleted",
+        description: "Time entry has been deleted successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete Failed",
+        description: "Could not delete time entry.",
         variant: "destructive",
       });
     },
@@ -169,7 +239,10 @@ export default function EmployeeHours() {
       });
       return;
     }
-    clockInMutation.mutate({ employeeId: selectedEmployeeId });
+    clockInMutation.mutate({ 
+      employeeId: selectedEmployeeId,
+      jobId: selectedJobId === "none" ? undefined : selectedJobId || undefined
+    });
   };
 
   const handleClockOut = () => {
@@ -194,6 +267,19 @@ export default function EmployeeHours() {
       });
       return;
     }
+    
+    const startTime = new Date(`${manualEntry.date}T${manualEntry.startTime}`);
+    const endTime = new Date(`${manualEntry.date}T${manualEntry.endTime}`);
+    
+    if (endTime <= startTime) {
+      toast({
+        title: "Invalid Time Range",
+        description: "End time must be after start time.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     manualEntryMutation.mutate(manualEntry);
   };
 
@@ -214,6 +300,11 @@ export default function EmployeeHours() {
     return employees.find(emp => emp.id === employeeId)?.name || "Unknown";
   };
 
+  const getJobName = (jobId: string | null) => {
+    if (!jobId) return "No Job";
+    return jobs.find(job => job.id === jobId)?.name || "Unknown Job";
+  };
+
   const formatDuration = (clockIn: Date, clockOut?: Date) => {
     const start = new Date(clockIn);
     const end = clockOut ? new Date(clockOut) : new Date();
@@ -222,6 +313,41 @@ export default function EmployeeHours() {
     const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
     return `${hours}h ${minutes}m`;
   };
+
+  const formatTime = (date: Date) => {
+    return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
+
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString();
+  };
+
+  const calculateTotalHours = (entries: TimeEntry[]) => {
+    return entries.reduce((total, entry) => {
+      if (entry.totalHours) {
+        return total + parseFloat(entry.totalHours);
+      }
+      return total;
+    }, 0);
+  };
+
+  const calculateTotalPay = (entries: TimeEntry[]) => {
+    return entries.reduce((total, entry) => {
+      const employee = employees.find(emp => emp.id === entry.employeeId);
+      if (entry.totalHours && employee?.hourlyRate) {
+        return total + (parseFloat(entry.totalHours) * parseFloat(employee.hourlyRate));
+      }
+      return total;
+    }, 0);
+  };
+
+  // Filter time entries
+  const filteredEntries = timeEntries.filter(entry => {
+    const employeeMatch = filterByEmployee === "all" || entry.employeeId === filterByEmployee;
+    const jobMatch = filterByJob === "all" || entry.jobId === filterByJob || (filterByJob === "none" && !entry.jobId);
+    const dateMatch = !filterByDate || new Date(entry.clockIn).toISOString().split('T')[0] === filterByDate;
+    return employeeMatch && jobMatch && dateMatch;
+  });
 
   const todaysEntries = timeEntries.filter(entry => {
     const entryDate = new Date(entry.clockIn).toDateString();
@@ -296,6 +422,22 @@ export default function EmployeeHours() {
                     {employees.map((employee) => (
                       <SelectItem key={employee.id} value={employee.id}>
                         {employee.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="job-select">Job (Optional)</Label>
+                <Select value={selectedJobId} onValueChange={setSelectedJobId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Job" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No Job</SelectItem>
+                    {jobs.map((job) => (
+                      <SelectItem key={job.id} value={job.id}>
+                        {job.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -403,7 +545,7 @@ export default function EmployeeHours() {
       <Card>
         <CardContent className="p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Manual Time Entry</h3>
-          <form onSubmit={handleManualEntry} className="grid grid-cols-1 md:grid-cols-6 gap-4">
+          <form onSubmit={handleManualEntry} className="grid grid-cols-1 md:grid-cols-7 gap-4">
             <div className="md:col-span-2">
               <Label htmlFor="manual-employee">Employee</Label>
               <Select value={manualEntry.employeeId} onValueChange={(value) => setManualEntry(prev => ({ ...prev, employeeId: value }))}>
@@ -414,6 +556,22 @@ export default function EmployeeHours() {
                   {employees.map((employee) => (
                     <SelectItem key={employee.id} value={employee.id}>
                       {employee.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="manual-job">Job (Optional)</Label>
+              <Select value={manualEntry.jobId} onValueChange={(value) => setManualEntry(prev => ({ ...prev, jobId: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Job" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No Job</SelectItem>
+                  {jobs.map((job) => (
+                    <SelectItem key={job.id} value={job.id}>
+                      {job.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -444,6 +602,16 @@ export default function EmployeeHours() {
                 type="time"
                 value={manualEntry.endTime}
                 onChange={(e) => setManualEntry(prev => ({ ...prev, endTime: e.target.value }))}
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label htmlFor="manual-description">Description (Optional)</Label>
+              <Input
+                id="manual-description"
+                type="text"
+                placeholder="Work description..."
+                value={manualEntry.description}
+                onChange={(e) => setManualEntry(prev => ({ ...prev, description: e.target.value }))}
               />
             </div>
             <div className="flex items-end">
