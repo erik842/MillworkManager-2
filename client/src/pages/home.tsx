@@ -1,0 +1,86 @@
+import { useState } from "react";
+import { Hammer, Clock, Folder, ListChecks, Bell, User } from "lucide-react";
+import EmployeeHours from "@/components/employee-hours";
+import JobFolders from "@/components/job-folders";
+import Cutlists from "@/components/cutlists";
+
+export default function Home() {
+  const [activeTab, setActiveTab] = useState("hours");
+
+  const tabs = [
+    { id: "hours", label: "Employee Hours", icon: Clock, component: EmployeeHours },
+    { id: "jobs", label: "Job Folders", icon: Folder, component: JobFolders },
+    { id: "cutlists", label: "Cutlists", icon: ListChecks, component: Cutlists },
+  ];
+
+  const ActiveComponent = tabs.find(tab => tab.id === activeTab)?.component || EmployeeHours;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-4">
+              <div className="flex-shrink-0">
+                <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                  <Hammer className="text-white" size={20} />
+                </div>
+              </div>
+              <div>
+                <h1 className="text-xl font-semibold text-gray-900">MillworkPro</h1>
+                <p className="text-sm text-gray-600">Interior Millwork Management</p>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-4">
+              <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                <Bell size={20} />
+              </button>
+              <div className="flex items-center space-x-3">
+                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                  <span className="text-white text-sm font-medium">JD</span>
+                </div>
+                <div className="hidden sm:block">
+                  <p className="text-sm font-medium text-gray-900">John Davis</p>
+                  <p className="text-xs text-gray-600">Administrator</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Tab Navigation */}
+        <div className="mb-8">
+          <div className="border-b border-gray-200">
+            <nav className="flex space-x-8" aria-label="Tabs">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors flex items-center space-x-2 ${
+                      activeTab === tab.id
+                        ? "border-primary text-primary"
+                        : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                    }`}
+                  >
+                    <Icon size={16} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
+
+        {/* Tab Content */}
+        <ActiveComponent />
+      </div>
+    </div>
+  );
+}

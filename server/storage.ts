@@ -1,0 +1,327 @@
+import { 
+  type Employee, 
+  type InsertEmployee,
+  type TimeEntry,
+  type InsertTimeEntry,
+  type Job,
+  type InsertJob,
+  type Cutlist,
+  type InsertCutlist,
+  type CutlistItem,
+  type InsertCutlistItem
+} from "@shared/schema";
+import { randomUUID } from "crypto";
+
+export interface IStorage {
+  // Employee methods
+  getEmployees(): Promise<Employee[]>;
+  getEmployee(id: string): Promise<Employee | undefined>;
+  createEmployee(employee: InsertEmployee): Promise<Employee>;
+  updateEmployee(id: string, employee: Partial<Employee>): Promise<Employee | undefined>;
+
+  // Time entry methods
+  getTimeEntries(employeeId?: string): Promise<TimeEntry[]>;
+  getTimeEntry(id: string): Promise<TimeEntry | undefined>;
+  createTimeEntry(timeEntry: InsertTimeEntry): Promise<TimeEntry>;
+  updateTimeEntry(id: string, timeEntry: Partial<TimeEntry>): Promise<TimeEntry | undefined>;
+  clockIn(employeeId: string, jobId?: string): Promise<TimeEntry>;
+  clockOut(employeeId: string): Promise<TimeEntry | undefined>;
+  getActiveTimeEntries(): Promise<TimeEntry[]>;
+
+  // Job methods
+  getJobs(): Promise<Job[]>;
+  getJob(id: string): Promise<Job | undefined>;
+  createJob(job: InsertJob): Promise<Job>;
+  updateJob(id: string, job: Partial<Job>): Promise<Job | undefined>;
+
+  // Cutlist methods
+  getCutlists(jobId?: string): Promise<Cutlist[]>;
+  getCutlist(id: string): Promise<Cutlist | undefined>;
+  createCutlist(cutlist: InsertCutlist): Promise<Cutlist>;
+  updateCutlist(id: string, cutlist: Partial<Cutlist>): Promise<Cutlist | undefined>;
+
+  // Cutlist item methods
+  getCutlistItems(cutlistId: string): Promise<CutlistItem[]>;
+  createCutlistItem(item: InsertCutlistItem): Promise<CutlistItem>;
+  updateCutlistItem(id: string, item: Partial<CutlistItem>): Promise<CutlistItem | undefined>;
+}
+
+export class MemStorage implements IStorage {
+  private employees: Map<string, Employee>;
+  private timeEntries: Map<string, TimeEntry>;
+  private jobs: Map<string, Job>;
+  private cutlists: Map<string, Cutlist>;
+  private cutlistItems: Map<string, CutlistItem>;
+  private jobCounter: number;
+
+  constructor() {
+    this.employees = new Map();
+    this.timeEntries = new Map();
+    this.jobs = new Map();
+    this.cutlists = new Map();
+    this.cutlistItems = new Map();
+    this.jobCounter = 1;
+
+    // Initialize with some default employees
+    this.seedData();
+  }
+
+  private async seedData() {
+    const defaultEmployees = [
+      { name: "Mike Johnson", username: "mjohnson", isActive: true, hourlyRate: "25.00" },
+      { name: "Sarah Williams", username: "swilliams", isActive: true, hourlyRate: "28.00" },
+      { name: "David Brown", username: "dbrown", isActive: true, hourlyRate: "30.00" },
+    ];
+
+    for (const emp of defaultEmployees) {
+      await this.createEmployee(emp);
+    }
+  }
+
+  // Employee methods
+  async getEmployees(): Promise<Employee[]> {
+    return Array.from(this.employees.values()).filter(emp => emp.isActive);
+  }
+
+  async getEmployee(id: string): Promise<Employee | undefined> {
+    return this.employees.get(id);
+  }
+
+  async createEmployee(insertEmployee: InsertEmployee): Promise<Employee> {
+    const id = randomUUID();
+    const employee: Employee = {
+      ...insertEmployee,
+      id,
+      createdAt: new Date(),
+    };
+    this.employees.set(id, employee);
+    return employee;
+  }
+
+  async updateEmployee(id: string, updates: Partial<Employee>): Promise<Employee | undefined> {
+    const employee = this.employees.get(id);
+    if (!employee) return undefined;
+
+    const updated = { ...employee, ...updates };
+    this.employees.set(id, updated);
+    return updated;
+  }
+
+  // Time entry methods
+  async getTimeEntries(employeeId?: string): Promise<TimeEntry[]> {
+    const entries = Array.from(this.timeEntries.values());
+    if (employeeId) {
+      return entries.filter(entry => entry.employeeId === employeeId);
+    }
+    return entries.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getTimeEntry(id: string): Promise<TimeEntry | undefined> {
+    return this.timeEntries.get(id);
+  }
+
+  async createTimeEntry(insertTimeEntry: InsertTimeEntry): Promise<TimeEntry> {
+    const id = randomUUID();
+    let totalHours: string | null = null;
+    
+    if (insertTimeEntry.clockOut && insertTimeEntry.clockIn) {
+      const clockIn = new Date(insertTimeEntry.clockIn);
+      const clockOut = new Date(insertTimeEntry.clockOut);
+      const diffMs = clockOut.getTime() - clockIn.getTime();
+      totalHours = (diffMs / (1000 * 60 * 60)).toFixed(2);
+    }
+
+    const timeEntry: TimeEntry = {
+      ...insertTimeEntry,
+      id,
+      totalHours,
+      createdAt: new Date(),
+    };
+    this.timeEntries.set(id, timeEntry);
+    return timeEntry;
+  }
+
+  async updateTimeEntry(id: string, updates: Partial<TimeEntry>): Promise<TimeEntry | undefined> {
+    const entry = this.timeEntries.get(id);
+    if (!entry) return undefined;
+
+    const updated = { ...entry, ...updates };
+    
+    // Recalculate total hours if clockIn or clockOut changed
+    if (updated.clockOut && updated.clockIn) {
+      const clockIn = new Date(updated.clockIn);
+      const clockOut = new Date(updated.clockOut);
+      const diffMs = clockOut.getTime() - clockIn.getTime();
+      updated.totalHours = (diffMs / (1000 * 60 * 60)).toFixed(2);
+    }
+
+    this.timeEntries.set(id, updated);
+    return updated;
+  }
+
+  async clockIn(employeeId: string, jobId?: string): Promise<TimeEntry> {
+    // Check if employee is already clocked in
+    const activeEntry = Array.from(this.timeEntries.values())
+      .find(entry => entry.employeeId === employeeId && !entry.clockOut);
+    
+    if (activeEntry) {
+      throw new Error("Employee is already clocked in");
+    }
+
+    return this.createTimeEntry({
+      employeeId,
+      jobId: jobId || null,
+      clockIn: new Date(),
+      clockOut: null,
+      description: null,
+    });
+  }
+
+  async clockOut(employeeId: string): Promise<TimeEntry | undefined> {
+    const activeEntry = Array.from(this.timeEntries.values())
+      .find(entry => entry.employeeId === employeeId && !entry.clockOut);
+    
+    if (!activeEntry) {
+      throw new Error("No active clock-in found for employee");
+    }
+
+    return this.updateTimeEntry(activeEntry.id, {
+      clockOut: new Date(),
+    });
+  }
+
+  async getActiveTimeEntries(): Promise<TimeEntry[]> {
+    return Array.from(this.timeEntries.values())
+      .filter(entry => !entry.clockOut);
+  }
+
+  // Job methods
+  async getJobs(): Promise<Job[]> {
+    return Array.from(this.jobs.values())
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getJob(id: string): Promise<Job | undefined> {
+    return this.jobs.get(id);
+  }
+
+  async createJob(insertJob: InsertJob): Promise<Job> {
+    const id = randomUUID();
+    const jobNumber = `2024-${String(this.jobCounter).padStart(3, '0')}`;
+    this.jobCounter++;
+
+    const job: Job = {
+      ...insertJob,
+      id,
+      jobNumber,
+      createdAt: new Date(),
+      completedDate: null,
+      actualCost: null,
+    };
+    this.jobs.set(id, job);
+    return job;
+  }
+
+  async updateJob(id: string, updates: Partial<Job>): Promise<Job | undefined> {
+    const job = this.jobs.get(id);
+    if (!job) return undefined;
+
+    const updated = { ...job, ...updates };
+    this.jobs.set(id, updated);
+    return updated;
+  }
+
+  // Cutlist methods
+  async getCutlists(jobId?: string): Promise<Cutlist[]> {
+    const cutlists = Array.from(this.cutlists.values());
+    if (jobId) {
+      return cutlists.filter(cutlist => cutlist.jobId === jobId);
+    }
+    return cutlists.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getCutlist(id: string): Promise<Cutlist | undefined> {
+    return this.cutlists.get(id);
+  }
+
+  async createCutlist(insertCutlist: InsertCutlist): Promise<Cutlist> {
+    const id = randomUUID();
+    const cutlist: Cutlist = {
+      ...insertCutlist,
+      id,
+      createdAt: new Date(),
+    };
+    this.cutlists.set(id, cutlist);
+    return cutlist;
+  }
+
+  async updateCutlist(id: string, updates: Partial<Cutlist>): Promise<Cutlist | undefined> {
+    const cutlist = this.cutlists.get(id);
+    if (!cutlist) return undefined;
+
+    const updated = { ...cutlist, ...updates };
+    this.cutlists.set(id, updated);
+    return updated;
+  }
+
+  // Cutlist item methods
+  async getCutlistItems(cutlistId: string): Promise<CutlistItem[]> {
+    return Array.from(this.cutlistItems.values())
+      .filter(item => item.cutlistId === cutlistId)
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  }
+
+  async createCutlistItem(insertItem: InsertCutlistItem): Promise<CutlistItem> {
+    const id = randomUUID();
+    const item: CutlistItem = {
+      ...insertItem,
+      id,
+      createdAt: new Date(),
+    };
+    this.cutlistItems.set(id, item);
+
+    // Update cutlist totals
+    const cutlist = await this.getCutlist(insertItem.cutlistId);
+    if (cutlist) {
+      const items = await this.getCutlistItems(insertItem.cutlistId);
+      const totalPieces = items.reduce((sum, item) => sum + item.quantity, 0);
+      const completedPieces = items
+        .filter(item => item.status === 'completed')
+        .reduce((sum, item) => sum + item.quantity, 0);
+      
+      await this.updateCutlist(insertItem.cutlistId, {
+        totalPieces,
+        completedPieces,
+      });
+    }
+
+    return item;
+  }
+
+  async updateCutlistItem(id: string, updates: Partial<CutlistItem>): Promise<CutlistItem | undefined> {
+    const item = this.cutlistItems.get(id);
+    if (!item) return undefined;
+
+    const updated = { ...item, ...updates };
+    this.cutlistItems.set(id, updated);
+
+    // Update cutlist totals if status changed
+    if (updates.status) {
+      const cutlist = await this.getCutlist(item.cutlistId);
+      if (cutlist) {
+        const items = await this.getCutlistItems(item.cutlistId);
+        const completedPieces = items
+          .filter(item => item.status === 'completed')
+          .reduce((sum, item) => sum + item.quantity, 0);
+        
+        await this.updateCutlist(item.cutlistId, {
+          completedPieces,
+        });
+      }
+    }
+
+    return updated;
+  }
+}
+
+export const storage = new MemStorage();
