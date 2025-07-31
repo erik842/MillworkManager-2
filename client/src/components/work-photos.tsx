@@ -188,7 +188,7 @@ export function WorkPhotos() {
     }
   };
 
-  const filteredPhotos = selectedJobId 
+  const filteredPhotos = selectedJobId && selectedJobId !== "all"
     ? photos.filter(photo => photo.jobId === selectedJobId)
     : photos;
 
@@ -320,7 +320,7 @@ export function WorkPhotos() {
                 <SelectValue placeholder="All Jobs" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">{t("allJobs", displayLang)}</SelectItem>
+                <SelectItem value="all">{t("allJobs", displayLang)}</SelectItem>
                 {jobs.map((job) => (
                   <SelectItem key={job.id} value={job.id}>
                     {job.jobNumber} - {job.name}
