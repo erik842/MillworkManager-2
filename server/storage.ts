@@ -76,6 +76,59 @@ export class MemStorage implements IStorage {
     for (const emp of defaultEmployees) {
       await this.createEmployee(emp);
     }
+
+    // Add sample jobs with locations for geofencing
+    const sampleJobs = [
+      {
+        name: "Kitchen Remodel - Smith Residence",
+        client: "John & Jane Smith",
+        builder: "ABC Construction",
+        status: "In Progress",
+        jobAddress: "123 Main Street, Anytown, State 12345",
+        latitude: "40.7128",
+        longitude: "-74.0060",
+        geofenceRadius: 150,
+        lockboxCode: "1234",
+        workingHours: "7:00 AM - 5:00 PM",
+        additionalNotes: "Customer has two dogs. Park in driveway only.",
+        budget: "15000.00",
+        dueDate: new Date("2024-03-15"),
+      },
+      {
+        name: "Bathroom Renovation - Johnson Home",
+        client: "Robert Johnson",
+        builder: "Elite Builders",
+        status: "Planning",
+        jobAddress: "456 Oak Avenue, Springfield, State 67890",
+        latitude: "39.7817",
+        longitude: "-89.6501",
+        geofenceRadius: 100,
+        lockboxCode: "5678",
+        workingHours: "8:00 AM - 4:00 PM",
+        additionalNotes: "Use side entrance. Elderly residents.",
+        budget: "8500.00",
+        dueDate: new Date("2024-04-01"),
+      },
+      {
+        name: "Office Build-out - Tech Startup",
+        client: "InnovaTech Solutions",
+        builder: "Commercial Pro",
+        status: "Active",
+        jobAddress: "789 Business Park Drive, Metro City, State 11111",
+        latitude: "34.0522",
+        longitude: "-118.2437",
+        geofenceRadius: 200,
+        lockboxCode: "9999",
+        workingHours: "6:00 AM - 6:00 PM",
+        additionalNotes: "Security required after hours. Badge access needed.",
+        budget: "45000.00",
+        dueDate: new Date("2024-05-15"),
+      }
+    ];
+
+    for (const job of sampleJobs) {
+      await this.createJob(job);
+    }
   }
 
   // Employee methods

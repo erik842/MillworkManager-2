@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle } from "lucide-react";
 import type { Employee, TimeEntry, Job } from "@shared/schema";
+import { JobLocationManager } from "./job-location-manager";
 
 export default function EmployeeHours() {
   const { toast } = useToast();
@@ -273,6 +274,22 @@ export default function EmployeeHours() {
     },
   });
 
+  // Calculate distance between two coordinates (Haversine formula)
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+    const R = 6371e3; // Earth's radius in meters
+    const φ1 = lat1 * Math.PI/180;
+    const φ2 = lat2 * Math.PI/180;
+    const Δφ = (lat2-lat1) * Math.PI/180;
+    const Δλ = (lon2-lon1) * Math.PI/180;
+
+    const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ/2) * Math.sin(Δλ/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+
+    return R * c; // Distance in meters
+  };
+
   const getCurrentLocation = (): Promise<{ latitude: number; longitude: number; address: string }> => {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
@@ -334,6 +351,30 @@ export default function EmployeeHours() {
 
     try {
       const location = await getCurrentLocation();
+      
+      // Check geofencing if job has location data
+      const selectedJob = jobs.find(job => job.id === selectedJobId);
+      if (selectedJob && selectedJob.latitude && selectedJob.longitude) {
+        const jobLat = parseFloat(selectedJob.latitude);
+        const jobLng = parseFloat(selectedJob.longitude);
+        const distance = calculateDistance(location.latitude, location.longitude, jobLat, jobLng);
+        const geofenceRadius = selectedJob.geofenceRadius || 100;
+        
+        if (distance > geofenceRadius) {
+          toast({
+            title: "Location Alert",
+            description: `You appear to be ${Math.round(distance)}m from the job site (${selectedJob.jobAddress}). Expected within ${geofenceRadius}m.`,
+            variant: "destructive",
+          });
+          // Still allow clock in but with warning
+        } else {
+          toast({
+            title: "Location Verified",
+            description: `You are at the correct job site (${Math.round(distance)}m from center).`,
+          });
+        }
+      }
+      
       clockInMutation.mutate({ 
         employeeId: selectedEmployeeId,
         jobId: selectedJobId,
@@ -522,10 +563,11 @@ export default function EmployeeHours() {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="timeclock" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="timeclock">Time Clock</TabsTrigger>
           <TabsTrigger value="records">Time Records</TabsTrigger>
           <TabsTrigger value="export">Payroll Export</TabsTrigger>
+          <TabsTrigger value="geofencing">Job Locations</TabsTrigger>
         </TabsList>
 
         <TabsContent value="timeclock" className="space-y-6">
@@ -559,7 +601,14 @@ export default function EmployeeHours() {
                   <SelectContent>
                     {jobs.map((job) => (
                       <SelectItem key={job.id} value={job.id}>
-                        {job.name}
+                        <div className="flex flex-col">
+                          <span>{job.name}</span>
+                          {job.jobAddress && (
+                            <span className="text-xs text-gray-500 truncate max-w-64">
+                              📍 {job.jobAddress}
+                            </span>
+                          )}
+                        </div>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -592,23 +641,38 @@ export default function EmployeeHours() {
                   {activeEntries.length === 0 ? (
                     <p className="text-sm text-gray-500">No employees currently clocked in</p>
                   ) : (
-                    activeEntries.map((entry) => (
-                      <div key={entry.id} className="flex justify-between items-center py-2 px-3 bg-white rounded border">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-2 h-2 bg-success rounded-full"></div>
-                          <div>
-                            <span className="font-medium">{getEmployeeName(entry.employeeId)}</span>
-                            <p className="text-xs text-gray-600">Job: {getJobName(entry.jobId)}</p>
-                            {entry.clockInAddress && (
-                              <p className="text-xs text-gray-500 truncate max-w-32">📍 {entry.clockInAddress}</p>
-                            )}
+                    activeEntries.map((entry) => {
+                      const job = jobs.find(j => j.id === entry.jobId);
+                      const isLocationMismatch = job && job.latitude && job.longitude && 
+                        entry.clockInLatitude && entry.clockInLongitude && 
+                        calculateDistance(
+                          parseFloat(entry.clockInLatitude), 
+                          parseFloat(entry.clockInLongitude),
+                          parseFloat(job.latitude),
+                          parseFloat(job.longitude)
+                        ) > (job.geofenceRadius || 100);
+
+                      return (
+                        <div key={entry.id} className="flex justify-between items-center py-2 px-3 bg-white rounded border">
+                          <div className="flex items-center space-x-3">
+                            <div className={`w-2 h-2 rounded-full ${isLocationMismatch ? 'bg-yellow-500' : 'bg-success'}`}></div>
+                            <div>
+                              <span className="font-medium">{getEmployeeName(entry.employeeId)}</span>
+                              <p className="text-xs text-gray-600">Job: {getJobName(entry.jobId)}</p>
+                              {entry.clockInAddress && (
+                                <p className="text-xs text-gray-500 truncate max-w-32">📍 {entry.clockInAddress}</p>
+                              )}
+                              {isLocationMismatch && (
+                                <p className="text-xs text-yellow-600">⚠️ Outside job geofence</p>
+                              )}
+                            </div>
                           </div>
+                          <span className="text-sm text-gray-600">
+                            Started: {new Date(entry.clockIn).toLocaleTimeString()} ({formatDuration(entry.clockIn)})
+                          </span>
                         </div>
-                        <span className="text-sm text-gray-600">
-                          Started: {new Date(entry.clockIn).toLocaleTimeString()} ({formatDuration(entry.clockIn)})
-                        </span>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -1062,6 +1126,10 @@ export default function EmployeeHours() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="geofencing" className="space-y-6">
+          <JobLocationManager />
         </TabsContent>
       </Tabs>
     </div>
