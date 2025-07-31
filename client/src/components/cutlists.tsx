@@ -12,21 +12,47 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown } from "lucide-react";
+import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2 } from "lucide-react";
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
+import { useLanguage } from "@/hooks/use-language";
+import { t } from "@/lib/translations";
 
 export default function Cutlists() {
   const { toast } = useToast();
+  const { language, isAdmin } = useLanguage();
+  
+  // Admin mode always shows English, employee mode shows selected language
+  const displayLang = isAdmin ? 'en' : language;
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [jobFilter, setJobFilter] = useState("all");
   const [showGenerator, setShowGenerator] = useState(false);
   const [selectedGenerator, setSelectedGenerator] = useState("");
   const [generatorParams, setGeneratorParams] = useState<Record<string, any>>({});
+  const [showOptimizer, setShowOptimizer] = useState(false);
+  const [selectedCutlistForOptimization, setSelectedCutlistForOptimization] = useState<string>("");
+  const [optimizationSettings, setOptimizationSettings] = useState({
+    standardLengths: [8, 10, 12, 16],
+    sawKerf: 0.125,
+    minimumWaste: 6,
+    materialType: "lumber"
+  });
   const [newCutlist, setNewCutlist] = useState({
     name: "",
     jobId: "",
-    material: "",
+    type: "",
   });
+
+  // Cutlist types for millwork
+  const cutlistTypes = [
+    { id: "baseboard", name: "Baseboard", icon: "📏" },
+    { id: "crown_moulding", name: "Crown Moulding", icon: "👑" },
+    { id: "door_trim", name: "Door Trim", icon: "🚪" },
+    { id: "window_trim", name: "Window Trim", icon: "🪟" },
+    { id: "wall_paneling", name: "Wall Paneling", icon: "🏠" },
+    { id: "coffered_ceilings", name: "Coffered Ceilings", icon: "⬜" },
+    { id: "closets", name: "Closets", icon: "👔" }
+  ];
 
   // Fetch jobs for filter dropdown
   const { data: jobs = [] } = useQuery<Job[]>({
@@ -63,6 +89,118 @@ export default function Cutlists() {
   });
 
   // Create cutlist mutation
+  // Advanced optimization algorithm for cutting optimization
+  const optimizeCutlist = (items: CutlistItem[], settings: typeof optimizationSettings) => {
+    const { standardLengths, sawKerf, minimumWaste } = settings;
+    
+    // Group items by material and thickness
+    const groupedItems = items.reduce((groups, item) => {
+      const key = `${item.material || 'unknown'}_${item.thickness || 'unknown'}`;
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(item);
+      return groups;
+    }, {} as Record<string, CutlistItem[]>);
+
+    const optimizationResults = Object.entries(groupedItems).map(([materialKey, materialItems]) => {
+      // Sort items by length descending for better optimization
+      const sortedItems = materialItems
+        .filter(item => item.length && item.length > 0)
+        .sort((a, b) => (b.length || 0) - (a.length || 0));
+
+      const cuts: Array<{
+        boardLength: number;
+        pieces: Array<{ length: number; quantity: number; description: string }>;
+        waste: number;
+        utilization: number;
+      }> = [];
+
+      let remainingItems = [...sortedItems];
+
+      while (remainingItems.length > 0) {
+        let bestFit = null;
+        let bestUtilization = 0;
+
+        // Try each standard length
+        for (const boardLength of standardLengths) {
+          const fit = findBestFit(remainingItems, boardLength, sawKerf, minimumWaste);
+          if (fit.utilization > bestUtilization) {
+            bestFit = { ...fit, boardLength };
+            bestUtilization = fit.utilization;
+          }
+        }
+
+        if (bestFit && bestFit.pieces.length > 0) {
+          cuts.push(bestFit);
+          
+          // Remove used pieces from remaining items
+          bestFit.pieces.forEach(piece => {
+            const itemIndex = remainingItems.findIndex(item => 
+              (item.length || 0) === piece.length && item.description === piece.description
+            );
+            if (itemIndex >= 0) {
+              if (remainingItems[itemIndex].quantity > piece.quantity) {
+                remainingItems[itemIndex].quantity -= piece.quantity;
+              } else {
+                remainingItems.splice(itemIndex, 1);
+              }
+            }
+          });
+        } else {
+          // If no fit found, break to avoid infinite loop
+          break;
+        }
+      }
+
+      const totalBoardFeet = cuts.reduce((sum, cut) => 
+        sum + (cut.boardLength * (parseFloat(materialKey.split('_')[1]) || 1) * 1) / 12, 0
+      );
+      
+      const totalWaste = cuts.reduce((sum, cut) => sum + cut.waste, 0);
+      const wastePercentage = totalWaste / cuts.reduce((sum, cut) => sum + cut.boardLength, 0) * 100;
+
+      return {
+        material: materialKey.split('_')[0],
+        thickness: materialKey.split('_')[1],
+        cuts,
+        totalBoardFeet,
+        wastePercentage,
+        boardsNeeded: cuts.length
+      };
+    });
+
+    return optimizationResults;
+  };
+
+  const findBestFit = (items: CutlistItem[], boardLength: number, sawKerf: number, minimumWaste: number) => {
+    let remainingLength = boardLength;
+    const selectedPieces: Array<{ length: number; quantity: number; description: string }> = [];
+    
+    // Greedy approach: try to fit as many pieces as possible
+    for (const item of items) {
+      const pieceLength = (item.length || 0) + sawKerf;
+      const maxQuantity = Math.floor(remainingLength / pieceLength);
+      const quantityToUse = Math.min(maxQuantity, item.quantity);
+      
+      if (quantityToUse > 0) {
+        selectedPieces.push({
+          length: item.length || 0,
+          quantity: quantityToUse,
+          description: item.description
+        });
+        remainingLength -= quantityToUse * pieceLength;
+      }
+    }
+
+    const waste = Math.max(0, remainingLength - minimumWaste);
+    const utilization = ((boardLength - remainingLength) / boardLength) * 100;
+
+    return {
+      pieces: selectedPieces,
+      waste,
+      utilization
+    };
+  };
+
   const createCutlistMutation = useMutation({
     mutationFn: async (cutlist: any) => {
       const response = await apiRequest("POST", "/api/cutlists", cutlist);
@@ -163,8 +301,9 @@ export default function Cutlists() {
   };
 
   const filteredCutlists = cutlists.filter((cutlist) => {
+    const cutlistTypeName = cutlistTypes.find(t => t.id === cutlist.type)?.name || cutlist.type;
     const matchesSearch = cutlist.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         cutlist.material.toLowerCase().includes(searchTerm.toLowerCase());
+                         cutlistTypeName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesJob = jobFilter === "all" || cutlist.jobId === jobFilter;
     return matchesSearch && matchesJob;
   });
@@ -207,6 +346,10 @@ export default function Cutlists() {
           </Select>
         </div>
         <div className="flex space-x-3">
+          <Button variant="outline" onClick={() => setShowOptimizer(true)}>
+            <Calculator size={16} className="mr-2" />
+            {t("cutlistOptimizer", displayLang)}
+          </Button>
           <Button variant="outline">
             <Download size={16} className="mr-2" />
             Export
@@ -260,20 +403,23 @@ export default function Cutlists() {
                   
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-6">
                     <div>
-                      <span className="text-gray-600">Material:</span>
-                      <p className="font-medium">{cutlist.material}</p>
+                      <span className="text-gray-600">Type:</span>
+                      <p className="font-medium flex items-center gap-1">
+                        <span>{cutlistTypes.find(t => t.id === cutlist.type)?.icon}</span>
+                        {cutlistTypes.find(t => t.id === cutlist.type)?.name || cutlist.type}
+                      </p>
                     </div>
                     <div>
                       <span className="text-gray-600">Total Pieces:</span>
                       <p className="font-medium">{totalItems} pieces</p>
                     </div>
                     <div>
-                      <span className="text-gray-600">Est. Waste:</span>
+                      <span className="text-gray-600">{t("wastePercentage", displayLang)}:</span>
                       <p className="font-medium">{cutlist.estimatedWaste || 15}%</p>
                     </div>
                     <div>
-                      <span className="text-gray-600">Sheet Count:</span>
-                      <p className="font-medium">{cutlist.sheetCount || "TBD"} sheets</p>
+                      <span className="text-gray-600">{t("materialUtilization", displayLang)}:</span>
+                      <p className="font-medium">{((1 - (cutlist.estimatedWaste || 15) / 100) * 100).toFixed(1)}%</p>
                     </div>
                   </div>
 
@@ -340,9 +486,16 @@ export default function Cutlists() {
                     Progress: {completedItems} of {totalItems} pieces complete
                   </div>
                   <div className="flex space-x-2">
+                    <Button variant="outline" size="sm" onClick={() => {
+                      setSelectedCutlistForOptimization(cutlist.id);
+                      setShowOptimizer(true);
+                    }}>
+                      <Scissors size={14} className="mr-1" />
+                      {t("optimizeCuts", displayLang)}
+                    </Button>
                     <Button variant="outline" size="sm">
                       <Printer size={14} className="mr-1" />
-                      Printer
+                      {t("printShopCopy", displayLang)}
                     </Button>
                     <Button size="sm" className="bg-primary hover:bg-primary-dark">
                       <Edit size={14} className="mr-1" />
@@ -498,7 +651,7 @@ export default function Cutlists() {
             </TabsContent>
 
             <TabsContent value="configure" className="space-y-4">
-              {selectedGenerator === "doorinstall" && (
+              {selectedGenerator === "door_trim" && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Door Installation Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -568,7 +721,7 @@ export default function Cutlists() {
                 </div>
               )}
 
-              {selectedGenerator === "crown" && (
+              {selectedGenerator === "crown_moulding" && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Crown Molding Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -606,7 +759,7 @@ export default function Cutlists() {
                 </div>
               )}
 
-              {selectedGenerator === "coffered" && (
+              {selectedGenerator === "coffered_ceilings" && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Coffered Ceiling Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -716,7 +869,7 @@ export default function Cutlists() {
                 </div>
               )}
 
-              {selectedGenerator === "paneling" && (
+              {selectedGenerator === "wall_paneling" && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Wall Paneling Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -772,7 +925,7 @@ export default function Cutlists() {
                 </div>
               )}
 
-              {selectedGenerator === "faceframes" && (
+              {selectedGenerator === "closets" && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Cabinet Face Frame Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -828,7 +981,7 @@ export default function Cutlists() {
                 </div>
               )}
 
-              {selectedGenerator === "windowtrim" && (
+              {selectedGenerator === "window_trim" && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Window Trim Configuration</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -911,8 +1064,8 @@ export default function Cutlists() {
                   onClick={async () => {
                     const generator = [
                       {
-                        id: "doorinstall",
-                        name: "Door Installation",
+                        id: "door_trim",
+                        name: "Door Trim",
                         generator: (params: any) => {
                           const { doorCount, doorWidth, doorHeight, wallThickness = 4.5, casingWidth = 3.5 } = params;
                           const cutlist = [];
@@ -972,8 +1125,8 @@ export default function Cutlists() {
                         }
                       },
                       {
-                        id: "crown",
-                        name: "Crown Molding",
+                        id: "crown_moulding",
+                        name: "Crown Moulding",
                         generator: (params: any) => {
                           const { roomLength, roomWidth } = params;
                           const perimeter = (2 * roomLength) + (2 * roomWidth);
@@ -992,8 +1145,8 @@ export default function Cutlists() {
                         }
                       },
                       {
-                        id: "coffered",
-                        name: "Coffered Ceiling",
+                        id: "coffered_ceilings",
+                        name: "Coffered Ceilings",
                         generator: (params: any) => {
                           const { roomLength, roomWidth, coffersX, coffersY, beamWidth = 4, beamDepth = 3 } = params;
                           const cutlist = [];
@@ -1052,7 +1205,7 @@ export default function Cutlists() {
                         }
                       },
                       {
-                        id: "paneling",
+                        id: "wall_paneling",
                         name: "Wall Paneling",
                         generator: (params: any) => {
                           const { wallHeight, wallWidth, panelWidth = 12, panelHeight = 24, stileWidth = 2, railWidth = 2 } = params;
@@ -1093,8 +1246,8 @@ export default function Cutlists() {
                         }
                       },
                       {
-                        id: "faceframes",
-                        name: "Cabinet Face Frames",
+                        id: "closets",
+                        name: "Closets",
                         generator: (params: any) => {
                           const { cabinetWidth, cabinetHeight, doorCount = 2, stileWidth = 1.5, railWidth = 1.5, centerStileWidth = 1.5 } = params;
                           const cutlist = [];
@@ -1154,7 +1307,7 @@ export default function Cutlists() {
                         }
                       },
                       {
-                        id: "windowtrim",
+                        id: "window_trim",
                         name: "Window Trim",
                         generator: (params: any) => {
                           const { windowWidth, windowHeight, casingWidth = 3.5, reveal = 0.25, apronWidth = 3.5 } = params;
@@ -1202,7 +1355,7 @@ export default function Cutlists() {
                         const cutlistData = {
                           name: `${generator.name} - ${new Date().toLocaleDateString()}`,
                           jobId: generatorParams.jobId || "",
-                          material: items[0]?.material || "Mixed",
+                          type: selectedGenerator,
                         };
 
                         const response = await apiRequest("POST", "/api/cutlists", cutlistData);
@@ -1237,6 +1390,191 @@ export default function Cutlists() {
                   <Calculator size={16} className="mr-2" />
                   Generate Cutlist
                 </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
+
+      {/* Optimization Dialog */}
+      <Dialog open={showOptimizer} onOpenChange={setShowOptimizer}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Calculator className="h-5 w-5" />
+              {t("cutlistOptimizer", displayLang)} - Advanced Material Optimization
+            </DialogTitle>
+          </DialogHeader>
+          
+          <Tabs defaultValue="settings" className="mt-4">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="settings">Optimization Settings</TabsTrigger>
+              <TabsTrigger value="results">Cut Optimization Results</TabsTrigger>
+              <TabsTrigger value="diagrams">Cut Diagrams</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="settings" className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Card className="p-4">
+                  <h4 className="font-semibold mb-3">Material Settings</h4>
+                  <div className="space-y-3">
+                    <div>
+                      <Label>Standard Lengths (feet)</Label>
+                      <Input 
+                        value={optimizationSettings.standardLengths.join(', ')}
+                        onChange={(e) => setOptimizationSettings(prev => ({
+                          ...prev,
+                          standardLengths: e.target.value.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v))
+                        }))}
+                        placeholder="8, 10, 12, 16"
+                      />
+                    </div>
+                    <div>
+                      <Label>Saw Kerf (inches)</Label>
+                      <Input 
+                        type="number" 
+                        step="0.001"
+                        value={optimizationSettings.sawKerf}
+                        onChange={(e) => setOptimizationSettings(prev => ({
+                          ...prev,
+                          sawKerf: parseFloat(e.target.value) || 0.125
+                        }))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Minimum Waste Length (inches)</Label>
+                      <Input 
+                        type="number"
+                        value={optimizationSettings.minimumWaste}
+                        onChange={(e) => setOptimizationSettings(prev => ({
+                          ...prev,
+                          minimumWaste: parseFloat(e.target.value) || 6
+                        }))}
+                      />
+                    </div>
+                  </div>
+                </Card>
+                
+                <Card className="p-4">
+                  <h4 className="font-semibold mb-3">Select Cutlist to Optimize</h4>
+                  <Select 
+                    value={selectedCutlistForOptimization}
+                    onValueChange={setSelectedCutlistForOptimization}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a cutlist to optimize" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cutlists.map((cutlist) => (
+                        <SelectItem key={cutlist.id} value={cutlist.id}>
+                          {cutlist.name} - {cutlistTypes.find(t => t.id === cutlist.type)?.name || cutlist.type}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  {selectedCutlistForOptimization && (
+                    <Button 
+                      className="w-full mt-4" 
+                      onClick={() => {
+                        const cutlist = cutlists.find(c => c.id === selectedCutlistForOptimization);
+                        const items = cutlistItems[selectedCutlistForOptimization] || [];
+                        if (cutlist && items.length > 0) {
+                          const results = optimizeCutlist(items, optimizationSettings);
+                          console.log('Optimization Results:', results);
+                          toast({
+                            title: "Optimization Complete",
+                            description: `Generated cutting plan with ${results.reduce((sum, r) => sum + r.boardsNeeded, 0)} boards`,
+                          });
+                        }
+                      }}
+                    >
+                      <Scissors className="h-4 w-4 mr-2" />
+                      Run Optimization
+                    </Button>
+                  )}
+                </Card>
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="results" className="space-y-4">
+              {selectedCutlistForOptimization && (() => {
+                const items = cutlistItems[selectedCutlistForOptimization] || [];
+                if (items.length === 0) {
+                  return (
+                    <div className="text-center py-8 text-gray-500">
+                      <BarChart3 className="h-12 w-12 mx-auto mb-4" />
+                      <p>No items found in selected cutlist</p>
+                    </div>
+                  );
+                }
+                
+                const results = optimizeCutlist(items, optimizationSettings);
+                
+                return (
+                  <div className="space-y-6">
+                    {results.map((materialResult, materialIndex) => (
+                      <Card key={materialIndex} className="p-6">
+                        <h4 className="font-semibold text-lg mb-4">
+                          {materialResult.material} - {materialResult.thickness}" thick
+                        </h4>
+                        
+                        <div className="grid grid-cols-3 gap-4 mb-6">
+                          <div className="text-center">
+                            <p className="text-2xl font-bold text-primary">{materialResult.boardsNeeded}</p>
+                            <p className="text-sm text-gray-600">Boards Needed</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-2xl font-bold text-orange-600">{materialResult.wastePercentage.toFixed(1)}%</p>
+                            <p className="text-sm text-gray-600">{t("wastePercentage", displayLang)}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-2xl font-bold text-green-600">{materialResult.totalBoardFeet.toFixed(1)}</p>
+                            <p className="text-sm text-gray-600">{t("boardFeet", displayLang)}</p>
+                          </div>
+                        </div>
+                        
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Board #</TableHead>
+                              <TableHead>Length</TableHead>
+                              <TableHead>Pieces to Cut</TableHead>
+                              <TableHead>Waste</TableHead>
+                              <TableHead>Utilization</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {materialResult.cuts.map((cut, cutIndex) => (
+                              <TableRow key={cutIndex}>
+                                <TableCell>{cutIndex + 1}</TableCell>
+                                <TableCell>{cut.boardLength}'</TableCell>
+                                <TableCell>
+                                  {cut.pieces.map(piece => `${piece.quantity}x ${piece.length}"`).join(', ')}
+                                </TableCell>
+                                <TableCell>{cut.waste.toFixed(1)}"</TableCell>
+                                <TableCell>
+                                  <Badge variant={cut.utilization > 80 ? "default" : "secondary"}>
+                                    {cut.utilization.toFixed(1)}%
+                                  </Badge>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </Card>
+                    ))}
+                  </div>
+                );
+              })()}
+            </TabsContent>
+            
+            <TabsContent value="diagrams" className="space-y-4">
+              <div className="text-center py-8 text-gray-500">
+                <Grid className="h-12 w-12 mx-auto mb-4" />
+                <h4 className="font-semibold mb-2">{t("cutDiagram", displayLang)}</h4>
+                <p>Visual cut diagrams will be displayed here</p>
+                <p className="text-sm mt-2">Coming soon: Interactive cutting diagrams with nesting optimization</p>
               </div>
             </TabsContent>
           </Tabs>

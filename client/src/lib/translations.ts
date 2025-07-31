@@ -152,7 +152,24 @@ export const translations = {
     employeeView: "Employee View",
     upcomingAssignments: "Upcoming Assignments",
     todaysSchedule: "Today's Schedule",
-    thisWeeksSchedule: "This Week's Schedule"
+    thisWeeksSchedule: "This Week's Schedule",
+    
+    // Cutlist Features
+    cutlistOptimizer: "Cutlist Optimizer",
+    materialWaste: "Material Waste",
+    shopOutput: "Shop Output",
+    nestingOptimization: "Nesting Optimization",
+    sawCutOptimization: "Saw Cut Optimization",
+    materialUtilization: "Material Utilization",
+    cutSequence: "Cut Sequence",
+    optimizeCuts: "Optimize Cuts",
+    printShopCopy: "Print Shop Copy",
+    materialBreakdown: "Material Breakdown",
+    cutDiagram: "Cut Diagram",
+    wastePercentage: "Waste Percentage",
+    boardFeet: "Board Feet",
+    linearFeet: "Linear Feet",
+    sheetCount: "Sheet Count"
   },
   
   pt: {
@@ -308,7 +325,16 @@ export const translations = {
     employeeView: "Visualização de Funcionário",
     upcomingAssignments: "Próximas Tarefas",
     todaysSchedule: "Agenda de Hoje",
-    thisWeeksSchedule: "Agenda desta Semana"
+    thisWeeksSchedule: "Agenda desta Semana",
+    
+    // Cutlist Features
+    cutlistOptimizer: "Otimizador de Lista de Corte",
+    materialWaste: "Desperdício de Material",
+    shopOutput: "Saída para Oficina",
+    nestingOptimization: "Otimização de Encaixe",
+    sawCutOptimization: "Otimização de Corte",
+    materialUtilization: "Utilização de Material",
+    cutSequence: "Sequência de Corte"
   }
 };
 
