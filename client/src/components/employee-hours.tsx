@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle } from "lucide-react";
 import type { Employee, TimeEntry, Job } from "@shared/schema";
 
@@ -27,6 +28,7 @@ export default function EmployeeHours() {
     startTime: "",
     endTime: "",
     description: "",
+    noLunchTaken: false,
   });
 
   const [exportSettings, setExportSettings] = useState({
@@ -129,6 +131,8 @@ export default function EmployeeHours() {
         clockIn: clockIn.toISOString(),
         clockOut: clockOut.toISOString(),
         description: entry.description || null,
+        noLunchTaken: entry.noLunchTaken,
+        lunchDeducted: true,
       });
       return response.json();
     },
@@ -145,6 +149,7 @@ export default function EmployeeHours() {
         startTime: "",
         endTime: "",
         description: "",
+        noLunchTaken: false,
       });
     },
     onError: () => {
@@ -197,6 +202,28 @@ export default function EmployeeHours() {
       toast({
         title: "Delete Failed",
         description: "Could not delete time entry.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update lunch preferences mutation
+  const updateLunchMutation = useMutation({
+    mutationFn: async ({ id, noLunchTaken }: { id: string; noLunchTaken: boolean }) => {
+      const response = await apiRequest("PUT", `/api/time-entries/${id}`, { noLunchTaken });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/time-entries"] });
+      toast({
+        title: "Lunch Settings Updated",
+        description: "Time entry lunch settings have been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Could not update lunch settings.",
         variant: "destructive",
       });
     },
@@ -476,9 +503,9 @@ export default function EmployeeHours() {
       .filter(entry => 
         entry.employeeId === employeeId && 
         new Date(entry.clockIn) >= oneWeekAgo &&
-        entry.totalHours
+        (entry.workingHours || entry.totalHours)
       )
-      .reduce((sum, entry) => sum + parseFloat(entry.totalHours || "0"), 0);
+      .reduce((sum, entry) => sum + parseFloat(entry.workingHours || entry.totalHours || "0"), 0);
   };
 
   const getPayPeriodHours = (employeeId: string) => {
@@ -489,9 +516,9 @@ export default function EmployeeHours() {
       .filter(entry => 
         entry.employeeId === employeeId && 
         new Date(entry.clockIn) >= twoWeeksAgo &&
-        entry.totalHours
+        (entry.workingHours || entry.totalHours)
       )
-      .reduce((sum, entry) => sum + parseFloat(entry.totalHours || "0"), 0);
+      .reduce((sum, entry) => sum + parseFloat(entry.workingHours || entry.totalHours || "0"), 0);
   };
 
   return (
@@ -716,6 +743,16 @@ export default function EmployeeHours() {
                 onChange={(e) => setManualEntry(prev => ({ ...prev, description: e.target.value }))}
               />
             </div>
+            <div className="md:col-span-2 flex items-center space-x-2">
+              <Checkbox
+                id="no-lunch"
+                checked={manualEntry.noLunchTaken}
+                onCheckedChange={(checked) => setManualEntry(prev => ({ ...prev, noLunchTaken: checked as boolean }))}
+              />
+              <Label htmlFor="no-lunch" className="text-sm">
+                No lunch taken - pay full hours (30 min normally deducted for lunch)
+              </Label>
+            </div>
             <div className="flex items-end">
               <Button type="submit" disabled={manualEntryMutation.isPending} className="w-full">
                 {manualEntryMutation.isPending ? "Adding..." : "Add Entry"}
@@ -788,7 +825,9 @@ export default function EmployeeHours() {
                     <TableHead>Clock In</TableHead>
                     <TableHead>Clock Out</TableHead>
                     <TableHead>Total Hours</TableHead>
+                    <TableHead>Working Hours</TableHead>
                     <TableHead>Location</TableHead>
+                    <TableHead>Lunch</TableHead>
                     <TableHead>Description</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -803,8 +842,59 @@ export default function EmployeeHours() {
                         {entry.clockOut ? new Date(entry.clockOut).toLocaleTimeString() : "Active"}
                       </TableCell>
                       <TableCell>{entry.totalHours ? `${entry.totalHours}h` : "-"}</TableCell>
+                      <TableCell className="font-medium">
+                        {entry.workingHours ? `${entry.workingHours}h` : "-"}
+                      </TableCell>
                       <TableCell className="text-xs max-w-40 truncate">
                         {entry.clockInAddress || "No location"}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          {entry.noLunchTaken ? (
+                            <Badge variant="secondary" className="text-xs">No Lunch</Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-xs">30min deducted</Badge>
+                          )}
+                          <Dialog>
+                            <DialogTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-6 w-6 p-0"
+                                onClick={() => setEditingEntry(entry)}
+                              >
+                                <Edit className="h-3 w-3" />
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>Edit Lunch Settings</DialogTitle>
+                              </DialogHeader>
+                              <div className="space-y-4">
+                                <div className="flex items-center space-x-2">
+                                  <Checkbox
+                                    id="edit-no-lunch"
+                                    checked={editingEntry?.noLunchTaken || false}
+                                    onCheckedChange={(checked) => {
+                                      if (editingEntry) {
+                                        updateLunchMutation.mutate({
+                                          id: editingEntry.id,
+                                          noLunchTaken: checked as boolean
+                                        });
+                                      }
+                                    }}
+                                  />
+                                  <Label htmlFor="edit-no-lunch">
+                                    No lunch taken - pay full hours
+                                  </Label>
+                                </div>
+                                <p className="text-sm text-gray-600">
+                                  If checked, no lunch time will be deducted. If unchecked, 30 minutes will be automatically deducted for lunch.
+                                </p>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        </div>
                       </TableCell>
                       <TableCell>{entry.description || "General Work"}</TableCell>
                     </TableRow>

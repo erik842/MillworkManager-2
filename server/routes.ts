@@ -74,6 +74,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const updates = req.body;
+      
+      // Validate lunch deduction fields if provided
+      if (updates.noLunchTaken !== undefined) {
+        updates.noLunchTaken = Boolean(updates.noLunchTaken);
+      }
+      if (updates.lunchDeducted !== undefined) {
+        updates.lunchDeducted = Boolean(updates.lunchDeducted);
+      }
+      
       const updated = await storage.updateTimeEntry(id, updates);
       if (!updated) {
         return res.status(404).json({ message: "Time entry not found" });

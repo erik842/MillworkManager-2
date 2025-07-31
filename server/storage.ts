@@ -124,12 +124,25 @@ export class MemStorage implements IStorage {
   async createTimeEntry(insertTimeEntry: InsertTimeEntry): Promise<TimeEntry> {
     const id = randomUUID();
     let totalHours: string | null = null;
+    let workingHours: string | null = null;
     
     if (insertTimeEntry.clockOut && insertTimeEntry.clockIn) {
       const clockIn = new Date(insertTimeEntry.clockIn);
       const clockOut = new Date(insertTimeEntry.clockOut);
       const diffMs = clockOut.getTime() - clockIn.getTime();
       totalHours = (diffMs / (1000 * 60 * 60)).toFixed(2);
+      
+      // Calculate working hours with lunch deduction
+      const totalHoursNum = parseFloat(totalHours);
+      const noLunchTaken = insertTimeEntry.noLunchTaken ?? false;
+      const lunchDeducted = insertTimeEntry.lunchDeducted ?? true;
+      
+      if (lunchDeducted && !noLunchTaken && totalHoursNum > 6) {
+        // Deduct 30 minutes (0.5 hours) for lunch if working more than 6 hours
+        workingHours = (totalHoursNum - 0.5).toFixed(2);
+      } else {
+        workingHours = totalHours;
+      }
     }
 
     const timeEntry: TimeEntry = {
@@ -138,6 +151,8 @@ export class MemStorage implements IStorage {
       description: insertTimeEntry.description ?? null,
       jobId: insertTimeEntry.jobId ?? null,
       clockOut: insertTimeEntry.clockOut ?? null,
+      lunchDeducted: insertTimeEntry.lunchDeducted ?? true,
+      noLunchTaken: insertTimeEntry.noLunchTaken ?? false,
       clockInLatitude: insertTimeEntry.clockInLatitude ?? null,
       clockInLongitude: insertTimeEntry.clockInLongitude ?? null,
       clockInAddress: insertTimeEntry.clockInAddress ?? null,
@@ -145,6 +160,7 @@ export class MemStorage implements IStorage {
       clockOutLongitude: insertTimeEntry.clockOutLongitude ?? null,
       clockOutAddress: insertTimeEntry.clockOutAddress ?? null,
       totalHours,
+      workingHours,
       createdAt: new Date(),
     };
     this.timeEntries.set(id, timeEntry);
@@ -157,12 +173,24 @@ export class MemStorage implements IStorage {
 
     const updated = { ...entry, ...updates };
     
-    // Recalculate total hours if clockIn or clockOut changed
+    // Recalculate total hours and working hours if clockIn or clockOut changed
     if (updated.clockOut && updated.clockIn) {
       const clockIn = new Date(updated.clockIn);
       const clockOut = new Date(updated.clockOut);
       const diffMs = clockOut.getTime() - clockIn.getTime();
       updated.totalHours = (diffMs / (1000 * 60 * 60)).toFixed(2);
+      
+      // Calculate working hours with lunch deduction
+      const totalHoursNum = parseFloat(updated.totalHours);
+      const noLunchTaken = updated.noLunchTaken ?? false;
+      const lunchDeducted = updated.lunchDeducted ?? true;
+      
+      if (lunchDeducted && !noLunchTaken && totalHoursNum > 6) {
+        // Deduct 30 minutes (0.5 hours) for lunch if working more than 6 hours
+        updated.workingHours = (totalHoursNum - 0.5).toFixed(2);
+      } else {
+        updated.workingHours = updated.totalHours;
+      }
     }
 
     this.timeEntries.set(id, updated);

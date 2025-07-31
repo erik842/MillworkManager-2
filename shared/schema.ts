@@ -19,6 +19,9 @@ export const timeEntries = pgTable("time_entries", {
   clockIn: timestamp("clock_in").notNull(),
   clockOut: timestamp("clock_out"),
   totalHours: decimal("total_hours", { precision: 5, scale: 2 }),
+  workingHours: decimal("working_hours", { precision: 5, scale: 2 }), // Hours after lunch deduction
+  lunchDeducted: boolean("lunch_deducted").notNull().default(true),
+  noLunchTaken: boolean("no_lunch_taken").notNull().default(false),
   description: text("description"),
   // Geolocation tracking fields
   clockInLatitude: decimal("clock_in_latitude", { precision: 10, scale: 8 }),
