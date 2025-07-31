@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
-import { Calendar, Clock, User, MapPin, Plus, Edit, Trash2, Eye, Users, AlertTriangle } from "lucide-react";
+import { Calendar, Clock, User, MapPin, Plus, Edit, Trash2, Eye, Users, AlertTriangle, Copy, RefreshCw } from "lucide-react";
 import type { Employee, Job, EmployeeSchedule, InsertEmployeeSchedule } from "@shared/schema";
 
 export function EmployeeScheduling() {
@@ -30,7 +30,7 @@ export function EmployeeScheduling() {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   
   // Form state
-  const [formData, setFormData] = useState<Partial<InsertEmployeeSchedule>>({
+  const [formData, setFormData] = useState({
     employeeId: "",
     jobId: "",
     scheduleDate: new Date().toISOString().split('T')[0],
@@ -40,8 +40,11 @@ export function EmployeeScheduling() {
     status: "scheduled",
     taskDescription: "",
     notes: "",
-    createdBy: "" // This would be set from current user context
+    createdBy: ""
   });
+
+  const [showConflictWarning, setShowConflictWarning] = useState(false);
+  const [conflictingSchedules, setConflictingSchedules] = useState<EmployeeSchedule[]>([]);
 
   // Fetch data
   const { data: employees = [] } = useQuery<Employee[]>({
@@ -618,7 +621,7 @@ export function EmployeeScheduling() {
                         </div>
                         <div className="text-right">
                           <div className="text-sm">{schedule.startTime} - {schedule.endTime}</div>
-                          <Badge className={getStatusColor(schedule.status)} size="sm">
+                          <Badge className={getStatusColor(schedule.status)}>
                             {t(schedule.status as any, displayLang)}
                           </Badge>
                         </div>
@@ -651,7 +654,7 @@ export function EmployeeScheduling() {
                         <span className="font-medium">{employee.name}</span>
                         <div className="flex items-center gap-2">
                           <span className="text-sm text-gray-600">{totalHours.toFixed(1)}h</span>
-                          <Badge variant="outline" size="sm">
+                          <Badge variant="outline">
                             {employeeSchedules.length} assignments
                           </Badge>
                         </div>
