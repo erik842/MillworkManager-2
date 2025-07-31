@@ -584,43 +584,43 @@ export default function Cutlists() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[
                   {
-                    id: "doorinstall",
-                    name: "Door Installation",
+                    id: "door_trim",
+                    name: "Door Trim",
                     icon: Home,
-                    description: "Standard door hanging with casing and trim"
+                    description: "Door trim, cased openings and pocket door jambs"
                   },
                   {
-                    id: "crown",
-                    name: "Crown Molding",
+                    id: "crown_moulding",
+                    name: "Crown Moulding",
                     icon: Crown,
                     description: "Calculate crown molding for room perimeter with waste"
                   },
                   {
-                    id: "coffered",
-                    name: "Coffered Ceiling",
+                    id: "coffered_ceilings",
+                    name: "Coffered Ceilings",
                     icon: Grid,
                     description: "Beams and panels for coffered ceiling systems"
                   },
                   {
                     id: "baseboard",
-                    name: "Baseboard Trim",
+                    name: "Baseboard",
                     icon: Layers,
                     description: "Room perimeter baseboard with door cutouts"
                   },
                   {
-                    id: "paneling",
+                    id: "wall_paneling",
                     name: "Wall Paneling",
                     icon: Package,
                     description: "Wainscoting or full wall paneling systems"
                   },
                   {
-                    id: "faceframes",
-                    name: "Cabinet Face Frames",
+                    id: "closets",
+                    name: "Closets",
                     icon: Settings,
-                    description: "Face frame rails and stiles for cabinet boxes"
+                    description: "Closet shelving and cabinet organization systems"
                   },
                   {
-                    id: "windowtrim",
+                    id: "window_trim",
                     name: "Window Trim",
                     icon: Ruler,
                     description: "Window casing and apron trim calculations"
@@ -653,7 +653,8 @@ export default function Cutlists() {
             <TabsContent value="configure" className="space-y-4">
               {selectedGenerator === "door_trim" && (
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Door Installation Configuration</h3>
+                  <h3 className="text-lg font-semibold">Door Trim Configuration</h3>
+                  <p className="text-sm text-gray-600">Door trim, cased openings and pocket door jambs</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Number of Doors *</Label>
