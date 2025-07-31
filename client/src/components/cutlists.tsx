@@ -763,26 +763,182 @@ export default function Cutlists() {
                         onChange={(e) => setGeneratorParams(prev => ({...prev, casingWidth: parseFloat(e.target.value) || 3.5}))}
                       />
                     </div>
-                    <div>
-                      <Label>Jamb Material Thickness</Label>
-                      <Input 
-                        value={generatorParams.jambThickness || "11/16"} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, jambThickness: e.target.value}))}
-                      />
                     </div>
-                    <div>
-                      <Label>Jamb Material</Label>
-                      <Input 
-                        value={generatorParams.jambMaterial || "Pine"} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, jambMaterial: e.target.value}))}
-                      />
+                  
+                  {/* Jamb Specifications */}
+                  <div className="border rounded-lg p-4 space-y-4 mt-4">
+                    <h4 className="font-medium">Door Jamb Specifications</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label>Head Jamb Width (inches)</Label>
+                        <Input 
+                          type="number" 
+                          step="0.125"
+                          value={generatorParams.headJambWidth || generatorParams.doorWidth || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, headJambWidth: parseFloat(e.target.value) || 0}))}
+                        />
+                      </div>
+                      <div>
+                        <Label>Side Jamb Length (inches)</Label>
+                        <Input 
+                          type="number" 
+                          step="0.125"
+                          value={generatorParams.sideJambLength || (generatorParams.doorHeight ? generatorParams.doorHeight + 1 : "")} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, sideJambLength: parseFloat(e.target.value) || 0}))}
+                        />
+                      </div>
+                      <div>
+                        <Label>Jamb Thickness</Label>
+                        <Input 
+                          value={generatorParams.jambThickness || "11/16"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, jambThickness: e.target.value}))}
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <Label>Casing Material</Label>
-                      <Input 
-                        value={generatorParams.casingMaterial || "Pine"} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingMaterial: e.target.value}))}
-                      />
+                  </div>
+
+                  {/* Reveal and Casing */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Reveal and Casing Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label>Door Reveal (inches)</Label>
+                        <Input 
+                          type="number" 
+                          step="0.0625"
+                          value={generatorParams.doorReveal || 0.3125} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, doorReveal: parseFloat(e.target.value) || 0.3125}))}
+                          placeholder="5/16 = 0.3125"
+                        />
+                      </div>
+                      <div>
+                        <Label>Casing Joint Type</Label>
+                        <Select value={generatorParams.casingJointType || "mitered"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, casingJointType: value}))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select joint type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="mitered">Mitered</SelectItem>
+                            <SelectItem value="square">Square Cut</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Joint Fastening</Label>
+                        <Select value={generatorParams.jointMethod || "pocket_screws"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, jointMethod: value}))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select joint method" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pocket_screws">Pocket Screws</SelectItem>
+                            <SelectItem value="biscuits">Biscuit Joints</SelectItem>
+                            <SelectItem value="nails_only">Nails Only</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Head Casing Details */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Head Casing Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label>Head Reveal (inches)</Label>
+                        <Input 
+                          type="number" 
+                          step="0.0625"
+                          value={generatorParams.headReveal || 0} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, headReveal: parseFloat(e.target.value) || 0}))}
+                          placeholder="0 = flush, positive = proud"
+                        />
+                      </div>
+                      <div>
+                        <Label>Cap Detail</Label>
+                        <Select value={generatorParams.capDetail || "none"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, capDetail: value}))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select cap detail" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">No Cap</SelectItem>
+                            <SelectItem value="simple_cap">Simple Cap</SelectItem>
+                            <SelectItem value="crown_cap">Crown Cap</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Cap Width (inches)</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.capWidth || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, capWidth: parseFloat(e.target.value) || 0}))}
+                          disabled={generatorParams.capDetail === "none"}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Plinth Blocks */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Plinth Blocks</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          id="usePlinthBlocks"
+                          checked={generatorParams.usePlinthBlocks || false}
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, usePlinthBlocks: e.target.checked}))}
+                          className="rounded"
+                        />
+                        <Label htmlFor="usePlinthBlocks">Use Plinth Blocks</Label>
+                      </div>
+                      <div>
+                        <Label>Plinth Width (inches)</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.plinthWidth || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, plinthWidth: parseFloat(e.target.value) || 0}))}
+                          disabled={!generatorParams.usePlinthBlocks}
+                        />
+                      </div>
+                      <div>
+                        <Label>Plinth Height (inches)</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.plinthHeight || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, plinthHeight: parseFloat(e.target.value) || 0}))}
+                          disabled={!generatorParams.usePlinthBlocks}
+                        />
+                      </div>
+                      <div>
+                        <Label>Plinth Thickness</Label>
+                        <Input 
+                          value={generatorParams.plinthThickness || "1"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, plinthThickness: e.target.value}))}
+                          disabled={!generatorParams.usePlinthBlocks}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Materials */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Materials</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label>Jamb Material</Label>
+                        <Input 
+                          value={generatorParams.jambMaterial || "Pine"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, jambMaterial: e.target.value}))}
+                        />
+                      </div>
+                      <div>
+                        <Label>Casing Material</Label>
+                        <Input 
+                          value={generatorParams.casingMaterial || "Pine"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, casingMaterial: e.target.value}))}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1300,43 +1456,104 @@ export default function Cutlists() {
                           const cutlist = [];
 
                           for (let i = 1; i <= doorCount; i++) {
-                            // Door jambs
+                            // Door jambs - using custom dimensions
                             cutlist.push({
                               description: `Door ${i} - Head Jamb`,
-                              length: doorWidth,
+                              length: params.headJambWidth || doorWidth,
                               width: wallThickness,
                               thickness: params.jambThickness || "11/16",
                               quantity: 1,
                               material: params.jambMaterial || "Pine",
+                              notes: `Jamb for ${doorWidth}" x ${doorHeight}" door`
                             });
 
                             cutlist.push({
                               description: `Door ${i} - Side Jambs`,
-                              length: doorHeight + 1, // Allow for adjustments
+                              length: params.sideJambLength || (doorHeight + 1),
                               width: wallThickness,
                               thickness: params.jambThickness || "11/16",
                               quantity: 2,
                               material: params.jambMaterial || "Pine",
+                              notes: `Includes 1" for adjustments`
                             });
 
-                            // Door casing (both sides)
+                            // Calculate casing lengths based on joint type and reveals
+                            const doorReveal = params.doorReveal || 0.3125;
+                            const casingJointType = params.casingJointType || "mitered";
+                            const headReveal = params.headReveal || 0;
+                            
+                            let headCasingLength, sideCasingLength;
+                            
+                            if (casingJointType === "mitered") {
+                              // Mitered joints - casings meet at corners
+                              headCasingLength = doorWidth + (2 * doorReveal) + (2 * casingWidth) + headReveal;
+                              sideCasingLength = doorHeight + doorReveal + casingWidth;
+                            } else {
+                              // Square cut joints
+                              headCasingLength = doorWidth + (2 * doorReveal) + headReveal;
+                              sideCasingLength = doorHeight + doorReveal + casingWidth;
+                            }
+
+                            // Adjust for plinth blocks
+                            const usePlinthBlocks = params.usePlinthBlocks || false;
+                            const plinthHeight = params.plinthHeight || 0;
+                            const adjustedSideCasingLength = usePlinthBlocks ? 
+                              sideCasingLength - plinthHeight : sideCasingLength;
+
+                            // Joinery method note
+                            const jointMethod = params.jointMethod || "pocket_screws";
+                            const joineryNote = jointMethod === "pocket_screws" ? "Pocket screw assembly" :
+                                              jointMethod === "biscuits" ? "Biscuit joint assembly" :
+                                              "Nail assembly";
+
+                            // Head casing (may be proud of side casings)
                             cutlist.push({
                               description: `Door ${i} - Head Casing`,
-                              length: doorWidth + (2 * casingWidth) + 2, // Extra for miters
+                              length: headCasingLength,
                               width: casingWidth,
-                              thickness: params.jambThickness || "11/16",
+                              thickness: params.casingThickness || "11/16",
                               quantity: 2, // Both sides of door
                               material: params.casingMaterial || "Pine",
+                              notes: `${casingJointType} joints, ${doorReveal}" reveal${headReveal > 0 ? `, ${headReveal}" proud` : ""} - ${joineryNote}`
                             });
 
                             cutlist.push({
                               description: `Door ${i} - Side Casing`,
-                              length: doorHeight + casingWidth + 2, // Extra for miters
+                              length: adjustedSideCasingLength,
                               width: casingWidth,
-                              thickness: params.jambThickness || "11/16",
+                              thickness: params.casingThickness || "11/16",
                               quantity: 4, // Two per side, both sides of door
                               material: params.casingMaterial || "Pine",
+                              notes: `${casingJointType} joints${usePlinthBlocks ? ', with plinth blocks' : ''} - ${joineryNote}`
                             });
+
+                            // Cap detail if specified
+                            const capDetail = params.capDetail || "none";
+                            const capWidth = params.capWidth || 0;
+                            if (capDetail !== "none" && capWidth > 0) {
+                              cutlist.push({
+                                description: `Door ${i} - Head Cap ${capDetail.replace('_', ' ')}`,
+                                length: headCasingLength + (capWidth * 2),
+                                width: capWidth,
+                                thickness: params.capThickness || "3/4",
+                                quantity: 2, // Both sides of door
+                                material: params.casingMaterial || "Pine",
+                                notes: `${capDetail.replace('_', ' ')} detail`
+                              });
+                            }
+
+                            // Plinth blocks if specified
+                            if (usePlinthBlocks && params.plinthWidth > 0 && plinthHeight > 0) {
+                              cutlist.push({
+                                description: `Door ${i} - Plinth Blocks`,
+                                length: plinthHeight,
+                                width: params.plinthWidth,
+                                thickness: params.plinthThickness || "1",
+                                quantity: 4, // Two per side, both sides of door
+                                material: params.casingMaterial || "Pine",
+                                notes: `Base blocks for side casings`
+                              });
+                            }
 
                             // Door stops
                             cutlist.push({
