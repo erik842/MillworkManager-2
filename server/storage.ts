@@ -138,6 +138,12 @@ export class MemStorage implements IStorage {
       description: insertTimeEntry.description ?? null,
       jobId: insertTimeEntry.jobId ?? null,
       clockOut: insertTimeEntry.clockOut ?? null,
+      clockInLatitude: insertTimeEntry.clockInLatitude ?? null,
+      clockInLongitude: insertTimeEntry.clockInLongitude ?? null,
+      clockInAddress: insertTimeEntry.clockInAddress ?? null,
+      clockOutLatitude: insertTimeEntry.clockOutLatitude ?? null,
+      clockOutLongitude: insertTimeEntry.clockOutLongitude ?? null,
+      clockOutAddress: insertTimeEntry.clockOutAddress ?? null,
       totalHours,
       createdAt: new Date(),
     };
@@ -167,7 +173,7 @@ export class MemStorage implements IStorage {
     return this.timeEntries.delete(id);
   }
 
-  async clockIn(employeeId: string, jobId?: string): Promise<TimeEntry> {
+  async clockIn(employeeId: string, jobId?: string, location?: { latitude: number, longitude: number, address: string }): Promise<TimeEntry> {
     // Check if employee is already clocked in
     const activeEntry = Array.from(this.timeEntries.values())
       .find(entry => entry.employeeId === employeeId && !entry.clockOut);
@@ -182,10 +188,13 @@ export class MemStorage implements IStorage {
       clockIn: new Date(),
       clockOut: null,
       description: null,
+      clockInLatitude: location?.latitude ? location.latitude.toString() : null,
+      clockInLongitude: location?.longitude ? location.longitude.toString() : null,
+      clockInAddress: location?.address || null,
     });
   }
 
-  async clockOut(employeeId: string): Promise<TimeEntry | undefined> {
+  async clockOut(employeeId: string, location?: { latitude: number, longitude: number, address: string }): Promise<TimeEntry | undefined> {
     const activeEntry = Array.from(this.timeEntries.values())
       .find(entry => entry.employeeId === employeeId && !entry.clockOut);
     
@@ -195,6 +204,9 @@ export class MemStorage implements IStorage {
 
     return this.updateTimeEntry(activeEntry.id, {
       clockOut: new Date(),
+      clockOutLatitude: location?.latitude ? location.latitude.toString() : null,
+      clockOutLongitude: location?.longitude ? location.longitude.toString() : null,
+      clockOutAddress: location?.address || null,
     });
   }
 

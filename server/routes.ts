@@ -100,11 +100,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/time-entries/clock-in", async (req, res) => {
     try {
-      const { employeeId, jobId } = req.body;
+      const { employeeId, jobId, location } = req.body;
       if (!employeeId) {
         return res.status(400).json({ message: "Employee ID is required" });
       }
-      const entry = await storage.clockIn(employeeId, jobId);
+      const entry = await storage.clockIn(employeeId, jobId, location);
       res.status(201).json(entry);
     } catch (error) {
       if (error instanceof Error && error.message === "Employee is already clocked in") {
@@ -117,11 +117,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/time-entries/clock-out", async (req, res) => {
     try {
-      const { employeeId } = req.body;
+      const { employeeId, location } = req.body;
       if (!employeeId) {
         return res.status(400).json({ message: "Employee ID is required" });
       }
-      const entry = await storage.clockOut(employeeId);
+      const entry = await storage.clockOut(employeeId, location);
       if (!entry) {
         return res.status(404).json({ message: "No active clock-in found" });
       }

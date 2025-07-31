@@ -65,10 +65,11 @@ export default function EmployeeHours() {
 
   // Clock in mutation
   const clockInMutation = useMutation({
-    mutationFn: async ({ employeeId, jobId }: { employeeId: string; jobId?: string }) => {
+    mutationFn: async ({ employeeId, jobId, location }: { employeeId: string; jobId?: string; location?: { latitude: number; longitude: number; address: string } }) => {
       const response = await apiRequest("POST", "/api/time-entries/clock-in", { 
         employeeId, 
-        jobId: jobId || null 
+        jobId: jobId || null,
+        location 
       });
       return response.json();
     },
@@ -91,10 +92,10 @@ export default function EmployeeHours() {
     },
   });
 
-  // Clock out mutation
+  // Clock out mutation  
   const clockOutMutation = useMutation({
-    mutationFn: async ({ employeeId }: { employeeId: string }) => {
-      const response = await apiRequest("POST", "/api/time-entries/clock-out", { employeeId });
+    mutationFn: async ({ employeeId, location }: { employeeId: string; location?: { latitude: number; longitude: number; address: string } }) => {
+      const response = await apiRequest("POST", "/api/time-entries/clock-out", { employeeId, location });
       return response.json();
     },
     onSuccess: () => {
@@ -247,7 +248,48 @@ export default function EmployeeHours() {
     },
   });
 
-  const handleClockIn = () => {
+  const getCurrentLocation = (): Promise<{ latitude: number; longitude: number; address: string }> => {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("Geolocation is not supported by this browser"));
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          
+          // Get address from coordinates using reverse geocoding
+          try {
+            const response = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`
+            );
+            const data = await response.json();
+            const address = data.display_name || `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+            
+            resolve({ latitude, longitude, address });
+          } catch (error) {
+            // If geocoding fails, use coordinates as address
+            resolve({ 
+              latitude, 
+              longitude, 
+              address: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}` 
+            });
+          }
+        },
+        (error) => {
+          reject(error);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 60000,
+        }
+      );
+    });
+  };
+
+  const handleClockIn = async () => {
     if (!selectedEmployeeId) {
       toast({
         title: "Select Employee",
@@ -264,13 +306,29 @@ export default function EmployeeHours() {
       });
       return;
     }
-    clockInMutation.mutate({ 
-      employeeId: selectedEmployeeId,
-      jobId: selectedJobId
-    });
+
+    try {
+      const location = await getCurrentLocation();
+      clockInMutation.mutate({ 
+        employeeId: selectedEmployeeId,
+        jobId: selectedJobId,
+        location
+      });
+    } catch (error) {
+      // Proceed without location if geolocation fails
+      toast({
+        title: "Location Access",
+        description: "Unable to get location. Proceeding without location tracking.",
+        variant: "destructive",
+      });
+      clockInMutation.mutate({ 
+        employeeId: selectedEmployeeId,
+        jobId: selectedJobId
+      });
+    }
   };
 
-  const handleClockOut = () => {
+  const handleClockOut = async () => {
     if (!selectedEmployeeId) {
       toast({
         title: "Select Employee",
@@ -279,7 +337,22 @@ export default function EmployeeHours() {
       });
       return;
     }
-    clockOutMutation.mutate({ employeeId: selectedEmployeeId });
+
+    try {
+      const location = await getCurrentLocation();
+      clockOutMutation.mutate({ 
+        employeeId: selectedEmployeeId, 
+        location 
+      });
+    } catch (error) {
+      // Proceed without location if geolocation fails
+      toast({
+        title: "Location Access",
+        description: "Unable to get location. Proceeding without location tracking.",
+        variant: "destructive",
+      });
+      clockOutMutation.mutate({ employeeId: selectedEmployeeId });
+    }
   };
 
   const handleManualEntry = (e: React.FormEvent) => {
@@ -501,6 +574,9 @@ export default function EmployeeHours() {
                           <div>
                             <span className="font-medium">{getEmployeeName(entry.employeeId)}</span>
                             <p className="text-xs text-gray-600">Job: {getJobName(entry.jobId)}</p>
+                            {entry.clockInAddress && (
+                              <p className="text-xs text-gray-500 truncate max-w-32">📍 {entry.clockInAddress}</p>
+                            )}
                           </div>
                         </div>
                         <span className="text-sm text-gray-600">
@@ -712,6 +788,7 @@ export default function EmployeeHours() {
                     <TableHead>Clock In</TableHead>
                     <TableHead>Clock Out</TableHead>
                     <TableHead>Total Hours</TableHead>
+                    <TableHead>Location</TableHead>
                     <TableHead>Description</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -726,6 +803,9 @@ export default function EmployeeHours() {
                         {entry.clockOut ? new Date(entry.clockOut).toLocaleTimeString() : "Active"}
                       </TableCell>
                       <TableCell>{entry.totalHours ? `${entry.totalHours}h` : "-"}</TableCell>
+                      <TableCell className="text-xs max-w-40 truncate">
+                        {entry.clockInAddress || "No location"}
+                      </TableCell>
                       <TableCell>{entry.description || "General Work"}</TableCell>
                     </TableRow>
                   ))}

@@ -20,6 +20,13 @@ export const timeEntries = pgTable("time_entries", {
   clockOut: timestamp("clock_out"),
   totalHours: decimal("total_hours", { precision: 5, scale: 2 }),
   description: text("description"),
+  // Geolocation tracking fields
+  clockInLatitude: decimal("clock_in_latitude", { precision: 10, scale: 8 }),
+  clockInLongitude: decimal("clock_in_longitude", { precision: 11, scale: 8 }),
+  clockInAddress: text("clock_in_address"),
+  clockOutLatitude: decimal("clock_out_latitude", { precision: 10, scale: 8 }),
+  clockOutLongitude: decimal("clock_out_longitude", { precision: 11, scale: 8 }),
+  clockOutAddress: text("clock_out_address"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -43,6 +50,9 @@ export const jobs = pgTable("jobs", {
   punchListNotes: text("punch_list_notes"),
   // New address and access fields
   jobAddress: text("job_address"),
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  geofenceRadius: integer("geofence_radius").default(100), // meters
   lockboxCode: text("lockbox_code"),
   workingHours: text("working_hours"),
   additionalNotes: text("additional_notes"),
