@@ -163,6 +163,10 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
+  async deleteTimeEntry(id: string): Promise<boolean> {
+    return this.timeEntries.delete(id);
+  }
+
   async clockIn(employeeId: string, jobId?: string): Promise<TimeEntry> {
     // Check if employee is already clocked in
     const activeEntry = Array.from(this.timeEntries.values())

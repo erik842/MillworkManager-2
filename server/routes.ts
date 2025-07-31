@@ -69,6 +69,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update time entry route
+  app.put("/api/time-entries/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const updated = await storage.updateTimeEntry(id, updates);
+      if (!updated) {
+        return res.status(404).json({ message: "Time entry not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update time entry" });
+    }
+  });
+
+  // Delete time entry route
+  app.delete("/api/time-entries/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteTimeEntry(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Time entry not found" });
+      }
+      res.json({ message: "Time entry deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete time entry" });
+    }
+  });
+
   app.post("/api/time-entries/clock-in", async (req, res) => {
     try {
       const { employeeId, jobId } = req.body;
@@ -223,6 +252,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updated);
     } catch (error) {
       res.status(500).json({ message: "Failed to update cutlist item" });
+    }
+  });
+
+  // Payroll export route
+  app.post("/api/timesheet/export", async (req, res) => {
+    try {
+      const { startDate, endDate, format } = req.body;
+      
+      if (!startDate || !endDate) {
+        return res.status(400).json({ message: "Start date and end date are required" });
+      }
+
+      const timeEntries = await storage.getTimeEntries();
+      const employees = await storage.getEmployees();
+      const jobs = await storage.getJobs();
+      
+      // Filter entries by date range
+      const filteredEntries = timeEntries.filter(entry => {
+        const entryDate = new Date(entry.clockIn).toISOString().split('T')[0];
+        return entryDate >= startDate && entryDate <= endDate;
+      });
+
+      // Group by employee
+      const employeeData = new Map();
+      
+      for (const entry of filteredEntries) {
+        const employee = employees.find(e => e.id === entry.employeeId);
+        const job = jobs.find(j => j.id === entry.jobId);
+        
+        if (!employee) continue;
+        
+        if (!employeeData.has(entry.employeeId)) {
+          employeeData.set(entry.employeeId, {
+            employee,
+            entries: [],
+            totalHours: 0,
+            totalPay: 0
+          });
+        }
+        
+        const data = employeeData.get(entry.employeeId);
+        data.entries.push({
+          ...entry,
+          jobName: job?.name || 'General Work'
+        });
+        
+        const hours = parseFloat(entry.totalHours || "0");
+        data.totalHours += hours;
+        data.totalPay += hours * parseFloat(employee.hourlyRate || "0");
+      }
+
+      // Generate CSV format
+      if (format === 'csv') {
+        let csvContent = 'Employee,Date,Clock In,Clock Out,Hours,Job,Description,Rate,Pay\n';
+        
+        for (const [employeeId, data] of employeeData) {
+          for (const entry of data.entries) {
+            const clockIn = new Date(entry.clockIn);
+            const clockOut = entry.clockOut ? new Date(entry.clockOut) : null;
+            const hours = entry.totalHours || '0';
+            const rate = data.employee.hourlyRate || '0';
+            const pay = (parseFloat(hours) * parseFloat(rate)).toFixed(2);
+            
+            csvContent += `"${data.employee.name}",${clockIn.toLocaleDateString()},${clockIn.toLocaleTimeString()},${clockOut ? clockOut.toLocaleTimeString() : 'Active'},"${hours}","${entry.jobName}","${entry.description || ''}","${rate}","${pay}"\n`;
+          }
+        }
+        
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename=timesheet_${startDate}_to_${endDate}.csv`);
+        return res.send(csvContent);
+      }
+
+      // Return summary for other formats
+      const summary = Array.from(employeeData.values()).map(data => ({
+        employee: data.employee.name,
+        totalHours: data.totalHours.toFixed(2),
+        totalPay: data.totalPay.toFixed(2),
+        entries: data.entries.length
+      }));
+      
+      res.json({
+        summary,
+        format,
+        dateRange: { startDate, endDate },
+        totalEmployees: employeeData.size,
+        totalEntries: filteredEntries.length
+      });
+      
+    } catch (error) {
+      res.status(500).json({ message: "Failed to export timesheet" });
     }
   });
 

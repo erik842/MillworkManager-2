@@ -203,22 +203,39 @@ export default function EmployeeHours() {
 
   // Export timesheet mutation
   const exportTimesheetMutation = useMutation({
-    mutationFn: async (settings: any) => {
-      const response = await apiRequest("POST", "/api/timesheets/export", settings);
+    mutationFn: async (exportData: typeof exportSettings) => {
+      const response = await fetch("/api/timesheet/export", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(exportData),
+      });
+
+      if (!response.ok) {
+        throw new Error("Export failed");
+      }
+
+      // If CSV format, trigger download
+      if (exportData.format === 'csv') {
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `timesheet_${exportData.startDate}_to_${exportData.endDate}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        return { downloaded: true };
+      }
+      
       return response.json();
     },
-    onSuccess: (data) => {
-      // Create a download link for the exported file
-      const link = document.createElement('a');
-      link.href = data.downloadUrl || '#';
-      link.download = data.fileName || 'timesheet_export.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      
+    onSuccess: () => {
       toast({
-        title: "Export Complete",
-        description: `Timesheet exported as ${data.fileName}`,
+        title: "Export Successful",
+        description: "Timesheet data has been exported successfully.",
       });
     },
     onError: () => {
