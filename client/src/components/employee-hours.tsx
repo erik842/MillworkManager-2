@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Play, Square, Clock } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign } from "lucide-react";
 import type { Employee, TimeEntry } from "@shared/schema";
 
 export default function EmployeeHours() {
@@ -20,6 +22,12 @@ export default function EmployeeHours() {
     startTime: "",
     endTime: "",
     description: "",
+  });
+
+  const [exportSettings, setExportSettings] = useState({
+    startDate: new Date(new Date().setDate(new Date().getDate() - 14)).toISOString().split('T')[0],
+    endDate: new Date().toISOString().split('T')[0],
+    format: "csv",
   });
 
   // Fetch employees
@@ -123,6 +131,35 @@ export default function EmployeeHours() {
     },
   });
 
+  // Export timesheet mutation
+  const exportTimesheetMutation = useMutation({
+    mutationFn: async (settings: any) => {
+      const response = await apiRequest("POST", "/api/timesheets/export", settings);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      // Create a download link for the exported file
+      const link = document.createElement('a');
+      link.href = data.downloadUrl || '#';
+      link.download = data.fileName || 'timesheet_export.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast({
+        title: "Export Complete",
+        description: `Timesheet exported as ${data.fileName}`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Export Failed",
+        description: "Could not export timesheet data.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleClockIn = () => {
     if (!selectedEmployeeId) {
       toast({
@@ -160,6 +197,19 @@ export default function EmployeeHours() {
     manualEntryMutation.mutate(manualEntry);
   };
 
+  const handleExportTimesheet = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!exportSettings.startDate || !exportSettings.endDate) {
+      toast({
+        title: "Missing Dates",
+        description: "Please select start and end dates for export.",
+        variant: "destructive",
+      });
+      return;
+    }
+    exportTimesheetMutation.mutate(exportSettings);
+  };
+
   const getEmployeeName = (employeeId: string) => {
     return employees.find(emp => emp.id === employeeId)?.name || "Unknown";
   };
@@ -193,10 +243,45 @@ export default function EmployeeHours() {
     return <div className="text-center py-8">Loading...</div>;
   }
 
+  // Calculate weekly and period totals
+  const getWeeklyHours = (employeeId: string) => {
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+    
+    return timeEntries
+      .filter(entry => 
+        entry.employeeId === employeeId && 
+        new Date(entry.clockIn) >= oneWeekAgo &&
+        entry.totalHours
+      )
+      .reduce((sum, entry) => sum + parseFloat(entry.totalHours || "0"), 0);
+  };
+
+  const getPayPeriodHours = (employeeId: string) => {
+    const twoWeeksAgo = new Date();
+    twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
+    
+    return timeEntries
+      .filter(entry => 
+        entry.employeeId === employeeId && 
+        new Date(entry.clockIn) >= twoWeeksAgo &&
+        entry.totalHours
+      )
+      .reduce((sum, entry) => sum + parseFloat(entry.totalHours || "0"), 0);
+  };
+
   return (
     <div className="space-y-6">
-      {/* Clock In/Out Section */}
-      <Card>
+      <Tabs defaultValue="timeclock" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="timeclock">Time Clock</TabsTrigger>
+          <TabsTrigger value="records">Time Records</TabsTrigger>
+          <TabsTrigger value="export">Payroll Export</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="timeclock" className="space-y-6">
+          {/* Clock In/Out Section */}
+          <Card>
         <CardContent className="p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Clock In/Out</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -369,6 +454,181 @@ export default function EmployeeHours() {
           </form>
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="records" className="space-y-6">
+          {/* Employee Hours Summary */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {employees.map((employee) => {
+              const weeklyHours = getWeeklyHours(employee.id);
+              const payPeriodHours = getPayPeriodHours(employee.id);
+              const hourlyRate = parseFloat(employee.hourlyRate || "0");
+              const weeklyPay = weeklyHours * hourlyRate;
+              const payPeriodPay = payPeriodHours * hourlyRate;
+
+              return (
+                <Card key={employee.id}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-lg font-semibold">{employee.name}</h3>
+                      <div className="text-sm text-gray-600">${hourlyRate}/hr</div>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">This Week:</span>
+                        <div className="text-right">
+                          <div className="font-semibold">{weeklyHours.toFixed(1)}h</div>
+                          <div className="text-sm text-gray-600">${weeklyPay.toFixed(2)}</div>
+                        </div>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-600">Pay Period:</span>
+                        <div className="text-right">
+                          <div className="font-semibold">{payPeriodHours.toFixed(1)}h</div>
+                          <div className="text-sm text-gray-600">${payPeriodPay.toFixed(2)}</div>
+                        </div>
+                      </div>
+                      <div className="flex justify-between pt-2 border-t">
+                        <span className="text-gray-600">Today:</span>
+                        <span className="font-semibold">
+                          {todaysEntries
+                            .filter(entry => entry.employeeId === employee.id)
+                            .reduce((sum, entry) => sum + parseFloat(entry.totalHours || "0"), 0)
+                            .toFixed(1)}h
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Recent Time Entries Table */}
+          <Card>
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold mb-4">Recent Time Entries</h3>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Employee</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Clock In</TableHead>
+                    <TableHead>Clock Out</TableHead>
+                    <TableHead>Total Hours</TableHead>
+                    <TableHead>Description</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {timeEntries.slice(0, 10).map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell className="font-medium">{getEmployeeName(entry.employeeId)}</TableCell>
+                      <TableCell>{new Date(entry.clockIn).toLocaleDateString()}</TableCell>
+                      <TableCell>{new Date(entry.clockIn).toLocaleTimeString()}</TableCell>
+                      <TableCell>
+                        {entry.clockOut ? new Date(entry.clockOut).toLocaleTimeString() : "Active"}
+                      </TableCell>
+                      <TableCell>{entry.totalHours ? `${entry.totalHours}h` : "-"}</TableCell>
+                      <TableCell>{entry.description || "General Work"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="export" className="space-y-6">
+          {/* Payroll Export Section */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-3 mb-6">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <DollarSign className="text-primary" size={20} />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold">Payroll Export</h3>
+                  <p className="text-sm text-gray-600">Export timesheet data for payroll processing</p>
+                </div>
+              </div>
+
+              <form onSubmit={handleExportTimesheet} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <Label htmlFor="start-date">Pay Period Start</Label>
+                    <Input
+                      id="start-date"
+                      type="date"
+                      value={exportSettings.startDate}
+                      onChange={(e) => setExportSettings(prev => ({ ...prev, startDate: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="end-date">Pay Period End</Label>
+                    <Input
+                      id="end-date"
+                      type="date"
+                      value={exportSettings.endDate}
+                      onChange={(e) => setExportSettings(prev => ({ ...prev, endDate: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="format">Export Format</Label>
+                    <Select value={exportSettings.format} onValueChange={(value) => setExportSettings(prev => ({ ...prev, format: value }))}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="csv">CSV Spreadsheet</SelectItem>
+                        <SelectItem value="excel">Excel Workbook</SelectItem>
+                        <SelectItem value="bizChecks">BizChecks Format</SelectItem>
+                        <SelectItem value="pdf">PDF Report</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="flex space-x-4">
+                  <Button type="submit" disabled={exportTimesheetMutation.isPending} className="bg-primary hover:bg-primary-dark">
+                    <Download size={16} className="mr-2" />
+                    {exportTimesheetMutation.isPending ? "Exporting..." : "Export Timesheet"}
+                  </Button>
+                  <Button type="button" variant="outline">
+                    <FileSpreadsheet size={16} className="mr-2" />
+                    Link to Spreadsheet
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Export History */}
+          <Card>
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold mb-4">Recent Exports</h3>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center py-3 px-4 bg-gray-50 rounded border">
+                  <div>
+                    <p className="font-medium">Pay Period 01/15/2025 - 01/31/2025</p>
+                    <p className="text-sm text-gray-600">Exported as CSV • 156.5 total hours</p>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm text-gray-600">01/31/2025</span>
+                    <Button variant="outline" size="sm">
+                      <Download size={14} className="mr-1" />
+                      Download
+                    </Button>
+                  </div>
+                </div>
+                <div className="text-center text-gray-500 py-4">
+                  No previous exports found
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

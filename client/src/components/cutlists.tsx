@@ -9,13 +9,19 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown } from "lucide-react";
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 
 export default function Cutlists() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [jobFilter, setJobFilter] = useState("all");
+  const [showGenerator, setShowGenerator] = useState(false);
+  const [selectedGenerator, setSelectedGenerator] = useState("");
+  const [generatorParams, setGeneratorParams] = useState<Record<string, any>>({});
   const [newCutlist, setNewCutlist] = useState({
     name: "",
     jobId: "",
@@ -204,6 +210,14 @@ export default function Cutlists() {
           <Button variant="outline">
             <Download size={16} className="mr-2" />
             Export
+          </Button>
+          <Button 
+            variant="outline" 
+            onClick={() => setShowGenerator(true)}
+            className="border-primary text-primary hover:bg-primary hover:text-white"
+          >
+            <Calculator size={16} className="mr-2" />
+            Generate Cutlist
           </Button>
           <Button className="bg-primary hover:bg-primary-dark">
             <Plus size={16} className="mr-2" />
@@ -397,6 +411,435 @@ export default function Cutlists() {
           </form>
         </CardContent>
       </Card>
+
+      {/* Algorithm Generator Dialog */}
+      <Dialog open={showGenerator} onOpenChange={setShowGenerator}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Intelligent Cutlist Generator</DialogTitle>
+          </DialogHeader>
+
+          <Tabs defaultValue="select" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="select">Select Type</TabsTrigger>
+              <TabsTrigger value="configure" disabled={!selectedGenerator}>Configure & Generate</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="select" className="space-y-4">
+              <p className="text-gray-600">Choose the type of millwork to generate a cutlist for:</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  {
+                    id: "doors",
+                    name: "Cabinet Doors",
+                    icon: Home,
+                    description: "Frame and panel doors with rails, stiles, and panels"
+                  },
+                  {
+                    id: "crown",
+                    name: "Crown Molding",
+                    icon: Crown,
+                    description: "Calculate crown molding for room perimeter with waste"
+                  },
+                  {
+                    id: "coffered",
+                    name: "Coffered Ceiling",
+                    icon: Grid,
+                    description: "Beams and panels for coffered ceiling systems"
+                  },
+                  {
+                    id: "baseboard",
+                    name: "Baseboard Trim",
+                    icon: Layers,
+                    description: "Room perimeter baseboard with door cutouts"
+                  },
+                  {
+                    id: "paneling",
+                    name: "Wall Paneling",
+                    icon: Package,
+                    description: "Wainscoting or full wall paneling systems"
+                  }
+                ].map((generator) => {
+                  const IconComponent = generator.icon;
+                  return (
+                    <Card 
+                      key={generator.id} 
+                      className={`cursor-pointer transition-all hover:shadow-md ${
+                        selectedGenerator === generator.id ? 'ring-2 ring-primary' : ''
+                      }`}
+                      onClick={() => setSelectedGenerator(generator.id)}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-3 mb-3">
+                          <div className="p-2 bg-primary/10 rounded-lg">
+                            <IconComponent className="text-primary" size={20} />
+                          </div>
+                          <h3 className="font-semibold">{generator.name}</h3>
+                        </div>
+                        <p className="text-sm text-gray-600">{generator.description}</p>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="configure" className="space-y-4">
+              {selectedGenerator === "doors" && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Cabinet Door Configuration</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Number of Doors *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.doorCount || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorCount: parseInt(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Door Width (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.doorWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorWidth: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Door Height (inches) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.doorHeight || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorHeight: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Stile Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.stileWidth || 2.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, stileWidth: parseFloat(e.target.value) || 2.5}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Rail Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.railWidth || 2.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, railWidth: parseFloat(e.target.value) || 2.5}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Panel Inset (inches)</Label>
+                      <Input 
+                        type="number" 
+                        step="0.125"
+                        value={generatorParams.panelInset || 0.375} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, panelInset: parseFloat(e.target.value) || 0.375}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Frame Material</Label>
+                      <Input 
+                        value={generatorParams.material || "Hardwood"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Panel Material</Label>
+                      <Input 
+                        value={generatorParams.panelMaterial || "Plywood"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, panelMaterial: e.target.value}))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {selectedGenerator === "crown" && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Crown Molding Configuration</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Room Length (feet) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.roomLength || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomLength: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Room Width (feet) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.roomWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomWidth: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Molding Profile</Label>
+                      <Input 
+                        value={generatorParams.moldingProfile || "4-1/4"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, moldingProfile: e.target.value}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Material</Label>
+                      <Input 
+                        value={generatorParams.material || "Pine"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {selectedGenerator === "coffered" && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Coffered Ceiling Configuration</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label>Room Length (feet) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.roomLength || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomLength: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Room Width (feet) *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.roomWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomWidth: parseFloat(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Coffers Width-wise *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.coffersX || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, coffersX: parseInt(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Coffers Length-wise *</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.coffersY || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, coffersY: parseInt(e.target.value) || 0}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Beam Width (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.beamWidth || 4} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, beamWidth: parseFloat(e.target.value) || 4}))}
+                      />
+                    </div>
+                    <div>
+                      <Label>Beam Depth (inches)</Label>
+                      <Input 
+                        type="number" 
+                        value={generatorParams.beamDepth || 3} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, beamDepth: parseFloat(e.target.value) || 3}))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="border-t pt-4">
+                <div>
+                  <Label>Associate with Job</Label>
+                  <Select value={generatorParams.jobId || ""} onValueChange={(value) => setGeneratorParams(prev => ({...prev, jobId: value}))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select Job (Optional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {jobs.map((job) => (
+                        <SelectItem key={job.id} value={job.id}>
+                          {job.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-3">
+                <Button variant="outline" onClick={() => setShowGenerator(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  className="bg-primary hover:bg-primary-dark"
+                  onClick={async () => {
+                    const generator = [
+                      {
+                        id: "doors",
+                        name: "Cabinet Doors",
+                        generator: (params: any) => {
+                          const { doorCount, doorWidth, doorHeight, stileWidth = 2.5, railWidth = 2.5, panelInset = 0.375 } = params;
+                          const cutlist = [];
+
+                          for (let i = 1; i <= doorCount; i++) {
+                            cutlist.push(
+                              {
+                                description: `Door ${i} - Left Stile`,
+                                length: doorHeight,
+                                width: stileWidth,
+                                thickness: "3/4",
+                                quantity: 1,
+                                material: params.material || "Hardwood",
+                              },
+                              {
+                                description: `Door ${i} - Right Stile`,
+                                length: doorHeight,
+                                width: stileWidth,
+                                thickness: "3/4",
+                                quantity: 1,
+                                material: params.material || "Hardwood",
+                              },
+                              {
+                                description: `Door ${i} - Top Rail`,
+                                length: doorWidth - (2 * stileWidth),
+                                width: railWidth,
+                                thickness: "3/4",
+                                quantity: 1,
+                                material: params.material || "Hardwood",
+                              },
+                              {
+                                description: `Door ${i} - Bottom Rail`,
+                                length: doorWidth - (2 * stileWidth),
+                                width: railWidth,
+                                thickness: "3/4",
+                                quantity: 1,
+                                material: params.material || "Hardwood",
+                              },
+                              {
+                                description: `Door ${i} - Panel`,
+                                length: doorHeight - (2 * railWidth) - (2 * panelInset),
+                                width: doorWidth - (2 * stileWidth) - (2 * panelInset),
+                                thickness: "1/4",
+                                quantity: 1,
+                                material: params.panelMaterial || "Plywood",
+                              }
+                            );
+                          }
+                          return cutlist;
+                        }
+                      },
+                      {
+                        id: "crown",
+                        name: "Crown Molding",
+                        generator: (params: any) => {
+                          const { roomLength, roomWidth } = params;
+                          const perimeter = (2 * roomLength) + (2 * roomWidth);
+                          const totalLength = perimeter * 1.1; // 10% waste
+                          const piecesNeeded = Math.ceil(totalLength / 8);
+                          
+                          return [{
+                            description: `Crown Molding - ${params.moldingProfile || "4-1/4"}`,
+                            length: 8,
+                            width: params.moldingProfile || "4-1/4",
+                            thickness: params.moldingProfile || "4-1/4",
+                            quantity: piecesNeeded,
+                            material: params.material || "Pine",
+                            notes: `Room perimeter: ${perimeter}', Total needed: ${totalLength.toFixed(1)}'`,
+                          }];
+                        }
+                      },
+                      {
+                        id: "coffered",
+                        name: "Coffered Ceiling",
+                        generator: (params: any) => {
+                          const { roomLength, roomWidth, coffersX, coffersY, beamWidth = 4, beamDepth = 3 } = params;
+                          const cutlist = [];
+
+                          cutlist.push({
+                            description: "Main Beams (Length-wise)",
+                            length: roomLength,
+                            width: beamWidth,
+                            thickness: beamDepth,
+                            quantity: coffersY + 1,
+                            material: params.material || "Pine",
+                          });
+
+                          cutlist.push({
+                            description: "Cross Beams (Width-wise)",
+                            length: roomWidth,
+                            width: beamWidth,
+                            thickness: beamDepth,
+                            quantity: coffersX + 1,
+                            material: params.material || "Pine",
+                          });
+
+                          const cofferWidth = (roomWidth - ((coffersX + 1) * beamWidth)) / coffersX;
+                          const cofferLength = (roomLength - ((coffersY + 1) * beamWidth)) / coffersY;
+
+                          cutlist.push({
+                            description: "Coffer Panels",
+                            length: cofferLength,
+                            width: cofferWidth,
+                            thickness: "1/2",
+                            quantity: coffersX * coffersY,
+                            material: "MDF",
+                          });
+
+                          return cutlist;
+                        }
+                      }
+                    ].find(g => g.id === selectedGenerator);
+
+                    if (generator) {
+                      try {
+                        const items = generator.generator(generatorParams);
+                        
+                        const cutlistData = {
+                          name: `${generator.name} - ${new Date().toLocaleDateString()}`,
+                          jobId: generatorParams.jobId || "",
+                          material: items[0]?.material || "Mixed",
+                        };
+
+                        const response = await apiRequest("POST", "/api/cutlists", cutlistData);
+                        const cutlist = await response.json();
+
+                        for (const item of items) {
+                          await apiRequest("POST", `/api/cutlists/${cutlist.id}/items`, {
+                            ...item,
+                            cutlistId: cutlist.id,
+                          });
+                        }
+
+                        queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
+                        setShowGenerator(false);
+                        setGeneratorParams({});
+                        setSelectedGenerator("");
+                        
+                        toast({
+                          title: "Cutlist Generated",
+                          description: `Generated ${items.length} items for ${generator.name}`,
+                        });
+                      } catch (error) {
+                        toast({
+                          title: "Generation Failed",
+                          description: "Could not generate cutlist",
+                          variant: "destructive",
+                        });
+                      }
+                    }
+                  }}
+                >
+                  <Calculator size={16} className="mr-2" />
+                  Generate Cutlist
+                </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

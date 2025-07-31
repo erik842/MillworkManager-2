@@ -35,6 +35,84 @@ export const jobs = pgTable("jobs", {
   completedDate: timestamp("completed_date"),
   progress: integer("progress").notNull().default(0), // 0-100
   description: text("description"),
+  // New scheduling fields
+  scopeStartDate: timestamp("scope_start_date"),
+  scopeEndDate: timestamp("scope_end_date"),
+  returnDate: timestamp("return_date"),
+  punchListNotes: text("punch_list_notes"),
+  // New address and access fields
+  jobAddress: text("job_address"),
+  lockboxCode: text("lockbox_code"),
+  workingHours: text("working_hours"),
+  additionalNotes: text("additional_notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const jobContacts = pgTable("job_contacts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  name: text("name").notNull(),
+  role: text("role").notNull(), // builder, site_super, architect, etc.
+  phone: text("phone"),
+  email: text("email"),
+  company: text("company"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const jobPlans = pgTable("job_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  planType: text("plan_type").notNull(), // architectural, shop_drawing, cabinet_plan
+  title: text("title").notNull(),
+  fileName: text("file_name"),
+  fileUrl: text("file_url"),
+  uploadedAt: timestamp("uploaded_at").notNull().defaultNow(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const extraWork = pgTable("extra_work", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  description: text("description").notNull(),
+  hours: decimal("hours", { precision: 5, scale: 2 }),
+  materialCost: decimal("material_cost", { precision: 10, scale: 2 }),
+  laborCost: decimal("labor_cost", { precision: 10, scale: 2 }),
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }),
+  dateAdded: timestamp("date_added").notNull().defaultNow(),
+  approvedBy: text("approved_by"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const materialPurchases = pgTable("material_purchases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  supplier: text("supplier").notNull(),
+  description: text("description").notNull(),
+  quantity: decimal("quantity", { precision: 10, scale: 3 }),
+  unitCost: decimal("unit_cost", { precision: 10, scale: 2 }),
+  totalCost: decimal("total_cost", { precision: 10, scale: 2 }),
+  purchaseDate: timestamp("purchase_date").notNull(),
+  deliveryDate: timestamp("delivery_date"),
+  invoiceNumber: text("invoice_number"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const jobTasks = pgTable("job_tasks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  taskName: text("task_name").notNull(),
+  projectedHours: decimal("projected_hours", { precision: 5, scale: 2 }),
+  actualHours: decimal("actual_hours", { precision: 5, scale: 2 }),
+  status: text("status").notNull().default("pending"), // pending, in_progress, completed
+  delayReason: text("delay_reason"),
+  assignedTo: varchar("assigned_to").references(() => employees.id),
+  startDate: timestamp("start_date"),
+  completedDate: timestamp("completed_date"),
+  notes: text("notes"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -66,6 +144,62 @@ export const cutlistItems = pgTable("cutlist_items", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Shop management tables
+export const shopMaterials = pgTable("shop_materials", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // lumber, plywood, hardware, consumable
+  currentStock: decimal("current_stock", { precision: 10, scale: 3 }),
+  minimumStock: decimal("minimum_stock", { precision: 10, scale: 3 }),
+  unit: text("unit").notNull(), // board_feet, sheets, pieces, etc.
+  supplier: text("supplier"),
+  lastOrderDate: timestamp("last_order_date"),
+  unitCost: decimal("unit_cost", { precision: 10, scale: 2 }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const materialRequests = pgTable("material_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").references(() => jobs.id),
+  materialId: varchar("material_id").notNull().references(() => shopMaterials.id),
+  quantityNeeded: decimal("quantity_needed", { precision: 10, scale: 3 }),
+  priority: text("priority").notNull().default("normal"), // urgent, high, normal, low
+  neededBy: timestamp("needed_by"),
+  status: text("status").notNull().default("pending"), // pending, ordered, received
+  requestedBy: varchar("requested_by").notNull().references(() => employees.id),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const shopSchedule = pgTable("shop_schedule", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").references(() => jobs.id),
+  taskDescription: text("task_description").notNull(),
+  assignedTo: varchar("assigned_to").references(() => employees.id),
+  scheduledDate: timestamp("scheduled_date").notNull(),
+  estimatedHours: decimal("estimated_hours", { precision: 5, scale: 2 }),
+  actualHours: decimal("actual_hours", { precision: 5, scale: 2 }),
+  status: text("status").notNull().default("scheduled"), // scheduled, in_progress, completed
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Enhanced time entries for payroll
+export const timesheetExports = pgTable("timesheet_exports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  exportDate: timestamp("export_date").notNull().defaultNow(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  fileName: text("file_name"),
+  fileUrl: text("file_url"),
+  exportFormat: text("export_format").notNull().default("csv"), // csv, excel, bizChecks
+  totalEntries: integer("total_entries"),
+  totalHours: decimal("total_hours", { precision: 8, scale: 2 }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Insert schemas
 export const insertEmployeeSchema = createInsertSchema(employees).omit({
   id: true,
@@ -94,6 +228,54 @@ export const insertCutlistItemSchema = createInsertSchema(cutlistItems).omit({
   createdAt: true,
 });
 
+export const insertJobContactSchema = createInsertSchema(jobContacts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertJobPlanSchema = createInsertSchema(jobPlans).omit({
+  id: true,
+  createdAt: true,
+  uploadedAt: true,
+});
+
+export const insertExtraWorkSchema = createInsertSchema(extraWork).omit({
+  id: true,
+  createdAt: true,
+  dateAdded: true,
+});
+
+export const insertMaterialPurchaseSchema = createInsertSchema(materialPurchases).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertJobTaskSchema = createInsertSchema(jobTasks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertShopMaterialSchema = createInsertSchema(shopMaterials).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertMaterialRequestSchema = createInsertSchema(materialRequests).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertShopScheduleSchema = createInsertSchema(shopSchedule).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTimesheetExportSchema = createInsertSchema(timesheetExports).omit({
+  id: true,
+  createdAt: true,
+  exportDate: true,
+});
+
 // Types
 export type Employee = typeof employees.$inferSelect;
 export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
@@ -109,3 +291,30 @@ export type InsertCutlist = z.infer<typeof insertCutlistSchema>;
 
 export type CutlistItem = typeof cutlistItems.$inferSelect;
 export type InsertCutlistItem = z.infer<typeof insertCutlistItemSchema>;
+
+export type JobContact = typeof jobContacts.$inferSelect;
+export type InsertJobContact = z.infer<typeof insertJobContactSchema>;
+
+export type JobPlan = typeof jobPlans.$inferSelect;
+export type InsertJobPlan = z.infer<typeof insertJobPlanSchema>;
+
+export type ExtraWork = typeof extraWork.$inferSelect;
+export type InsertExtraWork = z.infer<typeof insertExtraWorkSchema>;
+
+export type MaterialPurchase = typeof materialPurchases.$inferSelect;
+export type InsertMaterialPurchase = z.infer<typeof insertMaterialPurchaseSchema>;
+
+export type JobTask = typeof jobTasks.$inferSelect;
+export type InsertJobTask = z.infer<typeof insertJobTaskSchema>;
+
+export type ShopMaterial = typeof shopMaterials.$inferSelect;
+export type InsertShopMaterial = z.infer<typeof insertShopMaterialSchema>;
+
+export type MaterialRequest = typeof materialRequests.$inferSelect;
+export type InsertMaterialRequest = z.infer<typeof insertMaterialRequestSchema>;
+
+export type ShopSchedule = typeof shopSchedule.$inferSelect;
+export type InsertShopSchedule = z.infer<typeof insertShopScheduleSchema>;
+
+export type TimesheetExport = typeof timesheetExports.$inferSelect;
+export type InsertTimesheetExport = z.infer<typeof insertTimesheetExportSchema>;

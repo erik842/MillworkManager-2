@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { Hammer, Clock, Folder, ListChecks, Bell, User } from "lucide-react";
+import { Hammer, Clock, Folder, ListChecks, Wrench, Bell, User } from "lucide-react";
 import EmployeeHours from "@/components/employee-hours";
 import JobFolders from "@/components/job-folders";
 import Cutlists from "@/components/cutlists";
+import Shop from "@/components/shop";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("hours");
 
   const tabs = [
-    { id: "hours", label: "Employee Hours", icon: Clock, component: EmployeeHours },
+    { id: "hours", label: "Time Sheets", icon: Clock, component: EmployeeHours },
     { id: "jobs", label: "Job Folders", icon: Folder, component: JobFolders },
+    { id: "shop", label: "Shop", icon: Wrench, component: Shop },
     { id: "cutlists", label: "Cutlists", icon: ListChecks, component: Cutlists },
   ];
 

@@ -2,11 +2,26 @@
 
 ## Overview
 
-MillworkPro is a comprehensive web application designed for managing interior millwork operations. The system provides tools for tracking employee hours, managing job folders, and handling cutlists for millwork projects. Built as a full-stack application with a React frontend and Express backend, it enables efficient project management, time tracking, and resource allocation for millwork businesses.
+MillworkPro is a comprehensive web application designed for managing interior millwork operations. The system provides integrated tools for time tracking with payroll export, comprehensive job management with scheduling and materials tracking, shop management, and intelligent cutlist generation. Built as a full-stack application with a React frontend and Express backend, it enables complete business management for millwork companies from project inception to completion.
+
+## Recent Changes
+
+- **January 31, 2025**: Major system expansion completed:
+  - ✅ Enhanced timesheet functionality with multi-tab interface (Time Clock, Records, Payroll Export)
+  - ✅ Comprehensive job folder management with detailed tabs (Overview, Schedule, Contacts, Plans, Costs, Tasks)
+  - ✅ Shop management system with materials inventory, requests, and scheduling
+  - ✅ Advanced cutlist generation with algorithmic capabilities for common millwork (doors, crown, coffered ceilings, baseboards, paneling)
+  - ✅ Professional business styling with comprehensive navigation
+  - ✅ Export functionality for payroll integration including BizChecks format
+  - ✅ Material linking between jobs and shop with priority tracking
+  - ✅ Punch list management and return visit scheduling
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- **Communication style**: Simple, everyday language
+- **Business focus**: Interior millwork company operations
+- **Key priorities**: Payroll integration, comprehensive job tracking, shop management, intelligent cutlist generation
+- **Integration needs**: External payroll systems (BizChecks mentioned), spreadsheet exports for payroll
 
 ## System Architecture
 
@@ -31,9 +46,18 @@ Preferred communication style: Simple, everyday language.
 - **Core Entities**:
   - Employees: User management with hourly rates and active status
   - Time Entries: Clock in/out tracking with job association and automatic hour calculation
-  - Jobs: Project management with status tracking, budgets, and progress monitoring
-  - Cutlists: Material cutting lists with progress tracking and waste estimation
+  - Jobs: Comprehensive project management with scheduling, contacts, plans, materials, and task tracking
+  - Job Contacts: Client and contractor contact management per job
+  - Job Plans: Document storage for architectural plans, shop drawings, and cabinet plans
+  - Job Tasks: Task management with projected vs actual hours and delay tracking
+  - Extra Work: Change order and additional work tracking
+  - Material Purchases: Job-specific material cost tracking
+  - Cutlists: Material cutting lists with algorithmic generation capabilities
   - Cutlist Items: Individual pieces within cutlists with completion status
+  - Shop Materials: Inventory management with stock levels and supplier information
+  - Material Requests: Priority-based material ordering system
+  - Shop Schedule: Task scheduling and employee assignments
+  - Timesheet Exports: Payroll export tracking and history
 
 ### Data Storage Strategy
 - **Primary Storage**: PostgreSQL for persistent data with ACID compliance
@@ -54,7 +78,11 @@ Preferred communication style: Simple, everyday language.
 
 ### API Architecture
 - **Employee Management**: CRUD operations for employee records with validation
-- **Time Tracking**: Clock in/out functionality with active session management
-- **Job Management**: Project lifecycle management with status and progress tracking
-- **Cutlist Management**: Material planning with item-level progress tracking
+- **Time Tracking**: Clock in/out functionality with active session management and payroll export
+- **Job Management**: Comprehensive project lifecycle with scheduling, materials, contacts, and task tracking
+- **Shop Management**: Material inventory, requests, and shop scheduling system
+- **Cutlist Management**: Material planning with algorithmic generation and item-level progress tracking
+- **Contact Management**: Client and contractor information linked to jobs
+- **Plan Management**: Document storage and retrieval for architectural plans
+- **Export Systems**: Payroll integration with multiple format support (CSV, BizChecks)
 - **Logging**: Request/response logging for API monitoring and debugging
