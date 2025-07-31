@@ -124,7 +124,7 @@ export default function EmployeeHours() {
       
       const response = await apiRequest("POST", "/api/time-entries", {
         employeeId: entry.employeeId,
-        jobId: entry.jobId === "none" ? null : entry.jobId || null,
+        jobId: entry.jobId,
         clockIn: clockIn.toISOString(),
         clockOut: clockOut.toISOString(),
         description: entry.description || null,
@@ -256,9 +256,17 @@ export default function EmployeeHours() {
       });
       return;
     }
+    if (!selectedJobId) {
+      toast({
+        title: "Select Job",
+        description: "Please select a job to clock in to.",
+        variant: "destructive",
+      });
+      return;
+    }
     clockInMutation.mutate({ 
       employeeId: selectedEmployeeId,
-      jobId: selectedJobId === "none" ? undefined : selectedJobId || undefined
+      jobId: selectedJobId
     });
   };
 
@@ -276,10 +284,10 @@ export default function EmployeeHours() {
 
   const handleManualEntry = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!manualEntry.employeeId || !manualEntry.startTime || !manualEntry.endTime) {
+    if (!manualEntry.employeeId || !manualEntry.jobId || !manualEntry.startTime || !manualEntry.endTime) {
       toast({
         title: "Missing Information",
-        description: "Please fill in all required fields.",
+        description: "Please fill in all required fields including job selection.",
         variant: "destructive",
       });
       return;
@@ -318,7 +326,7 @@ export default function EmployeeHours() {
   };
 
   const getJobName = (jobId: string | null) => {
-    if (!jobId) return "No Job";
+    if (!jobId) return "No Job Assigned";
     return jobs.find(job => job.id === jobId)?.name || "Unknown Job";
   };
 
@@ -445,13 +453,12 @@ export default function EmployeeHours() {
                 </Select>
               </div>
               <div>
-                <Label htmlFor="job-select">Job (Optional)</Label>
+                <Label htmlFor="job-select">Job *</Label>
                 <Select value={selectedJobId} onValueChange={setSelectedJobId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Job" />
+                    <SelectValue placeholder="Select Job (Required)" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">No Job</SelectItem>
                     {jobs.map((job) => (
                       <SelectItem key={job.id} value={job.id}>
                         {job.name}
@@ -491,7 +498,10 @@ export default function EmployeeHours() {
                       <div key={entry.id} className="flex justify-between items-center py-2 px-3 bg-white rounded border">
                         <div className="flex items-center space-x-3">
                           <div className="w-2 h-2 bg-success rounded-full"></div>
-                          <span className="font-medium">{getEmployeeName(entry.employeeId)}</span>
+                          <div>
+                            <span className="font-medium">{getEmployeeName(entry.employeeId)}</span>
+                            <p className="text-xs text-gray-600">Job: {getJobName(entry.jobId)}</p>
+                          </div>
                         </div>
                         <span className="text-sm text-gray-600">
                           Started: {new Date(entry.clockIn).toLocaleTimeString()} ({formatDuration(entry.clockIn)})
@@ -579,13 +589,12 @@ export default function EmployeeHours() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="manual-job">Job (Optional)</Label>
+              <Label htmlFor="manual-job">Job *</Label>
               <Select value={manualEntry.jobId} onValueChange={(value) => setManualEntry(prev => ({ ...prev, jobId: value }))}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Job" />
+                  <SelectValue placeholder="Select Job (Required)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">No Job</SelectItem>
                   {jobs.map((job) => (
                     <SelectItem key={job.id} value={job.id}>
                       {job.name}
@@ -698,6 +707,7 @@ export default function EmployeeHours() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Employee</TableHead>
+                    <TableHead>Job</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Clock In</TableHead>
                     <TableHead>Clock Out</TableHead>
@@ -709,6 +719,7 @@ export default function EmployeeHours() {
                   {timeEntries.slice(0, 10).map((entry) => (
                     <TableRow key={entry.id}>
                       <TableCell className="font-medium">{getEmployeeName(entry.employeeId)}</TableCell>
+                      <TableCell className="font-medium">{getJobName(entry.jobId)}</TableCell>
                       <TableCell>{new Date(entry.clockIn).toLocaleDateString()}</TableCell>
                       <TableCell>{new Date(entry.clockIn).toLocaleTimeString()}</TableCell>
                       <TableCell>
