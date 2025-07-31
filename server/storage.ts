@@ -12,7 +12,15 @@ import {
   type JobPhoto,
   type InsertJobPhoto,
   type EmployeeSchedule,
-  type InsertEmployeeSchedule
+  type InsertEmployeeSchedule,
+  type ClientMessage,
+  type InsertClientMessage,
+  type ProjectStatusUpdate,
+  type InsertProjectStatusUpdate,
+  type CommunicationTemplate,
+  type InsertCommunicationTemplate,
+  type ClientPreferences,
+  type InsertClientPreferences
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -63,6 +71,33 @@ export interface IStorage {
   updateEmployeeSchedule(id: string, schedule: Partial<EmployeeSchedule>): Promise<EmployeeSchedule | undefined>;
   deleteEmployeeSchedule(id: string): Promise<boolean>;
   getJobSchedules(jobId: string): Promise<EmployeeSchedule[]>;
+
+  // Client communication methods
+  getClientMessages(jobId?: string): Promise<ClientMessage[]>;
+  getClientMessage(id: string): Promise<ClientMessage | undefined>;
+  createClientMessage(message: InsertClientMessage): Promise<ClientMessage>;
+  updateClientMessage(id: string, message: Partial<ClientMessage>): Promise<ClientMessage | undefined>;
+  deleteClientMessage(id: string): Promise<boolean>;
+
+  // Project status update methods
+  getProjectStatusUpdates(jobId?: string): Promise<ProjectStatusUpdate[]>;
+  getProjectStatusUpdate(id: string): Promise<ProjectStatusUpdate | undefined>;
+  createProjectStatusUpdate(update: InsertProjectStatusUpdate): Promise<ProjectStatusUpdate>;
+  updateProjectStatusUpdate(id: string, update: Partial<ProjectStatusUpdate>): Promise<ProjectStatusUpdate | undefined>;
+  deleteProjectStatusUpdate(id: string): Promise<boolean>;
+
+  // Communication template methods
+  getCommunicationTemplates(category?: string): Promise<CommunicationTemplate[]>;
+  getCommunicationTemplate(id: string): Promise<CommunicationTemplate | undefined>;
+  createCommunicationTemplate(template: InsertCommunicationTemplate): Promise<CommunicationTemplate>;
+  updateCommunicationTemplate(id: string, template: Partial<CommunicationTemplate>): Promise<CommunicationTemplate | undefined>;
+  deleteCommunicationTemplate(id: string): Promise<boolean>;
+
+  // Client preferences methods
+  getClientPreferences(jobId: string): Promise<ClientPreferences | undefined>;
+  createClientPreferences(preferences: InsertClientPreferences): Promise<ClientPreferences>;
+  updateClientPreferences(jobId: string, preferences: Partial<ClientPreferences>): Promise<ClientPreferences | undefined>;
+  deleteClientPreferences(jobId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -73,6 +108,10 @@ export class MemStorage implements IStorage {
   private cutlistItems: Map<string, CutlistItem>;
   private jobPhotos: Map<string, JobPhoto>;
   private employeeSchedules: Map<string, EmployeeSchedule>;
+  private clientMessages: Map<string, ClientMessage>;
+  private projectStatusUpdates: Map<string, ProjectStatusUpdate>;
+  private communicationTemplates: Map<string, CommunicationTemplate>;
+  private clientPreferences: Map<string, ClientPreferences>;
   private jobCounter: number;
 
   constructor() {
@@ -83,6 +122,10 @@ export class MemStorage implements IStorage {
     this.cutlistItems = new Map();
     this.jobPhotos = new Map();
     this.employeeSchedules = new Map();
+    this.clientMessages = new Map();
+    this.projectStatusUpdates = new Map();
+    this.communicationTemplates = new Map();
+    this.clientPreferences = new Map();
     this.jobCounter = 1;
 
     // Initialize with some default employees
@@ -559,6 +602,188 @@ export class MemStorage implements IStorage {
     return Array.from(this.employeeSchedules.values())
       .filter(schedule => schedule.jobId === jobId)
       .sort((a, b) => new Date(a.scheduleDate).getTime() - new Date(b.scheduleDate).getTime());
+  }
+
+  // Client message methods
+  async getClientMessages(jobId?: string): Promise<ClientMessage[]> {
+    const messages = Array.from(this.clientMessages.values());
+    if (jobId) {
+      return messages.filter(message => message.jobId === jobId)
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    }
+    return messages.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async getClientMessage(id: string): Promise<ClientMessage | undefined> {
+    return this.clientMessages.get(id);
+  }
+
+  async createClientMessage(insertMessage: InsertClientMessage): Promise<ClientMessage> {
+    const id = randomUUID();
+    const message: ClientMessage = {
+      id,
+      ...insertMessage,
+      status: insertMessage.status || "draft",
+      priority: insertMessage.priority || "normal",
+      responseReceived: false,
+      sentAt: null,
+      deliveredAt: null,
+      readAt: null,
+      clientResponse: null,
+      responseReceivedAt: null,
+      createdAt: new Date(),
+    };
+    this.clientMessages.set(id, message);
+    return message;
+  }
+
+  async updateClientMessage(id: string, updates: Partial<ClientMessage>): Promise<ClientMessage | undefined> {
+    const message = this.clientMessages.get(id);
+    if (!message) return undefined;
+
+    const updated = { ...message, ...updates };
+    this.clientMessages.set(id, updated);
+    return updated;
+  }
+
+  async deleteClientMessage(id: string): Promise<boolean> {
+    return this.clientMessages.delete(id);
+  }
+
+  // Project status update methods
+  async getProjectStatusUpdates(jobId?: string): Promise<ProjectStatusUpdate[]> {
+    const updates = Array.from(this.projectStatusUpdates.values());
+    if (jobId) {
+      return updates.filter(update => update.jobId === jobId)
+        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    }
+    return updates.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async getProjectStatusUpdate(id: string): Promise<ProjectStatusUpdate | undefined> {
+    return this.projectStatusUpdates.get(id);
+  }
+
+  async createProjectStatusUpdate(insertUpdate: InsertProjectStatusUpdate): Promise<ProjectStatusUpdate> {
+    const id = randomUUID();
+    const update: ProjectStatusUpdate = {
+      id,
+      ...insertUpdate,
+      clientNotified: false,
+      clientNotificationSent: null,
+      milestoneName: insertUpdate.milestoneName || null,
+      expectedDate: insertUpdate.expectedDate || null,
+      actualDate: insertUpdate.actualDate || null,
+      delayReason: insertUpdate.delayReason || null,
+      impactDescription: insertUpdate.impactDescription || null,
+      nextSteps: insertUpdate.nextSteps || null,
+      photos: insertUpdate.photos || null,
+      previousProgress: insertUpdate.previousProgress || null,
+      newProgress: insertUpdate.newProgress || null,
+      createdAt: new Date(),
+    };
+    this.projectStatusUpdates.set(id, update);
+    return update;
+  }
+
+  async updateProjectStatusUpdate(id: string, updates: Partial<ProjectStatusUpdate>): Promise<ProjectStatusUpdate | undefined> {
+    const update = this.projectStatusUpdates.get(id);
+    if (!update) return undefined;
+
+    const updated = { ...update, ...updates };
+    this.projectStatusUpdates.set(id, updated);
+    return updated;
+  }
+
+  async deleteProjectStatusUpdate(id: string): Promise<boolean> {
+    return this.projectStatusUpdates.delete(id);
+  }
+
+  // Communication template methods
+  async getCommunicationTemplates(category?: string): Promise<CommunicationTemplate[]> {
+    const templates = Array.from(this.communicationTemplates.values())
+      .filter(template => template.isActive);
+    
+    if (category) {
+      return templates.filter(template => template.category === category)
+        .sort((a, b) => b.useFrequency - a.useFrequency);
+    }
+    return templates.sort((a, b) => b.useFrequency - a.useFrequency);
+  }
+
+  async getCommunicationTemplate(id: string): Promise<CommunicationTemplate | undefined> {
+    return this.communicationTemplates.get(id);
+  }
+
+  async createCommunicationTemplate(insertTemplate: InsertCommunicationTemplate): Promise<CommunicationTemplate> {
+    const id = randomUUID();
+    const template: CommunicationTemplate = {
+      id,
+      ...insertTemplate,
+      isActive: insertTemplate.isActive ?? true,
+      useFrequency: 0,
+      lastUsed: null,
+      createdAt: new Date(),
+    };
+    this.communicationTemplates.set(id, template);
+    return template;
+  }
+
+  async updateCommunicationTemplate(id: string, updates: Partial<CommunicationTemplate>): Promise<CommunicationTemplate | undefined> {
+    const template = this.communicationTemplates.get(id);
+    if (!template) return undefined;
+
+    const updated = { ...template, ...updates };
+    this.communicationTemplates.set(id, updated);
+    return updated;
+  }
+
+  async deleteCommunicationTemplate(id: string): Promise<boolean> {
+    return this.communicationTemplates.delete(id);
+  }
+
+  // Client preferences methods
+  async getClientPreferences(jobId: string): Promise<ClientPreferences | undefined> {
+    return Array.from(this.clientPreferences.values())
+      .find(preferences => preferences.jobId === jobId);
+  }
+
+  async createClientPreferences(insertPreferences: InsertClientPreferences): Promise<ClientPreferences> {
+    const id = randomUUID();
+    const preferences: ClientPreferences = {
+      id,
+      ...insertPreferences,
+      communicationMethod: insertPreferences.communicationMethod || "email",
+      updateFrequency: insertPreferences.updateFrequency || "weekly",
+      includePhotos: insertPreferences.includePhotos ?? true,
+      detailLevel: insertPreferences.detailLevel || "standard",
+      autoNotifications: insertPreferences.autoNotifications ?? true,
+      milestoneNotifications: insertPreferences.milestoneNotifications ?? true,
+      delayNotifications: insertPreferences.delayNotifications ?? true,
+      completionNotifications: insertPreferences.completionNotifications ?? true,
+      language: insertPreferences.language || "en",
+      preferredTimeOfDay: insertPreferences.preferredTimeOfDay || null,
+      primaryContactEmail: insertPreferences.primaryContactEmail || null,
+      primaryContactPhone: insertPreferences.primaryContactPhone || null,
+      createdAt: new Date(),
+    };
+    this.clientPreferences.set(id, preferences);
+    return preferences;
+  }
+
+  async updateClientPreferences(jobId: string, updates: Partial<ClientPreferences>): Promise<ClientPreferences | undefined> {
+    const existingPreferences = await this.getClientPreferences(jobId);
+    if (!existingPreferences) return undefined;
+
+    const updated = { ...existingPreferences, ...updates };
+    this.clientPreferences.set(existingPreferences.id, updated);
+    return updated;
+  }
+
+  async deleteClientPreferences(jobId: string): Promise<boolean> {
+    const preferences = await this.getClientPreferences(jobId);
+    if (!preferences) return false;
+    return this.clientPreferences.delete(preferences.id);
   }
 }
 

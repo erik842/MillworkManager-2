@@ -8,7 +8,11 @@ import {
   insertCutlistSchema,
   insertCutlistItemSchema,
   insertJobPhotoSchema,
-  insertEmployeeScheduleSchema
+  insertEmployeeScheduleSchema,
+  insertClientMessageSchema,
+  insertProjectStatusUpdateSchema,
+  insertCommunicationTemplateSchema,
+  insertClientPreferencesSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -486,6 +490,213 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching job schedules:", error);
       res.status(500).json({ error: "Failed to fetch job schedules" });
+    }
+  });
+
+  // Client Messages routes
+  app.get("/api/client-messages", async (req, res) => {
+    try {
+      const jobId = req.query.jobId as string;
+      const messages = await storage.getClientMessages(jobId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching client messages:", error);
+      res.status(500).json({ error: "Failed to fetch client messages" });
+    }
+  });
+
+  app.get("/api/client-messages/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const message = await storage.getClientMessage(id);
+      if (!message) {
+        return res.status(404).json({ error: "Message not found" });
+      }
+      res.json(message);
+    } catch (error) {
+      console.error("Error fetching client message:", error);
+      res.status(500).json({ error: "Failed to fetch client message" });
+    }
+  });
+
+  app.post("/api/client-messages", async (req, res) => {
+    try {
+      const result = insertClientMessageSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const message = await storage.createClientMessage(result.data);
+      res.status(201).json(message);
+    } catch (error) {
+      console.error("Error creating client message:", error);
+      res.status(500).json({ error: "Failed to create client message" });
+    }
+  });
+
+  app.patch("/api/client-messages/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const message = await storage.updateClientMessage(id, req.body);
+      
+      if (!message) {
+        return res.status(404).json({ error: "Message not found" });
+      }
+      
+      res.json(message);
+    } catch (error) {
+      console.error("Error updating client message:", error);
+      res.status(500).json({ error: "Failed to update client message" });
+    }
+  });
+
+  app.delete("/api/client-messages/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteClientMessage(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Message not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting client message:", error);
+      res.status(500).json({ error: "Failed to delete client message" });
+    }
+  });
+
+  // Project Status Updates routes
+  app.get("/api/project-status-updates", async (req, res) => {
+    try {
+      const jobId = req.query.jobId as string;
+      const updates = await storage.getProjectStatusUpdates(jobId);
+      res.json(updates);
+    } catch (error) {
+      console.error("Error fetching project status updates:", error);
+      res.status(500).json({ error: "Failed to fetch project status updates" });
+    }
+  });
+
+  app.post("/api/project-status-updates", async (req, res) => {
+    try {
+      const result = insertProjectStatusUpdateSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const update = await storage.createProjectStatusUpdate(result.data);
+      res.status(201).json(update);
+    } catch (error) {
+      console.error("Error creating project status update:", error);
+      res.status(500).json({ error: "Failed to create project status update" });
+    }
+  });
+
+  app.patch("/api/project-status-updates/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const update = await storage.updateProjectStatusUpdate(id, req.body);
+      
+      if (!update) {
+        return res.status(404).json({ error: "Status update not found" });
+      }
+      
+      res.json(update);
+    } catch (error) {
+      console.error("Error updating project status update:", error);
+      res.status(500).json({ error: "Failed to update project status update" });
+    }
+  });
+
+  // Communication Templates routes
+  app.get("/api/communication-templates", async (req, res) => {
+    try {
+      const category = req.query.category as string;
+      const templates = await storage.getCommunicationTemplates(category);
+      res.json(templates);
+    } catch (error) {
+      console.error("Error fetching communication templates:", error);
+      res.status(500).json({ error: "Failed to fetch communication templates" });
+    }
+  });
+
+  app.post("/api/communication-templates", async (req, res) => {
+    try {
+      const result = insertCommunicationTemplateSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const template = await storage.createCommunicationTemplate(result.data);
+      res.status(201).json(template);
+    } catch (error) {
+      console.error("Error creating communication template:", error);
+      res.status(500).json({ error: "Failed to create communication template" });
+    }
+  });
+
+  app.patch("/api/communication-templates/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const template = await storage.updateCommunicationTemplate(id, req.body);
+      
+      if (!template) {
+        return res.status(404).json({ error: "Template not found" });
+      }
+      
+      res.json(template);
+    } catch (error) {
+      console.error("Error updating communication template:", error);
+      res.status(500).json({ error: "Failed to update communication template" });
+    }
+  });
+
+  // Client Preferences routes
+  app.get("/api/jobs/:jobId/client-preferences", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const preferences = await storage.getClientPreferences(jobId);
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error fetching client preferences:", error);
+      res.status(500).json({ error: "Failed to fetch client preferences" });
+    }
+  });
+
+  app.post("/api/jobs/:jobId/client-preferences", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const result = insertClientPreferencesSchema.safeParse({
+        ...req.body,
+        jobId
+      });
+      
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const preferences = await storage.createClientPreferences(result.data);
+      res.status(201).json(preferences);
+    } catch (error) {
+      console.error("Error creating client preferences:", error);
+      res.status(500).json({ error: "Failed to create client preferences" });
+    }
+  });
+
+  app.patch("/api/jobs/:jobId/client-preferences", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const preferences = await storage.updateClientPreferences(jobId, req.body);
+      
+      if (!preferences) {
+        return res.status(404).json({ error: "Client preferences not found" });
+      }
+      
+      res.json(preferences);
+    } catch (error) {
+      console.error("Error updating client preferences:", error);
+      res.status(500).json({ error: "Failed to update client preferences" });
     }
   });
 

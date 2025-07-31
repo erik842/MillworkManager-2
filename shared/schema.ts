@@ -333,6 +333,114 @@ export type InsertShopSchedule = z.infer<typeof insertShopScheduleSchema>;
 export type TimesheetExport = typeof timesheetExports.$inferSelect;
 export type InsertTimesheetExport = z.infer<typeof insertTimesheetExportSchema>;
 
+// Client Communication Tables
+export const clientMessages = pgTable("client_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  messageType: text("message_type").notNull(), // 'status_update', 'general', 'issue', 'completion'
+  subject: text("subject").notNull(),
+  message: text("message").notNull(),
+  sentBy: text("sent_by").notNull(), // admin/employee name
+  sentTo: text("sent_to"), // client contact info
+  status: text("status").notNull().default("draft"), // draft, sent, delivered, read
+  priority: text("priority").notNull().default("normal"), // low, normal, high, urgent
+  attachments: text("attachments").array(), // file paths/URLs
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  readAt: timestamp("read_at"),
+  responseReceived: boolean("response_received").notNull().default(false),
+  clientResponse: text("client_response"),
+  responseReceivedAt: timestamp("response_received_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const projectStatusUpdates = pgTable("project_status_updates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  updateType: text("update_type").notNull(), // 'progress', 'milestone', 'delay', 'completion', 'issue'
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  previousProgress: integer("previous_progress"), // 0-100
+  newProgress: integer("new_progress"), // 0-100
+  milestoneName: text("milestone_name"),
+  expectedDate: timestamp("expected_date"),
+  actualDate: timestamp("actual_date"),
+  delayReason: text("delay_reason"),
+  impactDescription: text("impact_description"),
+  nextSteps: text("next_steps"),
+  updatedBy: text("updated_by").notNull(),
+  clientNotified: boolean("client_notified").notNull().default(false),
+  clientNotificationSent: timestamp("client_notification_sent"),
+  photos: text("photos").array(), // photo URLs/paths
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const communicationTemplates = pgTable("communication_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  category: text("category").notNull(), // 'status_update', 'delay', 'completion', 'issue', 'milestone'
+  subject: text("subject").notNull(),
+  messageTemplate: text("message_template").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  useFrequency: integer("use_frequency").notNull().default(0),
+  createdBy: text("created_by").notNull(),
+  lastUsed: timestamp("last_used"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const clientPreferences = pgTable("client_preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  primaryContactName: text("primary_contact_name").notNull(),
+  primaryContactEmail: text("primary_contact_email"),
+  primaryContactPhone: text("primary_contact_phone"),
+  communicationMethod: text("communication_method").notNull().default("email"), // email, sms, phone, app
+  updateFrequency: text("update_frequency").notNull().default("weekly"), // daily, weekly, biweekly, monthly, as_needed
+  preferredTimeOfDay: text("preferred_time_of_day"), // morning, afternoon, evening
+  includePhotos: boolean("include_photos").notNull().default(true),
+  detailLevel: text("detail_level").notNull().default("standard"), // brief, standard, detailed
+  autoNotifications: boolean("auto_notifications").notNull().default(true),
+  milestoneNotifications: boolean("milestone_notifications").notNull().default(true),
+  delayNotifications: boolean("delay_notifications").notNull().default(true),
+  completionNotifications: boolean("completion_notifications").notNull().default(true),
+  language: text("language").notNull().default("en"), // en, pt
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Insert schemas for client communication
+export const insertClientMessageSchema = createInsertSchema(clientMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertProjectStatusUpdateSchema = createInsertSchema(projectStatusUpdates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCommunicationTemplateSchema = createInsertSchema(communicationTemplates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertClientPreferencesSchema = createInsertSchema(clientPreferences).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types for client communication
+export type ClientMessage = typeof clientMessages.$inferSelect;
+export type InsertClientMessage = z.infer<typeof insertClientMessageSchema>;
+
+export type ProjectStatusUpdate = typeof projectStatusUpdates.$inferSelect;
+export type InsertProjectStatusUpdate = z.infer<typeof insertProjectStatusUpdateSchema>;
+
+export type CommunicationTemplate = typeof communicationTemplates.$inferSelect;
+export type InsertCommunicationTemplate = z.infer<typeof insertCommunicationTemplateSchema>;
+
+export type ClientPreferences = typeof clientPreferences.$inferSelect;
+export type InsertClientPreferences = z.infer<typeof insertClientPreferencesSchema>;
+
 // Job Photos for work progress documentation
 export const jobPhotos = pgTable("job_photos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

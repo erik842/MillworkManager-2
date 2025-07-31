@@ -612,7 +612,7 @@ export default function EmployeeHours() {
                 <Label htmlFor="job-select">{t("job", displayLang)} *</Label>
                 <Select value={selectedJobId} onValueChange={setSelectedJobId}>
                   <SelectTrigger>
-                    <SelectValue placeholder={t("selectJob", displayLang)} />
+                    <SelectValue placeholder={t("selectJobRequired", displayLang)} />
                   </SelectTrigger>
                   <SelectContent>
                     {jobs.map((job) => (
