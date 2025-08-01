@@ -1510,8 +1510,8 @@ export default function Cutlists() {
                             // Door jambs - using custom dimensions
                             cutlist.push({
                               description: `Door ${i} - Head Jamb`,
-                              length: jambWidth,
-                              width: wallThickness,
+                              length: jambWidth.toString(),
+                              width: wallThickness.toString(),
                               thickness: params.jambThickness || "11/16",
                               quantity: 1,
                               notes: `Jamb for ${doorLabel} (${jambWidth}" x ${jambHeight}")`
@@ -1519,8 +1519,8 @@ export default function Cutlists() {
 
                             cutlist.push({
                               description: `Door ${i} - Side Jambs`,
-                              length: jambHeight,
-                              width: wallThickness,
+                              length: jambHeight.toString(),
+                              width: wallThickness.toString(),
                               thickness: params.jambThickness || "11/16",
                               quantity: 2,
                               notes: `Includes 1" for adjustments`
@@ -1573,8 +1573,8 @@ export default function Cutlists() {
 
                             cutlist.push({
                               description: `Door ${i} - Side Casings (Legs)`,
-                              length: adjustedSideCasingLength,
-                              width: casingWidth,
+                              length: adjustedSideCasingLength.toString(),
+                              width: casingWidth.toString(),
                               thickness: params.casingThickness || "11/16",
                               quantity: 4, // Two per side, both sides of door
                               notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" - jamb thickness ${formatDimensionDisplay(jambThickness)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
@@ -1582,8 +1582,8 @@ export default function Cutlists() {
 
                             cutlist.push({
                               description: `Door ${i} - Head Casing (Top)`,
-                              length: headCasings,
-                              width: casingWidth,
+                              length: headCasings.toString(),
+                              width: casingWidth.toString(),
                               thickness: params.casingThickness || "11/16",
                               quantity: 2, // One per side of door
                               notes: `Jamb width ${formatDimensionDisplay(jambWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
@@ -1607,8 +1607,8 @@ export default function Cutlists() {
                             if (usePlinthBlocks && plinthHeight > 0) {
                               cutlist.push({
                                 description: `Door ${i} - Plinth Blocks`,
-                                length: plinthHeight,
-                                width: casingWidth, // Use same width as casing
+                                length: plinthHeight.toString(),
+                                width: casingWidth.toString(), // Use same width as casing
                                 thickness: "1", // Standard thickness
                                 quantity: 4, // Two per side, both sides of door
                                 notes: `Base blocks for side casings - reduces casing length by ${plinthHeight}"`
@@ -1618,9 +1618,9 @@ export default function Cutlists() {
                             // Door stops
                             cutlist.push({
                               description: `Door ${i} - Door Stops`,
-                              length: 8, // Standard 8-foot length, cut to fit
-                              width: 0.5,
-                              thickness: 0.25,
+                              length: "8", // Standard 8-foot length, cut to fit
+                              width: "0.5",
+                              thickness: "0.25",
                               quantity: 3, // Head and two sides
                               notes: "Cut to fit door opening",
                             });
