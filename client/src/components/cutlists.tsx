@@ -773,9 +773,9 @@ export default function Cutlists() {
                               id: Date.now(),
                               label: `Door ${doors.length + 1}`,
                               jambWidth: 36,
-                              jambHeight: 82.5,
+                              jambHeight: 82.125,
                               jambWidthInput: "36",
-                              jambHeightInput: "82 1/2"
+                              jambHeightInput: "82 1/8"
                             }]
                           }));
                         }}
@@ -882,9 +882,9 @@ export default function Cutlists() {
                                 id: Date.now(),
                                 label: "Door 1",
                                 jambWidth: 36,
-                                jambHeight: 82.5,
+                                jambHeight: 82.125,
                                 jambWidthInput: "36",
-                                jambHeightInput: "82 1/2"
+                                jambHeightInput: "82 1/8"
                               }]
                             }));
                           }}
