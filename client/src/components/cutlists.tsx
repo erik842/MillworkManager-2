@@ -1651,7 +1651,104 @@ export default function Cutlists() {
                             }
                           });
                           
-                          return cutlist;
+                          // Consolidate identical pieces
+                          const consolidatedCutlist = [];
+                          const itemMap = new Map();
+                          
+                          cutlist.forEach(item => {
+                            const key = `${item.description}-${item.length}-${item.width}-${item.thickness}-${item.material}`;
+                            if (itemMap.has(key)) {
+                              const existing = itemMap.get(key);
+                              existing.quantity += item.quantity;
+                            } else {
+                              itemMap.set(key, {...item});
+                            }
+                          });
+                          
+                          // Convert map back to array and group by description type
+                          const headCasings = [];
+                          const sideCasings = [];
+                          const capDetails = [];
+                          const plinthBlocks = [];
+                          
+                          itemMap.forEach(item => {
+                            if (item.description.includes("Head Casing")) {
+                              headCasings.push(item);
+                            } else if (item.description.includes("Side Casings")) {
+                              sideCasings.push(item);
+                            } else if (item.description.includes("Cap")) {
+                              capDetails.push(item);
+                            } else if (item.description.includes("Plinth")) {
+                              plinthBlocks.push(item);
+                            }
+                          });
+                          
+                          // Consolidate by type with generic descriptions
+                          if (headCasings.length > 0) {
+                            const consolidated = headCasings.reduce((acc, item) => {
+                              const key = `${item.length}-${item.width}-${item.thickness}`;
+                              if (acc[key]) {
+                                acc[key].quantity += item.quantity;
+                              } else {
+                                acc[key] = {
+                                  ...item,
+                                  description: "Head Casings"
+                                };
+                              }
+                              return acc;
+                            }, {});
+                            consolidatedCutlist.push(...Object.values(consolidated));
+                          }
+                          
+                          if (sideCasings.length > 0) {
+                            const consolidated = sideCasings.reduce((acc, item) => {
+                              const key = `${item.length}-${item.width}-${item.thickness}`;
+                              if (acc[key]) {
+                                acc[key].quantity += item.quantity;
+                              } else {
+                                acc[key] = {
+                                  ...item,
+                                  description: "Side Casings"
+                                };
+                              }
+                              return acc;
+                            }, {});
+                            consolidatedCutlist.push(...Object.values(consolidated));
+                          }
+                          
+                          if (capDetails.length > 0) {
+                            const consolidated = capDetails.reduce((acc, item) => {
+                              const key = `${item.length}-${item.width}-${item.thickness}`;
+                              if (acc[key]) {
+                                acc[key].quantity += item.quantity;
+                              } else {
+                                acc[key] = {
+                                  ...item,
+                                  description: "Cap Details"
+                                };
+                              }
+                              return acc;
+                            }, {});
+                            consolidatedCutlist.push(...Object.values(consolidated));
+                          }
+                          
+                          if (plinthBlocks.length > 0) {
+                            const consolidated = plinthBlocks.reduce((acc, item) => {
+                              const key = `${item.length}-${item.width}-${item.thickness}`;
+                              if (acc[key]) {
+                                acc[key].quantity += item.quantity;
+                              } else {
+                                acc[key] = {
+                                  ...item,
+                                  description: "Plinth Blocks"
+                                };
+                              }
+                              return acc;
+                            }, {});
+                            consolidatedCutlist.push(...Object.values(consolidated));
+                          }
+                          
+                          return consolidatedCutlist;
                         }
                       },
                       {
