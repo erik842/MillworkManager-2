@@ -1640,20 +1640,13 @@ export default function Cutlists() {
                             const adjustedSideCasingLength = usePlinthBlocks ? 
                               sideCasingLength - plinthHeight : sideCasingLength;
 
-                            // Head casing - Different formulas for mitered vs square cuts
-                            let headCasingLength;
-                            let headCasingNotes;
-                            
-                            if (casingJointType === "mitered") {
-                              // Mitered: jamb width + reveal on both sides + casing width on both ends for miter long points
-                              const headCasingShortPoint = jambWidth + (doorReveal * 2);
-                              headCasingLength = headCasingShortPoint + (casingWidth * 2);
-                              headCasingNotes = `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`;
-                            } else {
-                              // Square cut: jamb width + reveal on both sides only (no additional casing width)
-                              headCasingLength = jambWidth + (doorReveal * 2);
-                              headCasingNotes = `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" (square cut both ends) - ${joineryNote}`;
-                            }
+                            // Head casing - Same formula for both mitered and square cuts
+                            // jamb width + reveal on both sides + casing width on both ends for miter long points
+                            const headCasingShortPoint = jambWidth + (doorReveal * 2);
+                            const headCasingLength = headCasingShortPoint + (casingWidth * 2);
+                            const headCasingNotes = casingJointType === "mitered" ? 
+                              `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}` :
+                              `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (square cut both ends) - ${joineryNote}`;
                             
                             // Head casing
                             const casingTypeDesc = params.casingType ? ` (${params.casingType})` : "";
