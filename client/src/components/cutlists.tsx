@@ -541,7 +541,7 @@ export default function Cutlists() {
                             <TableRow>
                               <TableHead>Qty</TableHead>
                               <TableHead>Description</TableHead>
-                              <TableHead>Dimensions</TableHead>
+                              <TableHead>Length x Width</TableHead>
                               <TableHead>Grain Direction</TableHead>
                               <TableHead>Notes</TableHead>
                               <TableHead>Status</TableHead>
@@ -559,9 +559,14 @@ export default function Cutlists() {
                                 <TableRow key={item.id}>
                                   <TableCell>{item.quantity}</TableCell>
                                   <TableCell className="font-medium">{item.description}</TableCell>
-                                  <TableCell>
+                                  <TableCell className="font-mono">
                                     {item.length && item.width 
-                                      ? `${item.length}" x ${item.width}"`
+                                      ? (
+                                        <div>
+                                          <span className="font-semibold text-primary">{item.length}"</span>
+                                          <span className="text-gray-500"> × {item.width}"</span>
+                                        </div>
+                                      )
                                       : "Not specified"
                                     }
                                   </TableCell>
