@@ -791,11 +791,11 @@ export default function Cutlists() {
                       />
                     </div>
                     <div>
-                      <Label>Number of Doors *</Label>
+                      <Label>Number of Casing Sets *</Label>
                       <Input 
                         type="number" 
-                        value={generatorParams.doorCount || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorCount: parseInt(e.target.value) || 0}))}
+                        value={generatorParams.casingSetCount || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingSetCount: parseInt(e.target.value) || 0}))}
                       />
                     </div>
                     <div>
@@ -1503,13 +1503,13 @@ export default function Cutlists() {
                         id: "door_trim",
                         name: "Door Trim",
                         generator: (params: any) => {
-                          const { doorCount, jambWidth, jambHeight, wallThickness = 4.5, casingWidth = 3.5, doorLabel = "Door" } = params;
+                          const { casingSetCount, jambWidth, jambHeight, wallThickness = 4.5, casingWidth = 3.5, doorLabel = "Casing Set" } = params;
                           const cutlist = [];
 
-                          for (let i = 1; i <= doorCount; i++) {
+                          for (let i = 1; i <= casingSetCount; i++) {
                             // Door jambs - using custom dimensions
                             cutlist.push({
-                              description: `Door ${i} - Head Jamb`,
+                              description: `${doorLabel} ${i} - Head Jamb`,
                               length: jambWidth.toString(),
                               width: wallThickness.toString(),
                               thickness: params.jambThickness || "11/16",
@@ -1518,7 +1518,7 @@ export default function Cutlists() {
                             });
 
                             cutlist.push({
-                              description: `Door ${i} - Side Jambs`,
+                              description: `${doorLabel} ${i} - Side Jambs`,
                               length: jambHeight.toString(),
                               width: wallThickness.toString(),
                               thickness: params.jambThickness || "11/16",
@@ -1572,20 +1572,20 @@ export default function Cutlists() {
                             const headCasings = headCasingShortPoint + (casingWidth * 2);
 
                             cutlist.push({
-                              description: `Door ${i} - Side Casings (Legs)`,
+                              description: `${doorLabel} ${i} - Side Casings (Legs)`,
                               length: adjustedSideCasingLength.toString(),
                               width: casingWidth.toString(),
                               thickness: params.casingThickness || "11/16",
-                              quantity: 4, // Two per side, both sides of door
+                              quantity: 2, // 2 legs per casing set
                               notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" - jamb thickness ${formatDimensionDisplay(jambThickness)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
                             });
 
                             cutlist.push({
-                              description: `Door ${i} - Head Casing (Top)`,
+                              description: `${doorLabel} ${i} - Head Casing (Top)`,
                               length: headCasings.toString(),
                               width: casingWidth.toString(),
                               thickness: params.casingThickness || "11/16",
-                              quantity: 2, // One per side of door
+                              quantity: 1, // 1 head per casing set
                               notes: `Jamb width ${formatDimensionDisplay(jambWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
                             });
 
@@ -1594,11 +1594,11 @@ export default function Cutlists() {
                             const capWidth = params.capWidth || 0;
                             if (capDetail !== "none" && capWidth > 0) {
                               cutlist.push({
-                                description: `Door ${i} - Head Cap ${capDetail.replace('_', ' ')}`,
+                                description: `${doorLabel} ${i} - Head Cap ${capDetail.replace('_', ' ')}`,
                                 length: headCasingLength + (capWidth * 2),
                                 width: capWidth,
                                 thickness: params.capThickness || "3/4",
-                                quantity: 2, // Both sides of door
+                                quantity: 1, // One cap per casing set
                                 notes: `${capDetail.replace('_', ' ')} detail`
                               });
                             }
@@ -1606,18 +1606,18 @@ export default function Cutlists() {
                             // Plinth blocks if specified - standard width and thickness
                             if (usePlinthBlocks && plinthHeight > 0) {
                               cutlist.push({
-                                description: `Door ${i} - Plinth Blocks`,
+                                description: `${doorLabel} ${i} - Plinth Blocks`,
                                 length: plinthHeight.toString(),
                                 width: casingWidth.toString(), // Use same width as casing
                                 thickness: "1", // Standard thickness
-                                quantity: 4, // Two per side, both sides of door
+                                quantity: 2, // Two plinth blocks per casing set
                                 notes: `Base blocks for side casings - reduces casing length by ${plinthHeight}"`
                               });
                             }
 
                             // Door stops
                             cutlist.push({
-                              description: `Door ${i} - Door Stops`,
+                              description: `${doorLabel} ${i} - Door Stops`,
                               length: "8", // Standard 8-foot length, cut to fit
                               width: "0.5",
                               thickness: "0.25",
@@ -2003,7 +2003,7 @@ export default function Cutlists() {
                       
                       if (selectedGenerator === "door_trim") {
                         if (!generatorParams.doorLabel) missingFields.push("Door Label");
-                        if (!generatorParams.doorCount || generatorParams.doorCount <= 0) missingFields.push("Number of Doors");
+                        if (!generatorParams.casingSetCount || generatorParams.casingSetCount <= 0) missingFields.push("Number of Casing Sets");
                         if (!generatorParams.jambWidth || generatorParams.jambWidth <= 0) missingFields.push("Jamb Width");
                         if (!generatorParams.jambHeight || generatorParams.jambHeight <= 0) missingFields.push("Jamb Height");
                       } else if (selectedGenerator === "cabinet_doors") {
