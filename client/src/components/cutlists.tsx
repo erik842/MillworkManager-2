@@ -509,7 +509,7 @@ export default function Cutlists() {
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-6">
+                  <div className="grid grid-cols-2 gap-4 text-sm mb-6">
                     <div>
                       <span className="text-gray-600">Type:</span>
                       <p className="font-medium flex items-center gap-1">
@@ -521,14 +521,7 @@ export default function Cutlists() {
                       <span className="text-gray-600">Total Pieces:</span>
                       <p className="font-medium">{totalItems} pieces</p>
                     </div>
-                    <div>
-                      <span className="text-gray-600">{t("wastePercentage", displayLang)}:</span>
-                      <p className="font-medium">{cutlist.estimatedWaste || 15}%</p>
-                    </div>
-                    <div>
-                      <span className="text-gray-600">{t("materialUtilization", displayLang)}:</span>
-                      <p className="font-medium">{((1 - (cutlist.estimatedWaste || 15) / 100) * 100).toFixed(1)}%</p>
-                    </div>
+
                   </div>
 
                   {cutlist.status === 'draft' ? (
