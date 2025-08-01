@@ -1008,26 +1008,7 @@ export default function Cutlists() {
                     </div>
                   </div>
 
-                  {/* Materials */}
-                  <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Materials</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label>Jamb Material</Label>
-                        <Input 
-                          value={generatorParams.jambMaterial || "Pine"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, jambMaterial: e.target.value}))}
-                        />
-                      </div>
-                      <div>
-                        <Label>Casing Material</Label>
-                        <Input 
-                          value={generatorParams.casingMaterial || "Pine"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, casingMaterial: e.target.value}))}
-                        />
-                      </div>
-                    </div>
-                  </div>
+
                 </div>
               )}
 
