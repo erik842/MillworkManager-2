@@ -799,7 +799,7 @@ export default function Cutlists() {
                       />
                     </div>
                     <div>
-                      <Label>Casing Width (inches) <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
+                      <Label>Casing Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
                       <Input 
                         value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 3.5)} 
                         onChange={(e) => {
@@ -1991,6 +1991,7 @@ export default function Cutlists() {
                         if (!generatorParams.casingSetCount || generatorParams.casingSetCount <= 0) missingFields.push("Number of Casing Sets");
                         if (!generatorParams.jambWidth || generatorParams.jambWidth <= 0) missingFields.push("Jamb Width");
                         if (!generatorParams.jambHeight || generatorParams.jambHeight <= 0) missingFields.push("Jamb Height");
+                        if (!generatorParams.casingWidth || generatorParams.casingWidth <= 0) missingFields.push("Casing Width");
                       } else if (selectedGenerator === "cabinet_doors") {
                         if (!generatorParams.cabinetDoorWidth || generatorParams.cabinetDoorWidth <= 0) missingFields.push("Door Width");
                         if (!generatorParams.cabinetDoorHeight || generatorParams.cabinetDoorHeight <= 0) missingFields.push("Door Height");
