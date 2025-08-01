@@ -799,21 +799,6 @@ export default function Cutlists() {
                       />
                     </div>
                     <div>
-                      <Label>Wall Thickness (inches) <span className="text-xs text-gray-500">(accepts fractions: 4 1/2, 3 5/8, etc.)</span></Label>
-                      <Input 
-                        value={generatorParams.wallThicknessInput || formatDimensionDisplay(generatorParams.wallThickness || 4.5)} 
-                        onChange={(e) => {
-                          const parsed = parseFractionalInput(e.target.value);
-                          setGeneratorParams(prev => ({
-                            ...prev, 
-                            wallThicknessInput: e.target.value,
-                            wallThickness: parsed
-                          }));
-                        }}
-                        placeholder="e.g., 4 1/2, 3 5/8"
-                      />
-                    </div>
-                    <div>
                       <Label>Casing Width (inches) <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
                       <Input 
                         value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 3.5)} 
@@ -1503,7 +1488,7 @@ export default function Cutlists() {
                         id: "door_trim",
                         name: "Door Trim",
                         generator: (params: any) => {
-                          const { casingSetCount, jambWidth, jambHeight, wallThickness = 4.5, casingWidth = 3.5, doorLabel = "Casing Set" } = params;
+                          const { casingSetCount, jambWidth, jambHeight, casingWidth = 3.5, doorLabel = "Casing Set" } = params;
                           const cutlist = [];
 
                           for (let i = 1; i <= casingSetCount; i++) {
@@ -1511,7 +1496,7 @@ export default function Cutlists() {
                             cutlist.push({
                               description: `${doorLabel} ${i} - Head Jamb`,
                               length: jambWidth.toString(),
-                              width: wallThickness.toString(),
+                              width: (params.jambDepth || 4.5).toString(),
                               thickness: params.jambThickness || "11/16",
                               quantity: 1,
                               notes: `Jamb for ${doorLabel} (${jambWidth}" x ${jambHeight}")`
@@ -1520,7 +1505,7 @@ export default function Cutlists() {
                             cutlist.push({
                               description: `${doorLabel} ${i} - Side Jambs`,
                               length: jambHeight.toString(),
-                              width: wallThickness.toString(),
+                              width: (params.jambDepth || 4.5).toString(),
                               thickness: params.jambThickness || "11/16",
                               quantity: 2,
                               notes: `Includes 1" for adjustments`
