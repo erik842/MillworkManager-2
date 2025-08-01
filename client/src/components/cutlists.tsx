@@ -196,8 +196,29 @@ export default function Cutlists() {
     
     // Group items by material and thickness
     const groupedItems = items.reduce((groups, item) => {
-      const material = (item as any).material || 'unknown';
-      const key = `${material}_${item.thickness || 'unknown'}`;
+      // Extract material from notes since it's stored there during generation
+      let material = 'Pine'; // Default material for trim work
+      
+      if (item.notes) {
+        // Look for material specified in notes after " - " 
+        const materialMatch = item.notes.match(/material[:\s]+([^\-,\n]+)/i);
+        if (materialMatch) {
+          material = materialMatch[1].trim();
+        } else {
+          // Look for common material names anywhere in notes
+          const commonMaterials = ['Pine', 'Oak', 'Maple', 'Cherry', 'MDF', 'Plywood', 'Poplar'];
+          const foundMaterial = commonMaterials.find(mat => 
+            item.notes!.toLowerCase().includes(mat.toLowerCase())
+          );
+          if (foundMaterial) {
+            material = foundMaterial;
+          }
+        }
+      }
+      
+      // Convert thickness to string and handle fractional input
+      const thickness = item.thickness ? item.thickness.toString() : 'unknown';
+      const key = `${material}_${thickness}`;
       if (!groups[key]) groups[key] = [];
       groups[key].push(item);
       return groups;
@@ -237,7 +258,8 @@ export default function Cutlists() {
           // Remove used pieces from remaining items
           bestFit.pieces.forEach(piece => {
             const itemIndex = remainingItems.findIndex(item => 
-              (item.length || 0) === piece.length && item.description === piece.description
+              parseFloat(item.length?.toString() || '0') === piece.length && 
+              item.description === piece.description
             );
             if (itemIndex >= 0) {
               if (remainingItems[itemIndex].quantity > piece.quantity) {
@@ -253,8 +275,10 @@ export default function Cutlists() {
         }
       }
 
+      // Calculate board feet (Length in feet × Width in inches × Thickness in inches ÷ 12)
+      const thicknessValue = parseFractionalInput(materialKey.split('_')[1]) || 0.75; // Default to 3/4"
       const totalBoardFeet = cuts.reduce((sum, cut) => 
-        sum + (cut.boardLength * (parseFloat(materialKey.split('_')[1]) || 1) * 1) / 12, 0
+        sum + (cut.boardLength * thicknessValue * 1) / 12, 0
       );
       
       const totalWaste = cuts.reduce((sum, cut) => sum + cut.waste, 0);
@@ -279,7 +303,7 @@ export default function Cutlists() {
     
     // Greedy approach: try to fit as many pieces as possible
     for (const item of items) {
-      const itemLength = parseFloat(item.length || '0');
+      const itemLength = parseFloat(item.length?.toString() || '0');
       const pieceLength = itemLength + sawKerf;
       const maxQuantity = Math.floor(remainingLength / pieceLength);
       const quantityToUse = Math.min(maxQuantity, item.quantity);
@@ -1696,7 +1720,7 @@ export default function Cutlists() {
                                 ...prev, 
                                 jambMethods: checked 
                                   ? [...methods, 'dado']
-                                  : methods.filter(m => m !== 'dado')
+                                  : methods.filter((m: string) => m !== 'dado')
                               }));
                             }}
                           />
@@ -1712,7 +1736,7 @@ export default function Cutlists() {
                                 ...prev, 
                                 jambMethods: checked 
                                   ? [...methods, 'tongue']
-                                  : methods.filter(m => m !== 'tongue')
+                                  : methods.filter((m: string) => m !== 'tongue')
                               }));
                             }}
                           />
@@ -1728,7 +1752,7 @@ export default function Cutlists() {
                                 ...prev, 
                                 jambMethods: checked 
                                   ? [...methods, 'pocket-screwed']
-                                  : methods.filter(m => m !== 'pocket-screwed')
+                                  : methods.filter((m: string) => m !== 'pocket-screwed')
                               }));
                             }}
                           />
