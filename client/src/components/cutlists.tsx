@@ -905,21 +905,6 @@ export default function Cutlists() {
                     <h4 className="font-medium">Jamb Dimensions *</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label>Jamb Height (inches) * <span className="text-xs text-gray-500">(vertical jamb measurement)</span></Label>
-                        <Input 
-                          value={generatorParams.jambHeightInput || formatDimensionDisplay(generatorParams.jambHeight || 0)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              jambHeightInput: e.target.value,
-                              jambHeight: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 6 8, 7 1/4"
-                        />
-                      </div>
-                      <div>
                         <Label>Jamb Width (inches) * <span className="text-xs text-gray-500">(horizontal jamb measurement)</span></Label>
                         <Input 
                           value={generatorParams.jambWidthInput || formatDimensionDisplay(generatorParams.jambWidth || 0)} 
@@ -932,6 +917,21 @@ export default function Cutlists() {
                             }));
                           }}
                           placeholder="e.g., 2 6, 3 0"
+                        />
+                      </div>
+                      <div>
+                        <Label>Jamb Height (inches) * <span className="text-xs text-gray-500">(vertical jamb measurement)</span></Label>
+                        <Input 
+                          value={generatorParams.jambHeightInput || formatDimensionDisplay(generatorParams.jambHeight || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              jambHeightInput: e.target.value,
+                              jambHeight: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 6 8, 7 1/4"
                         />
                       </div>
                     </div>
