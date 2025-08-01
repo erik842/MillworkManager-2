@@ -230,11 +230,11 @@ export default function Cutlists() {
       // Sort items by length descending for better optimization
       const sortedItems = materialItems
         .filter(item => {
-          const length = parseFloat(item.length?.toString() || '0');
+          const length = parseFractionalInput(item.length?.toString() || '0');
           console.log(`Item ${item.description}: length=${item.length}, parsed=${length}, valid=${length > 0}`);
           return item.length && length > 0;
         })
-        .sort((a, b) => (parseFloat(b.length?.toString() || '0')) - (parseFloat(a.length?.toString() || '0')));
+        .sort((a, b) => parseFractionalInput(b.length?.toString() || '0') - parseFractionalInput(a.length?.toString() || '0'));
       
       console.log(`Sorted items for ${materialKey}:`, sortedItems.length);
 
@@ -246,16 +246,20 @@ export default function Cutlists() {
       }> = [];
 
       let remainingItems = [...sortedItems];
+      console.log(`Starting optimization with ${remainingItems.length} items`);
 
       while (remainingItems.length > 0) {
         let bestFit = null;
         let bestUtilization = 0;
+        console.log(`Trying to fit ${remainingItems.length} remaining items`);
 
         // Try each standard length
         for (const boardLength of standardLengths) {
-          const fit = findBestFit(remainingItems, boardLength, sawKerf, minimumWaste);
+          console.log(`Trying board length: ${boardLength} feet (${boardLength * 12} inches)`);
+          const fit = findBestFit(remainingItems, boardLength * 12, sawKerf, minimumWaste); // Convert feet to inches
+          console.log(`Fit result for ${boardLength}': utilization=${fit.utilization}%, pieces=${fit.pieces.length}`);
           if (fit.utilization > bestUtilization) {
-            bestFit = { ...fit, boardLength };
+            bestFit = { ...fit, boardLength: boardLength * 12 }; // Store in inches
             bestUtilization = fit.utilization;
           }
         }
@@ -266,7 +270,7 @@ export default function Cutlists() {
           // Remove used pieces from remaining items
           bestFit.pieces.forEach(piece => {
             const itemIndex = remainingItems.findIndex(item => 
-              parseFloat(item.length?.toString() || '0') === piece.length && 
+              parseFractionalInput(item.length?.toString() || '0') === piece.length && 
               item.description === piece.description
             );
             if (itemIndex >= 0) {
@@ -311,7 +315,7 @@ export default function Cutlists() {
     
     // Greedy approach: try to fit as many pieces as possible
     for (const item of items) {
-      const itemLength = parseFloat(item.length?.toString() || '0');
+      const itemLength = parseFractionalInput(item.length?.toString() || '0');
       const pieceLength = itemLength + sawKerf;
       const maxQuantity = Math.floor(remainingLength / pieceLength);
       const quantityToUse = Math.min(maxQuantity, item.quantity);
