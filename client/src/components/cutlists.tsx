@@ -1548,8 +1548,6 @@ export default function Cutlists() {
                             // Adjust for plinth blocks
                             const usePlinthBlocks = params.usePlinthBlocks || false;
                             const plinthHeight = params.plinthHeight || 0;
-                            const adjustedSideCasingLength = usePlinthBlocks ? 
-                              sideCasingLength - plinthHeight : sideCasingLength;
 
                             // Joinery method note
                             const jointMethod = params.jointMethod || "pocket_screws";
@@ -1558,25 +1556,37 @@ export default function Cutlists() {
                                               jointMethod === "both" ? "Pocket screws + biscuit joint assembly" :
                                               "Standard assembly";
 
-                            // Head casing (may be proud of side casings)
-                            cutlist.push({
-                              description: `Door ${i} - Head Casing`,
-                              length: headCasingLength,
-                              width: casingWidth,
-                              thickness: params.casingThickness || "11/16",
-                              quantity: 2, // Both sides of door
-                              material: params.casingMaterial || "Pine",
-                              notes: `${casingJointType} joints, ${doorReveal}" reveal${headReveal > 0 ? `, ${headReveal}" proud` : ""} - ${joineryNote}`
-                            });
+                            // Calculate casing dimensions based on jamb dimensions
+                            const jambWidthActual = parseFractionalInput(params.jambWidthInput) || jambWidth;
+                            const jambHeightActual = parseFractionalInput(params.jambHeightInput) || jambHeight;
+                            const reveal = parseFractionalInput(params.revealInput) || doorReveal;
+                            
+                            // Side casings (legs) - jamb height + reveal on top and bottom, minus plinth if used
+                            const sideCasings = jambHeightActual + (reveal * 2);
+                            const adjustedSideCasingLength = usePlinthBlocks ? 
+                              sideCasings - plinthHeight : sideCasings;
+
+                            // Head casing - jamb width + reveal on both sides + casing width on both sides for overlap
+                            const headCasings = jambWidthActual + (reveal * 2) + (casingWidth * 2);
 
                             cutlist.push({
-                              description: `Door ${i} - Side Casing`,
+                              description: `Door ${i} - Side Casings (Legs)`,
                               length: adjustedSideCasingLength,
                               width: casingWidth,
                               thickness: params.casingThickness || "11/16",
                               quantity: 4, // Two per side, both sides of door
-                              material: params.casingMaterial || "Pine",
-                              notes: `${casingJointType} joints${usePlinthBlocks ? ', with plinth blocks' : ''} - ${joineryNote}`
+                              material: "Pine",
+                              notes: `Based on jamb height ${formatDimensionDisplay(jambHeightActual)}" + ${formatDimensionDisplay(reveal * 2)}" reveal${usePlinthBlocks ? ` - ${formatDimensionDisplay(plinthHeight)}" plinth` : ''} - ${joineryNote}`
+                            });
+
+                            cutlist.push({
+                              description: `Door ${i} - Head Casing (Top)`,
+                              length: headCasings,
+                              width: casingWidth,
+                              thickness: params.casingThickness || "11/16",
+                              quantity: 2, // One per side of door
+                              material: "Pine",
+                              notes: `Based on jamb width ${formatDimensionDisplay(jambWidthActual)}" + ${formatDimensionDisplay(reveal * 2)}" reveal + ${formatDimensionDisplay(casingWidth * 2)}" casing overlap - ${joineryNote}`
                             });
 
                             // Cap detail if specified
