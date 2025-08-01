@@ -2439,32 +2439,30 @@ export default function Cutlists() {
                               notes: sideCasingNotes,
                             });
                             
-                            // Head jamb - add jamb width to window width
+                            // Head jamb - use window width as final dimension
                             const jambWidth = window.jambWidth || 4.5;
-                            const headJambLength = windowWidth + (jambWidth * 2);
                             const jambMethods = params.jambMethods || [];
                             const jambMethodsNote = jambMethods.length > 0 ? ` - Joinery: ${jambMethods.join(', ')}` : "";
                             
                             cutlist.push({
                               description: `${window.label || "Window"} - Head Jamb`,
-                              length: formatDimensionDisplay(headJambLength),
+                              length: formatDimensionDisplay(windowWidth),
                               width: formatDimensionDisplay(jambWidth),
                               thickness: params.jambThickness || "3/4",
                               quantity: windowQuantity,
                               material: params.jambMaterial || params.material || "Pine",
-                              notes: `Window width ${formatDimensionDisplay(windowWidth)}" + jamb width ${formatDimensionDisplay(jambWidth * 2)}" (both sides)${jambMethodsNote}`,
+                              notes: `Final cut length: ${formatDimensionDisplay(windowWidth)}"${jambMethodsNote}`,
                             });
 
-                            // Jamb legs (side jambs) - add jamb width to window height  
-                            const jambLegLength = windowHeight + jambWidth;
+                            // Jamb legs (side jambs) - use window height as final dimension
                             cutlist.push({
                               description: `${window.label || "Window"} - Jamb Legs (Side Jambs)`,
-                              length: formatDimensionDisplay(jambLegLength),
+                              length: formatDimensionDisplay(windowHeight),
                               width: formatDimensionDisplay(jambWidth),
                               thickness: params.jambThickness || "3/4",
                               quantity: 2 * windowQuantity,
                               material: params.jambMaterial || params.material || "Pine",
-                              notes: `Window height ${formatDimensionDisplay(windowHeight)}" + jamb width ${formatDimensionDisplay(jambWidth)}"${jambMethodsNote}`,
+                              notes: `Final cut length: ${formatDimensionDisplay(windowHeight)}"${jambMethodsNote}`,
                             });
 
                             // Sill
