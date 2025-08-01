@@ -783,41 +783,19 @@ export default function Cutlists() {
                   <p className="text-sm text-gray-600">Door trim, cased openings and pocket door jambs</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
+                      <Label>Door Label *</Label>
+                      <Input 
+                        value={generatorParams.doorLabel || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorLabel: e.target.value}))}
+                        placeholder="e.g., Front Door, Bedroom Door #1"
+                      />
+                    </div>
+                    <div>
                       <Label>Number of Doors *</Label>
                       <Input 
                         type="number" 
                         value={generatorParams.doorCount || ""} 
                         onChange={(e) => setGeneratorParams(prev => ({...prev, doorCount: parseInt(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Door Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 1/2, etc.)</span></Label>
-                      <Input 
-                        value={generatorParams.doorWidthInput || formatDimensionDisplay(generatorParams.doorWidth || 0)} 
-                        onChange={(e) => {
-                          const parsed = parseFractionalInput(e.target.value);
-                          setGeneratorParams(prev => ({
-                            ...prev, 
-                            doorWidthInput: e.target.value,
-                            doorWidth: parsed
-                          }));
-                        }}
-                        placeholder="e.g., 32, 2 6, 2 1/2"
-                      />
-                    </div>
-                    <div>
-                      <Label>Door Height (inches) * <span className="text-xs text-gray-500">(accepts fractions: 6 8, 7 1/4, etc.)</span></Label>
-                      <Input 
-                        value={generatorParams.doorHeightInput || formatDimensionDisplay(generatorParams.doorHeight || 0)} 
-                        onChange={(e) => {
-                          const parsed = parseFractionalInput(e.target.value);
-                          setGeneratorParams(prev => ({
-                            ...prev, 
-                            doorHeightInput: e.target.value,
-                            doorHeight: parsed
-                          }));
-                        }}
-                        placeholder="e.g., 80, 6 8, 7 1/4"
                       />
                     </div>
                     <div>
@@ -854,33 +832,33 @@ export default function Cutlists() {
                   
                   {/* Jamb Specifications */}
                   <div className="border rounded-lg p-4 space-y-4 mt-4">
-                    <h4 className="font-medium">Door Jamb Specifications</h4>
+                    <h4 className="font-medium">Jamb Dimensions *</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <Label>Head Jamb Width (inches) <span className="text-xs text-gray-500">(fractions: 2 6, 2 1/2, etc.)</span></Label>
+                        <Label>Jamb Width (inches) * <span className="text-xs text-gray-500">(fractions: 2 6, 2 1/2, etc.)</span></Label>
                         <Input 
-                          value={generatorParams.headJambWidthInput || formatDimensionDisplay(generatorParams.headJambWidth || generatorParams.doorWidth || 0)} 
+                          value={generatorParams.jambWidthInput || formatDimensionDisplay(generatorParams.jambWidth || 0)} 
                           onChange={(e) => {
                             const parsed = parseFractionalInput(e.target.value);
                             setGeneratorParams(prev => ({
                               ...prev, 
-                              headJambWidthInput: e.target.value,
-                              headJambWidth: parsed
+                              jambWidthInput: e.target.value,
+                              jambWidth: parsed
                             }));
                           }}
                           placeholder="e.g., 2 6, 2 1/2"
                         />
                       </div>
                       <div>
-                        <Label>Side Jamb Length (inches) <span className="text-xs text-gray-500">(fractions: 6 8, 7 1/4, etc.)</span></Label>
+                        <Label>Jamb Height (inches) * <span className="text-xs text-gray-500">(fractions: 6 8, 7 1/4, etc.)</span></Label>
                         <Input 
-                          value={generatorParams.sideJambLengthInput || formatDimensionDisplay(generatorParams.sideJambLength || (generatorParams.doorHeight ? generatorParams.doorHeight + 1 : 0))} 
+                          value={generatorParams.jambHeightInput || formatDimensionDisplay(generatorParams.jambHeight || 0)} 
                           onChange={(e) => {
                             const parsed = parseFractionalInput(e.target.value);
                             setGeneratorParams(prev => ({
                               ...prev, 
-                              sideJambLengthInput: e.target.value,
-                              sideJambLength: parsed
+                              jambHeightInput: e.target.value,
+                              jambHeight: parsed
                             }));
                           }}
                           placeholder="e.g., 6 8, 7 1/4"
@@ -1379,16 +1357,16 @@ export default function Cutlists() {
                       <Label>Door Width (inches) *</Label>
                       <Input 
                         type="number" 
-                        value={generatorParams.doorWidth || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorWidth: parseFloat(e.target.value) || 0}))}
+                        value={generatorParams.cabinetDoorWidth || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, cabinetDoorWidth: parseFloat(e.target.value) || 0}))}
                       />
                     </div>
                     <div>
                       <Label>Door Height (inches) *</Label>
                       <Input 
                         type="number" 
-                        value={generatorParams.doorHeight || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorHeight: parseFloat(e.target.value) || 0}))}
+                        value={generatorParams.cabinetDoorHeight || ""} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, cabinetDoorHeight: parseFloat(e.target.value) || 0}))}
                       />
                     </div>
                     <div>
@@ -1561,24 +1539,24 @@ export default function Cutlists() {
                         id: "door_trim",
                         name: "Door Trim",
                         generator: (params: any) => {
-                          const { doorCount, doorWidth, doorHeight, wallThickness = 4.5, casingWidth = 3.5 } = params;
+                          const { doorCount, jambWidth, jambHeight, wallThickness = 4.5, casingWidth = 3.5, doorLabel = "Door" } = params;
                           const cutlist = [];
 
                           for (let i = 1; i <= doorCount; i++) {
                             // Door jambs - using custom dimensions
                             cutlist.push({
                               description: `Door ${i} - Head Jamb`,
-                              length: params.headJambWidth || doorWidth,
+                              length: jambWidth,
                               width: wallThickness,
                               thickness: params.jambThickness || "11/16",
                               quantity: 1,
                               material: params.jambMaterial || "Pine",
-                              notes: `Jamb for ${doorWidth}" x ${doorHeight}" door`
+                              notes: `Jamb for ${doorLabel} (${jambWidth}" x ${jambHeight}")`
                             });
 
                             cutlist.push({
                               description: `Door ${i} - Side Jambs`,
-                              length: params.sideJambLength || (doorHeight + 1),
+                              length: jambHeight,
                               width: wallThickness,
                               thickness: params.jambThickness || "11/16",
                               quantity: 2,
@@ -1595,12 +1573,12 @@ export default function Cutlists() {
                             
                             if (casingJointType === "mitered") {
                               // Mitered joints - casings meet at corners
-                              headCasingLength = doorWidth + (2 * doorReveal) + (2 * casingWidth) + headReveal;
-                              sideCasingLength = doorHeight + doorReveal + casingWidth;
+                              headCasingLength = jambWidth + (2 * doorReveal) + (2 * casingWidth) + headReveal;
+                              sideCasingLength = jambHeight + doorReveal + casingWidth;
                             } else {
                               // Square cut joints
-                              headCasingLength = doorWidth + (2 * doorReveal) + headReveal;
-                              sideCasingLength = doorHeight + doorReveal + casingWidth;
+                              headCasingLength = jambWidth + (2 * doorReveal) + headReveal;
+                              sideCasingLength = jambHeight + doorReveal + casingWidth;
                             }
 
                             // Adjust for plinth blocks
@@ -1905,18 +1883,18 @@ export default function Cutlists() {
                         id: "cabinet_doors",
                         name: "Cabinet Doors",
                         generator: (params: any) => {
-                          const { doorWidth, doorHeight, doorCount = 1, railWidth = 2.5, stileWidth = 2.5, panelThickness = "1/4" } = params;
+                          const { cabinetDoorWidth, cabinetDoorHeight, doorCount = 1, railWidth = 2.5, stileWidth = 2.5, panelThickness = "1/4" } = params;
                           const cutlist = [];
 
                           for (let i = 1; i <= doorCount; i++) {
                             // Calculate panel size (door size minus rail and stile widths)
-                            const panelWidth = doorWidth - (2 * stileWidth);
-                            const panelHeight = doorHeight - (2 * railWidth);
+                            const panelWidth = cabinetDoorWidth - (2 * stileWidth);
+                            const panelHeight = cabinetDoorHeight - (2 * railWidth);
 
                             // Rails (top and bottom)
                             cutlist.push({
                               description: `Door ${i} - Rails`,
-                              length: doorWidth,
+                              length: cabinetDoorWidth,
                               width: railWidth,
                               thickness: params.thickness || "3/4",
                               quantity: 2,
@@ -1926,7 +1904,7 @@ export default function Cutlists() {
                             // Stiles (left and right)
                             cutlist.push({
                               description: `Door ${i} - Stiles`,
-                              length: doorHeight,
+                              length: cabinetDoorHeight,
                               width: stileWidth,
                               thickness: params.thickness || "3/4",
                               quantity: 2,
@@ -2048,6 +2026,29 @@ export default function Cutlists() {
                     ].find(g => g.id === selectedGenerator);
 
                     if (generator) {
+                      // Validate required fields based on generator type
+                      let missingFields = [];
+                      
+                      if (selectedGenerator === "door_trim") {
+                        if (!generatorParams.doorLabel) missingFields.push("Door Label");
+                        if (!generatorParams.doorCount || generatorParams.doorCount <= 0) missingFields.push("Number of Doors");
+                        if (!generatorParams.jambWidth || generatorParams.jambWidth <= 0) missingFields.push("Jamb Width");
+                        if (!generatorParams.jambHeight || generatorParams.jambHeight <= 0) missingFields.push("Jamb Height");
+                      } else if (selectedGenerator === "cabinet_doors") {
+                        if (!generatorParams.cabinetDoorWidth || generatorParams.cabinetDoorWidth <= 0) missingFields.push("Door Width");
+                        if (!generatorParams.cabinetDoorHeight || generatorParams.cabinetDoorHeight <= 0) missingFields.push("Door Height");
+                        if (!generatorParams.doorCount || generatorParams.doorCount <= 0) missingFields.push("Number of Doors");
+                      }
+                      
+                      if (missingFields.length > 0) {
+                        toast({
+                          title: "Missing Required Fields",
+                          description: `Please fill in: ${missingFields.join(", ")}`,
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+                      
                       try {
                         const items = generator.generator(generatorParams);
                         
