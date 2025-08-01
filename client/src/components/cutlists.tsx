@@ -914,7 +914,7 @@ export default function Cutlists() {
                           <SelectContent>
                             <SelectItem value="pocket_screws">Pocket Screws</SelectItem>
                             <SelectItem value="biscuits">Biscuit Joints</SelectItem>
-                            <SelectItem value="nails_only">Nails Only</SelectItem>
+                            <SelectItem value="both">Both (Pocket Screws + Biscuits)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1591,7 +1591,8 @@ export default function Cutlists() {
                             const jointMethod = params.jointMethod || "pocket_screws";
                             const joineryNote = jointMethod === "pocket_screws" ? "Pocket screw assembly" :
                                               jointMethod === "biscuits" ? "Biscuit joint assembly" :
-                                              "Nail assembly";
+                                              jointMethod === "both" ? "Pocket screws + biscuit joint assembly" :
+                                              "Standard assembly";
 
                             // Head casing (may be proud of side casings)
                             cutlist.push({
