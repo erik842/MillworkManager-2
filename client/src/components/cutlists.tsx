@@ -2386,21 +2386,19 @@ export default function Cutlists() {
                             const windowWidth = window.windowWidth || 0;
                             const windowQuantity = window.quantity || 1;
                             
-                            // Side casings (legs): Different formulas for mitered vs square cuts
-                            const headCasingThickness = 0.75; // Standard 3/4" head casing thickness
-                            const sillThickness = parseFractionalInput(params.sillThickness || "1 1/8");
+                            // Side casings (legs): Window jamb height - head jamb thickness + reveal + casing width
+                            const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
                             let sideCasingLength;
                             let sideCasingNotes;
                             
                             if (casingJointType === "mitered") {
-                              // Mitered: window height + reveal + casing width (for miter long point) - head casing thickness - sill thickness
-                              const sideCasingShortPoint = windowHeight + windowReveal - headCasingThickness - sillThickness;
-                              sideCasingLength = sideCasingShortPoint + casingWidth;
-                              sideCasingNotes = `Window height ${formatDimensionDisplay(windowHeight)}" + reveal ${formatDimensionDisplay(windowReveal)}" - head casing 3/4" - sill ${formatDimensionDisplay(sillThickness)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point) - ${joineryNote}`;
+                              // Mitered: window jamb height - head jamb thickness + reveal + casing width (for miter long point)
+                              sideCasingLength = windowHeight - headJambThickness + windowReveal + casingWidth;
+                              sideCasingNotes = `Window jamb height ${formatDimensionDisplay(windowHeight)}" - head jamb ${formatDimensionDisplay(headJambThickness)}" + reveal ${formatDimensionDisplay(windowReveal)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point) - ${joineryNote}`;
                             } else {
-                              // Square cut: window height + reveal - head casing thickness - sill thickness (no additional casing width)
-                              sideCasingLength = windowHeight + windowReveal - headCasingThickness - sillThickness;
-                              sideCasingNotes = `Window height ${formatDimensionDisplay(windowHeight)}" + reveal ${formatDimensionDisplay(windowReveal)}" - head casing 3/4" - sill ${formatDimensionDisplay(sillThickness)}" - ${joineryNote}`;
+                              // Square cut: window jamb height - head jamb thickness + reveal + casing width
+                              sideCasingLength = windowHeight - headJambThickness + windowReveal + casingWidth;
+                              sideCasingNotes = `Window jamb height ${formatDimensionDisplay(windowHeight)}" - head jamb ${formatDimensionDisplay(headJambThickness)}" + reveal ${formatDimensionDisplay(windowReveal)}" + casing width ${formatDimensionDisplay(casingWidth)}" (square cut) - ${joineryNote}`;
                             }
 
                             // Head casing calculation varies by joint type
