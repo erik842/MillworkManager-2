@@ -534,28 +534,31 @@ export default function Cutlists() {
                     </div>
                   ) : (
                     <>
-                      {/* Door Trim Summary */}
-                      {cutlist.type === 'door_trim' && (
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                          <h4 className="text-lg font-semibold text-blue-900 mb-3">Door Trim Cutting List</h4>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {items.map((item, index) => (
-                              <div key={item.id} className="bg-white border border-blue-300 rounded-lg p-3">
-                                <div className="flex justify-between items-center">
-                                  <div>
-                                    <p className="font-medium text-gray-700">{item.description.replace(/^[^ ]* \d+ - /, '')}</p>
-                                    <p className="text-sm text-gray-500">Quantity: {item.quantity} pieces</p>
+                      {/* Simple Quantity & Length Summary - Shows for all cutlists */}
+                      <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                        <h4 className="text-lg font-semibold text-green-900 mb-3">Quantity & Length Summary</h4>
+                        <div className="space-y-3">
+                          {items.map((item, index) => (
+                            <div key={item.id} className="bg-white border border-green-300 rounded-lg p-4">
+                              <div className="flex justify-between items-center">
+                                <div className="flex-1">
+                                  <p className="text-lg font-semibold text-gray-800">{item.description.replace(/^[^ ]* \d+ - /, '')}</p>
+                                </div>
+                                <div className="flex items-center space-x-8">
+                                  <div className="text-center">
+                                    <p className="text-3xl font-bold text-green-600">{item.quantity}</p>
+                                    <p className="text-sm text-gray-600">pieces</p>
                                   </div>
-                                  <div className="text-right">
-                                    <p className="text-2xl font-bold text-blue-600 font-mono">{item.length}</p>
-                                    <p className="text-sm text-gray-500">length</p>
+                                  <div className="text-center">
+                                    <p className="text-3xl font-bold text-green-600 font-mono">{item.length}</p>
+                                    <p className="text-sm text-gray-600">length</p>
                                   </div>
                                 </div>
                               </div>
-                            ))}
-                          </div>
+                            </div>
+                          ))}
                         </div>
-                      )}
+                      </div>
                       
                       <h4 className="text-md font-semibold text-gray-900 mb-3">Detailed Cut List</h4>
                       <div className="overflow-x-auto">
