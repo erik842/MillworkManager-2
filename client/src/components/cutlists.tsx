@@ -17,6 +17,66 @@ import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
 
+// Helper function to parse fractional input
+const parseFractionalInput = (input: string): number => {
+  if (!input || input.trim() === '') return 0;
+  
+  // Handle mixed numbers like "3 1/2" 
+  const mixedMatch = input.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (mixedMatch) {
+    const whole = parseInt(mixedMatch[1]);
+    const numerator = parseInt(mixedMatch[2]);
+    const denominator = parseInt(mixedMatch[3]);
+    return whole + (numerator / denominator);
+  }
+  
+  // Handle fractions like "1/2"
+  const fractionMatch = input.match(/^(\d+)\/(\d+)$/);
+  if (fractionMatch) {
+    const numerator = parseInt(fractionMatch[1]);
+    const denominator = parseInt(fractionMatch[2]);
+    return numerator / denominator;
+  }
+  
+  // Handle decimal or whole numbers
+  const number = parseFloat(input);
+  return isNaN(number) ? 0 : number;
+};
+
+// Helper function to format numbers for display (show as fractions where appropriate)
+const formatDimensionDisplay = (value: number): string => {
+  if (value === 0) return "";
+  
+  // Common fractions for display
+  const commonFractions = {
+    0.125: "1/8",
+    0.25: "1/4", 
+    0.375: "3/8",
+    0.5: "1/2",
+    0.625: "5/8",
+    0.75: "3/4",
+    0.875: "7/8"
+  };
+  
+  const whole = Math.floor(value);
+  const decimal = value - whole;
+  
+  // Check if decimal part matches a common fraction
+  const fractionKey = Object.keys(commonFractions).find(key => 
+    Math.abs(parseFloat(key) - decimal) < 0.001
+  );
+  
+  if (fractionKey && whole > 0) {
+    return `${whole} ${commonFractions[fractionKey as keyof typeof commonFractions]}`;
+  } else if (fractionKey) {
+    return commonFractions[fractionKey as keyof typeof commonFractions];
+  } else if (whole > 0 && decimal > 0) {
+    return `${whole} ${decimal.toFixed(3)}`;
+  } else {
+    return value.toString();
+  }
+};
+
 export default function Cutlists() {
   const { toast } = useToast();
   const { language, isAdmin } = useLanguage();
@@ -731,36 +791,63 @@ export default function Cutlists() {
                       />
                     </div>
                     <div>
-                      <Label>Door Width (inches) *</Label>
+                      <Label>Door Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 1/2, etc.)</span></Label>
                       <Input 
-                        type="number" 
-                        value={generatorParams.doorWidth || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorWidth: parseFloat(e.target.value) || 0}))}
+                        value={generatorParams.doorWidthInput || formatDimensionDisplay(generatorParams.doorWidth || 0)} 
+                        onChange={(e) => {
+                          const parsed = parseFractionalInput(e.target.value);
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            doorWidthInput: e.target.value,
+                            doorWidth: parsed
+                          }));
+                        }}
+                        placeholder="e.g., 32, 2 6, 2 1/2"
                       />
                     </div>
                     <div>
-                      <Label>Door Height (inches) *</Label>
+                      <Label>Door Height (inches) * <span className="text-xs text-gray-500">(accepts fractions: 6 8, 7 1/4, etc.)</span></Label>
                       <Input 
-                        type="number" 
-                        value={generatorParams.doorHeight || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorHeight: parseFloat(e.target.value) || 0}))}
+                        value={generatorParams.doorHeightInput || formatDimensionDisplay(generatorParams.doorHeight || 0)} 
+                        onChange={(e) => {
+                          const parsed = parseFractionalInput(e.target.value);
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            doorHeightInput: e.target.value,
+                            doorHeight: parsed
+                          }));
+                        }}
+                        placeholder="e.g., 80, 6 8, 7 1/4"
                       />
                     </div>
                     <div>
-                      <Label>Wall Thickness (inches)</Label>
+                      <Label>Wall Thickness (inches) <span className="text-xs text-gray-500">(accepts fractions: 4 1/2, 3 5/8, etc.)</span></Label>
                       <Input 
-                        type="number" 
-                        step="0.125"
-                        value={generatorParams.wallThickness || 4.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, wallThickness: parseFloat(e.target.value) || 4.5}))}
+                        value={generatorParams.wallThicknessInput || formatDimensionDisplay(generatorParams.wallThickness || 4.5)} 
+                        onChange={(e) => {
+                          const parsed = parseFractionalInput(e.target.value);
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            wallThicknessInput: e.target.value,
+                            wallThickness: parsed
+                          }));
+                        }}
+                        placeholder="e.g., 4 1/2, 3 5/8"
                       />
                     </div>
                     <div>
-                      <Label>Casing Width (inches)</Label>
+                      <Label>Casing Width (inches) <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
                       <Input 
-                        type="number" 
-                        value={generatorParams.casingWidth || 3.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingWidth: parseFloat(e.target.value) || 3.5}))}
+                        value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 3.5)} 
+                        onChange={(e) => {
+                          const parsed = parseFractionalInput(e.target.value);
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            casingWidthInput: e.target.value,
+                            casingWidth: parsed
+                          }));
+                        }}
+                        placeholder="e.g., 3 1/2, 2 1/4"
                       />
                     </div>
                     </div>
@@ -770,21 +857,33 @@ export default function Cutlists() {
                     <h4 className="font-medium">Door Jamb Specifications</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <Label>Head Jamb Width (inches)</Label>
+                        <Label>Head Jamb Width (inches) <span className="text-xs text-gray-500">(fractions: 2 6, 2 1/2, etc.)</span></Label>
                         <Input 
-                          type="number" 
-                          step="0.125"
-                          value={generatorParams.headJambWidth || generatorParams.doorWidth || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, headJambWidth: parseFloat(e.target.value) || 0}))}
+                          value={generatorParams.headJambWidthInput || formatDimensionDisplay(generatorParams.headJambWidth || generatorParams.doorWidth || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              headJambWidthInput: e.target.value,
+                              headJambWidth: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 2 6, 2 1/2"
                         />
                       </div>
                       <div>
-                        <Label>Side Jamb Length (inches)</Label>
+                        <Label>Side Jamb Length (inches) <span className="text-xs text-gray-500">(fractions: 6 8, 7 1/4, etc.)</span></Label>
                         <Input 
-                          type="number" 
-                          step="0.125"
-                          value={generatorParams.sideJambLength || (generatorParams.doorHeight ? generatorParams.doorHeight + 1 : "")} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, sideJambLength: parseFloat(e.target.value) || 0}))}
+                          value={generatorParams.sideJambLengthInput || formatDimensionDisplay(generatorParams.sideJambLength || (generatorParams.doorHeight ? generatorParams.doorHeight + 1 : 0))} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              sideJambLengthInput: e.target.value,
+                              sideJambLength: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 6 8, 7 1/4"
                         />
                       </div>
                       <div>
@@ -802,13 +901,18 @@ export default function Cutlists() {
                     <h4 className="font-medium">Reveal and Casing Details</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <Label>Door Reveal (inches)</Label>
+                        <Label>Door Reveal (inches) <span className="text-xs text-gray-500">(common: 5/16, 1/4, 3/8)</span></Label>
                         <Input 
-                          type="number" 
-                          step="0.0625"
-                          value={generatorParams.doorReveal || 0.3125} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, doorReveal: parseFloat(e.target.value) || 0.3125}))}
-                          placeholder="5/16 = 0.3125"
+                          value={generatorParams.doorRevealInput || formatDimensionDisplay(generatorParams.doorReveal || 0.3125)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              doorRevealInput: e.target.value,
+                              doorReveal: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 5/16, 1/4, 3/8"
                         />
                       </div>
                       <div>
@@ -844,13 +948,18 @@ export default function Cutlists() {
                     <h4 className="font-medium">Head Casing Details</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <Label>Head Reveal (inches)</Label>
+                        <Label>Head Reveal (inches) <span className="text-xs text-gray-500">(0 = flush, fractions: 1/8, 1/4)</span></Label>
                         <Input 
-                          type="number" 
-                          step="0.0625"
-                          value={generatorParams.headReveal || 0} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, headReveal: parseFloat(e.target.value) || 0}))}
-                          placeholder="0 = flush, positive = proud"
+                          value={generatorParams.headRevealInput || formatDimensionDisplay(generatorParams.headReveal || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              headRevealInput: e.target.value,
+                              headReveal: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 0, 1/8, 1/4"
                         />
                       </div>
                       <div>
