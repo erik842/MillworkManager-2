@@ -43,37 +43,38 @@ const parseFractionalInput = (input: string): number => {
   return isNaN(number) ? 0 : number;
 };
 
+// Helper function to convert decimal to closest 16th fraction
+const decimalToFraction = (decimal: number): string => {
+  const sixteenths = Math.round(decimal * 16);
+  
+  if (sixteenths === 0) return "";
+  if (sixteenths === 16) return "1";
+  
+  // Simplify the fraction
+  const gcd = (a: number, b: number): number => b === 0 ? a : gcd(b, a % b);
+  const divisor = gcd(sixteenths, 16);
+  const num = sixteenths / divisor;
+  const den = 16 / divisor;
+  
+  return `${num}/${den}`;
+};
+
 // Helper function to format numbers for display (show as fractions where appropriate)
 const formatDimensionDisplay = (value: number): string => {
-  if (value === 0) return "";
-  
-  // Common fractions for display
-  const commonFractions = {
-    0.125: "1/8",
-    0.25: "1/4", 
-    0.375: "3/8",
-    0.5: "1/2",
-    0.625: "5/8",
-    0.75: "3/4",
-    0.875: "7/8"
-  };
+  if (value === 0) return "0";
   
   const whole = Math.floor(value);
   const decimal = value - whole;
+  const fraction = decimalToFraction(decimal);
   
-  // Check if decimal part matches a common fraction
-  const fractionKey = Object.keys(commonFractions).find(key => 
-    Math.abs(parseFloat(key) - decimal) < 0.001
-  );
-  
-  if (fractionKey && whole > 0) {
-    return `${whole} ${commonFractions[fractionKey as keyof typeof commonFractions]}"`;
-  } else if (fractionKey) {
-    return `${commonFractions[fractionKey as keyof typeof commonFractions]}"`;
-  } else if (whole > 0 && decimal > 0) {
-    return `${whole} ${decimal.toFixed(3)}"`;
+  if (fraction === "" && whole > 0) {
+    return `${whole}`;
+  } else if (fraction !== "" && whole > 0) {
+    return `${whole} ${fraction}`;
+  } else if (fraction !== "") {
+    return fraction;
   } else {
-    return `${value.toString()}"`;
+    return `${whole}`;
   }
 };
 
