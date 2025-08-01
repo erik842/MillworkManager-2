@@ -12,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2 } from "lucide-react";
+import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X } from "lucide-react";
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
@@ -739,27 +739,154 @@ export default function Cutlists() {
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Door Trim Configuration</h3>
                   <p className="text-sm text-gray-600">Door trim, cased openings and pocket door jambs</p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Door Label *</Label>
-                      <Input 
-                        value={generatorParams.doorLabel || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorLabel: e.target.value}))}
-                        placeholder="e.g., Front Door, Bedroom Door #1"
-                      />
+                  
+                  {/* Multiple Doors Section */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">Door Configurations</h4>
+                      <Button 
+                        type="button"
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          const doors = generatorParams.doors || [];
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            doors: [...doors, {
+                              id: Date.now(),
+                              label: `Door ${doors.length + 1}`,
+                              jambWidth: 36,
+                              jambHeight: 82.5,
+                              jambWidthInput: "36",
+                              jambHeightInput: "82 1/2"
+                            }]
+                          }));
+                        }}
+                      >
+                        <Plus size={14} className="mr-1" />
+                        Add Door
+                      </Button>
                     </div>
-                    <div>
-                      <Label>Number of Casing Sets *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.casingSetCount || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingSetCount: parseInt(e.target.value) || 0}))}
-                      />
+                    
+                    {/* Door List */}
+                    <div className="space-y-4">
+                      {(generatorParams.doors || []).map((door, index) => (
+                        <div key={door.id} className="border rounded p-3 space-y-3 bg-gray-50">
+                          <div className="flex items-center justify-between">
+                            <h5 className="font-medium text-sm">Door {index + 1}</h5>
+                            <Button 
+                              type="button"
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => {
+                                const doors = generatorParams.doors || [];
+                                setGeneratorParams(prev => ({
+                                  ...prev, 
+                                  doors: doors.filter(d => d.id !== door.id)
+                                }));
+                              }}
+                            >
+                              <X size={14} />
+                            </Button>
+                          </div>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                              <Label className="text-sm">Door Label</Label>
+                              <Input 
+                                value={door.label || ""} 
+                                onChange={(e) => {
+                                  const doors = generatorParams.doors || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    doors: doors.map(d => d.id === door.id ? {...d, label: e.target.value} : d)
+                                  }));
+                                }}
+                                placeholder="e.g., Front Door"
+                                className="text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-sm">Jamb Width (inches)</Label>
+                              <Input 
+                                value={door.jambWidthInput || ""} 
+                                onChange={(e) => {
+                                  const parsed = parseFractionalInput(e.target.value);
+                                  const doors = generatorParams.doors || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    doors: doors.map(d => d.id === door.id ? {
+                                      ...d, 
+                                      jambWidthInput: e.target.value,
+                                      jambWidth: parsed
+                                    } : d)
+                                  }));
+                                }}
+                                placeholder="e.g., 2 6, 3 0"
+                                className="text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-sm">Jamb Height (inches)</Label>
+                              <Input 
+                                value={door.jambHeightInput || ""} 
+                                onChange={(e) => {
+                                  const parsed = parseFractionalInput(e.target.value);
+                                  const doors = generatorParams.doors || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    doors: doors.map(d => d.id === door.id ? {
+                                      ...d, 
+                                      jambHeightInput: e.target.value,
+                                      jambHeight: parsed
+                                    } : d)
+                                  }));
+                                }}
+                                placeholder="e.g., 6 8, 7 1/4"
+                                className="text-sm"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
+                    
+                    {/* Add first door if none exist */}
+                    {(!generatorParams.doors || generatorParams.doors.length === 0) && (
+                      <div className="text-center py-4">
+                        <p className="text-sm text-gray-500 mb-2">No doors added yet</p>
+                        <Button 
+                          type="button"
+                          variant="outline" 
+                          onClick={() => {
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              doors: [{
+                                id: Date.now(),
+                                label: "Door 1",
+                                jambWidth: 36,
+                                jambHeight: 82.5,
+                                jambWidthInput: "36",
+                                jambHeightInput: "82 1/2"
+                              }]
+                            }));
+                          }}
+                        >
+                          <Plus size={14} className="mr-1" />
+                          Add First Door
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Shared Settings */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Shared Settings (Applied to All Doors)</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <Label>Casing Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
                       <Input 
-                        value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 3.5)} 
+                        value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 0)} 
                         onChange={(e) => {
                           const parsed = parseFractionalInput(e.target.value);
                           setGeneratorParams(prev => ({
@@ -789,7 +916,7 @@ export default function Cutlists() {
                     </div>
                   
                   {/* Cap Detail Options */}
-                  <div className="border rounded-lg p-4 space-y-4 mt-4">
+                  <div className="space-y-4">
                     <h4 className="font-medium">Cap Detail (Optional)</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
@@ -842,43 +969,9 @@ export default function Cutlists() {
                       )}
                     </div>
                   </div>
-
-                  {/* Jamb Dimensions */}
-                  <div className="border rounded-lg p-4 space-y-4 mt-4">
-                    <h4 className="font-medium">Jamb Dimensions *</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label>Jamb Width (inches) * <span className="text-xs text-gray-500">(horizontal jamb measurement)</span></Label>
-                        <Input 
-                          value={generatorParams.jambWidthInput || formatDimensionDisplay(generatorParams.jambWidth || 0)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              jambWidthInput: e.target.value,
-                              jambWidth: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 2 6, 3 0"
-                        />
-                      </div>
-                      <div>
-                        <Label>Jamb Height (inches) * <span className="text-xs text-gray-500">(vertical jamb measurement)</span></Label>
-                        <Input 
-                          value={generatorParams.jambHeightInput || formatDimensionDisplay(generatorParams.jambHeight || 0)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              jambHeightInput: e.target.value,
-                              jambHeight: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 6 8, 7 1/4"
-                        />
-                      </div>
-                    </div>
                   </div>
+
+
 
                   {/* Casing Details */}
                   <div className="border rounded-lg p-4 space-y-4">
@@ -946,8 +1039,6 @@ export default function Cutlists() {
                       </div>
                     </div>
                   </div>
-
-
                 </div>
               )}
 
@@ -1459,98 +1550,90 @@ export default function Cutlists() {
                         id: "door_trim",
                         name: "Door Trim",
                         generator: (params: any) => {
-                          const { casingSetCount, jambHeight, jambWidth, casingWidth = 3.5, doorLabel = "Casing Set" } = params;
-                          
-                          // Calculate dimensions once for all sets
+                          const cutlist = [];
+                          const doors = params.doors || [];
+                          const casingWidth = params.casingWidth || 3.5;
                           const doorReveal = params.doorReveal || 0.3125;
                           const casingJointType = params.casingJointType || "mitered";
-                          const headReveal = params.headReveal || 0;
-                          
-                          // Adjust for plinth blocks
                           const usePlinthBlocks = params.usePlinthBlocks || false;
                           const plinthHeight = params.plinthHeight || 0;
-
+                          
                           // Joinery method note
                           const jointMethod = params.jointMethod || "pocket_screws";
                           const joineryNote = jointMethod === "pocket_screws" ? "Pocket screw assembly" :
                                             jointMethod === "biscuits" ? "Biscuit joint assembly" :
                                             jointMethod === "both" ? "Pocket screws + biscuit joint assembly" :
                                             "Standard assembly";
-
-                          // Calculate casing dimensions based on jamb dimensions
-                          const jambWidthActual = parseFractionalInput(params.jambWidthInput) || jambWidth;
-                          const jambHeightActual = parseFractionalInput(params.jambHeightInput) || jambHeight;
-                          const doorRevealActual = parseFractionalInput(params.doorRevealInput) || 0.3125; // 5/16" default for doors
                           
-                          // Side casings (legs): jamb height + reveal + casing width (for miter long point) - head jamb thickness
-                          const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
-                          const sideCasingShortPoint = jambHeightActual + doorRevealActual - headJambThickness;
-                          const sideCasingLongPoint = sideCasingShortPoint + casingWidth;
-                          const adjustedSideCasingLength = usePlinthBlocks ? 
-                            sideCasingLongPoint - plinthHeight : sideCasingLongPoint;
+                          // Process each door
+                          doors.forEach((door: any) => {
+                            const jambHeight = door.jambHeight || 0;
+                            const jambWidth = door.jambWidth || 0;
+                            
+                            // Side casings (legs): jamb height + reveal + casing width (for miter long point) - head jamb thickness
+                            const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
+                            const sideCasingShortPoint = jambHeight + doorReveal - headJambThickness;
+                            const sideCasingLongPoint = sideCasingShortPoint + casingWidth;
+                            const adjustedSideCasingLength = usePlinthBlocks ? 
+                              sideCasingLongPoint - plinthHeight : sideCasingLongPoint;
 
-                          // Head casing - jamb width + reveal on both sides + casing width on both ends for miter long points
-                          const headCasingShortPoint = jambWidthActual + (doorRevealActual * 2);
-                          const headCasings = headCasingShortPoint + (casingWidth * 2);
-
-                          // Create consolidated cutlist items
-                          const cutlist = [
-                            {
-                              description: "Side Casings (Legs)",
+                            // Head casing - jamb width + reveal on both sides + casing width on both ends for miter long points
+                            const headCasingShortPoint = jambWidth + (doorReveal * 2);
+                            const headCasingLength = headCasingShortPoint + (casingWidth * 2);
+                            
+                            // Head casing
+                            cutlist.push({
+                              description: `${door.label || "Door"} - Head Casing`,
+                              length: formatDimensionDisplay(headCasingLength),
+                              width: formatDimensionDisplay(casingWidth),
+                              thickness: params.casingThickness || "11/16",
+                              quantity: 1,
+                              material: params.material || "Pine",
+                              notes: `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`,
+                            });
+                            
+                            // Side casings (2 pieces)
+                            cutlist.push({
+                              description: `${door.label || "Door"} - Side Casings`,
                               length: formatDimensionDisplay(adjustedSideCasingLength),
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
-                              quantity: casingSetCount * 2, // 2 legs per casing set * number of sets
-                              notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" - head jamb 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
-                            },
-                            {
-                              description: "Head Casings (Top)",
-                              length: formatDimensionDisplay(headCasings),
-                              width: formatDimensionDisplay(casingWidth),
-                              thickness: params.casingThickness || "11/16",
-                              quantity: casingSetCount, // 1 head per casing set
-                              notes: `Jamb width ${formatDimensionDisplay(jambWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
+                              quantity: 2,
+                              material: params.material || "Pine",
+                              notes: `Jamb height ${formatDimensionDisplay(jambHeight)}" + reveal ${formatDimensionDisplay(doorReveal)}" - head jamb 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`,
+                            });
+                            
+                            // Optional cap detail
+                            if (params.capDetail && params.capDetail !== "none") {
+                              const capWidth = params.capWidth || 0.5;
+                              const headReveal = params.headReveal || 0.125;
+                              const capLength = headCasingLength + (2 * capWidth) - (2 * headReveal);
+                              
+                              cutlist.push({
+                                description: `${door.label || "Door"} - ${params.capDetail} Cap`,
+                                length: formatDimensionDisplay(capLength),
+                                width: formatDimensionDisplay(capWidth),
+                                thickness: params.capThickness || "1/2",
+                                quantity: 1,
+                                material: params.capMaterial || params.material || "Pine",
+                                notes: `${params.capDetail} profile, square cut both ends`,
+                              });
                             }
-                          ];
-
-                          // Cap detail if specified
-                          const capDetail = params.capDetail || "none";
-                          if (capDetail !== "none") {
-                            cutlist.push({
-                              description: "Cap Detail",
-                              length: formatDimensionDisplay(headCasings + 4), // Slightly longer for overlap
-                              width: formatDimensionDisplay(casingWidth + 1), // Slightly wider 
-                              thickness: params.casingThickness || "11/16",
-                              quantity: casingSetCount,
-                              notes: `Cap detail for ${capDetail} reveal - ${joineryNote}`
-                            });
-                          }
-
-                          // Return reveal molding if specified
-                          const returnReveal = params.returnReveal || "none";
-                          if (returnReveal !== "none") {
-                            cutlist.push({
-                              description: "Return Reveal",
-                              length: formatDimensionDisplay(headCasings),
-                              width: formatDimensionDisplay(parseFloat(returnReveal)),
-                              thickness: params.casingThickness || "11/16",
-                              quantity: casingSetCount,
-                              notes: `${returnReveal}" return reveal molding - ${joineryNote}`
-                            });
-                          }
-
-                          // Plinth blocks if specified - standard width and thickness
-                          if (usePlinthBlocks && plinthHeight > 0) {
-                            cutlist.push({
-                              description: "Plinth Blocks",
-                              length: formatDimensionDisplay(plinthHeight),
-                              width: formatDimensionDisplay(casingWidth), // Use same width as casing
-                              thickness: "1", // Standard thickness
-                              quantity: casingSetCount * 2, // Two plinth blocks per casing set * number of sets
-                              notes: `Base blocks for side casings - reduces casing length by ${formatDimensionDisplay(plinthHeight)}"`
-                            });
-                          }
-
+                            
+                            // Optional plinth blocks
+                            if (usePlinthBlocks) {
+                              cutlist.push({
+                                description: `${door.label || "Door"} - Plinth Blocks`,
+                                length: formatDimensionDisplay(plinthHeight),
+                                width: formatDimensionDisplay(casingWidth),
+                                thickness: params.casingThickness || "11/16",
+                                quantity: 2,
+                                material: params.material || "Pine",
+                                notes: "Square cut all edges",
+                              });
+                            }
+                          });
+                          
                           return cutlist;
                         }
                       },
@@ -1927,12 +2010,16 @@ export default function Cutlists() {
                       let missingFields = [];
                       
                       if (selectedGenerator === "door_trim") {
-                        if (!generatorParams.doorLabel) missingFields.push("Door Label");
-                        if (!generatorParams.casingSetCount || generatorParams.casingSetCount <= 0) missingFields.push("Number of Casing Sets");
-                        if (!generatorParams.jambHeight || generatorParams.jambHeight <= 0) missingFields.push("Jamb Height");
-                        if (!generatorParams.jambWidth || generatorParams.jambWidth <= 0) missingFields.push("Jamb Width");
+                        if (!generatorParams.doors || generatorParams.doors.length === 0) missingFields.push("At least one door must be added");
                         if (!generatorParams.casingWidth || generatorParams.casingWidth <= 0) missingFields.push("Casing Width");
                         if (!generatorParams.doorReveal || generatorParams.doorReveal <= 0) missingFields.push("Door Reveal");
+                        
+                        // Validate each door
+                        generatorParams.doors?.forEach((door: any, index: number) => {
+                          if (!door.label) missingFields.push(`Door ${index + 1} label`);
+                          if (!door.jambHeight || door.jambHeight <= 0) missingFields.push(`Door ${index + 1} jamb height`);
+                          if (!door.jambWidth || door.jambWidth <= 0) missingFields.push(`Door ${index + 1} jamb width`);
+                        });
                       } else if (selectedGenerator === "cabinet_doors") {
                         if (!generatorParams.cabinetDoorWidth || generatorParams.cabinetDoorWidth <= 0) missingFields.push("Door Width");
                         if (!generatorParams.cabinetDoorHeight || generatorParams.cabinetDoorHeight <= 0) missingFields.push("Door Height");
