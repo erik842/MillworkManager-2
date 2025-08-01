@@ -813,6 +813,21 @@ export default function Cutlists() {
                         placeholder="e.g., 3 1/2, 2 1/4"
                       />
                     </div>
+                    <div>
+                      <Label>Door Reveal (inches) * <span className="text-xs text-gray-500">(accepts fractions: 5/16, 1/4, etc.)</span></Label>
+                      <Input 
+                        value={generatorParams.doorRevealInput || formatDimensionDisplay(generatorParams.doorReveal || 0.3125)} 
+                        onChange={(e) => {
+                          const parsed = parseFractionalInput(e.target.value);
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            doorRevealInput: e.target.value,
+                            doorReveal: parsed
+                          }));
+                        }}
+                        placeholder="e.g., 5/16, 1/4"
+                      />
+                    </div>
                     </div>
                   
                   {/* Jamb Specifications */}
@@ -852,25 +867,10 @@ export default function Cutlists() {
                     </div>
                   </div>
 
-                  {/* Reveal and Casing */}
+                  {/* Casing Details */}
                   <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Reveal and Casing Details</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <Label>Door Reveal (inches) <span className="text-xs text-gray-500">(common: 5/16, 1/4, 3/8)</span></Label>
-                        <Input 
-                          value={generatorParams.doorRevealInput || formatDimensionDisplay(generatorParams.doorReveal || 0.3125)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              doorRevealInput: e.target.value,
-                              doorReveal: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 5/16, 1/4, 3/8"
-                        />
-                      </div>
+                    <h4 className="font-medium">Casing Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label>Casing Joint Type</Label>
                         <Select value={generatorParams.casingJointType || "mitered"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, casingJointType: value}))}>
@@ -1992,6 +1992,7 @@ export default function Cutlists() {
                         if (!generatorParams.jambWidth || generatorParams.jambWidth <= 0) missingFields.push("Jamb Width");
                         if (!generatorParams.jambHeight || generatorParams.jambHeight <= 0) missingFields.push("Jamb Height");
                         if (!generatorParams.casingWidth || generatorParams.casingWidth <= 0) missingFields.push("Casing Width");
+                        if (!generatorParams.doorReveal || generatorParams.doorReveal <= 0) missingFields.push("Door Reveal");
                       } else if (selectedGenerator === "cabinet_doors") {
                         if (!generatorParams.cabinetDoorWidth || generatorParams.cabinetDoorWidth <= 0) missingFields.push("Door Width");
                         if (!generatorParams.cabinetDoorHeight || generatorParams.cabinetDoorHeight <= 0) missingFields.push("Door Height");
