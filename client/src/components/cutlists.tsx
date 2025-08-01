@@ -1637,10 +1637,101 @@ export default function Cutlists() {
                     </div>
                   </div>
 
+                  {/* Jamb Configuration */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Jamb Configuration</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label>Jamb Width (inches)</Label>
+                        <Input 
+                          value={generatorParams.jambWidthInput || formatDimensionDisplay(generatorParams.jambWidth || 4.5)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              jambWidthInput: e.target.value,
+                              jambWidth: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 4 1/2, 5 1/4"
+                        />
+                      </div>
+                      <div>
+                        <Label>Jamb Thickness</Label>
+                        <Input 
+                          value={generatorParams.jambThickness || "3/4"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, jambThickness: e.target.value}))}
+                          placeholder="e.g., 3/4, 1"
+                        />
+                      </div>
+                      <div>
+                        <Label>Jamb Material</Label>
+                        <Input 
+                          value={generatorParams.jambMaterial || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, jambMaterial: e.target.value}))}
+                          placeholder="Leave blank to use main material"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Sill Configuration */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Sill Configuration</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div>
+                        <Label>Sill Width (inches)</Label>
+                        <Input 
+                          value={generatorParams.sillWidthInput || formatDimensionDisplay(generatorParams.sillWidth || 6)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              sillWidthInput: e.target.value,
+                              sillWidth: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 6, 8"
+                        />
+                      </div>
+                      <div>
+                        <Label>Sill Thickness</Label>
+                        <Input 
+                          value={generatorParams.sillThickness || "1 1/8"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, sillThickness: e.target.value}))}
+                          placeholder="e.g., 1 1/8, 1 1/2"
+                        />
+                      </div>
+                      <div>
+                        <Label>Sill Overhang (inches)</Label>
+                        <Input 
+                          value={generatorParams.sillOverhangInput || formatDimensionDisplay(generatorParams.sillOverhang || 1)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              sillOverhangInput: e.target.value,
+                              sillOverhang: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 1, 1 1/2"
+                        />
+                      </div>
+                      <div>
+                        <Label>Sill Material</Label>
+                        <Input 
+                          value={generatorParams.sillMaterial || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, sillMaterial: e.target.value}))}
+                          placeholder="Leave blank to use main material"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Material & Thickness */}
                   <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Material & Thickness</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <h4 className="font-medium">Casing & Apron Configuration</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       <div>
                         <Label>Casing Thickness</Label>
                         <Input 
@@ -1649,7 +1740,7 @@ export default function Cutlists() {
                         />
                       </div>
                       <div>
-                        <Label>Material</Label>
+                        <Label>Main Material</Label>
                         <Input 
                           value={generatorParams.material || "Pine"} 
                           onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
@@ -1668,6 +1759,14 @@ export default function Cutlists() {
                             }));
                           }}
                           placeholder="e.g., 3 1/2, 2 1/4"
+                        />
+                      </div>
+                      <div>
+                        <Label>Apron Material</Label>
+                        <Input 
+                          value={generatorParams.apronMaterial || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, apronMaterial: e.target.value}))}
+                          placeholder="Leave blank to use main material"
                         />
                       </div>
                     </div>
@@ -2280,15 +2379,49 @@ export default function Cutlists() {
                               notes: sideCasingNotes,
                             });
                             
-                            // Window apron (sill trim)
+                            // Head jamb
+                            cutlist.push({
+                              description: `${window.label || "Window"} - Head Jamb`,
+                              length: formatDimensionDisplay(windowWidth),
+                              width: formatDimensionDisplay(params.jambWidth || 4.5),
+                              thickness: params.jambThickness || "3/4",
+                              quantity: windowQuantity,
+                              material: params.jambMaterial || params.material || "Pine",
+                              notes: `Window width ${formatDimensionDisplay(windowWidth)}" - ${joineryNote}`,
+                            });
+
+                            // Jamb legs (side jambs)
+                            cutlist.push({
+                              description: `${window.label || "Window"} - Jamb Legs (Side Jambs)`,
+                              length: formatDimensionDisplay(windowHeight),
+                              width: formatDimensionDisplay(params.jambWidth || 4.5),
+                              thickness: params.jambThickness || "3/4",
+                              quantity: 2 * windowQuantity,
+                              material: params.jambMaterial || params.material || "Pine",
+                              notes: `Window height ${formatDimensionDisplay(windowHeight)}" - ${joineryNote}`,
+                            });
+
+                            // Sill
+                            const sillLength = windowWidth + (params.sillOverhang || 1) * 2;
+                            cutlist.push({
+                              description: `${window.label || "Window"} - Sill`,
+                              length: formatDimensionDisplay(sillLength),
+                              width: formatDimensionDisplay(params.sillWidth || 6),
+                              thickness: params.sillThickness || "1 1/8",
+                              quantity: windowQuantity,
+                              material: params.sillMaterial || params.material || "Pine",
+                              notes: `Window width ${formatDimensionDisplay(windowWidth)}" + overhang ${formatDimensionDisplay((params.sillOverhang || 1) * 2)}" (both sides) - ${joineryNote}`,
+                            });
+                            
+                            // Window apron (sill trim) - same quantity as head casing
                             const apronLength = windowWidth + (casingWidth * 2);
                             cutlist.push({
                               description: `${window.label || "Window"} - Apron (Sill Trim)`,
                               length: formatDimensionDisplay(apronLength),
                               width: formatDimensionDisplay(apronWidth),
                               thickness: params.casingThickness || "11/16",
-                              quantity: windowQuantity,
-                              material: params.material || "Pine",
+                              quantity: windowQuantity, // Same as head casing
+                              material: params.apronMaterial || params.material || "Pine",
                               notes: `Window width ${formatDimensionDisplay(windowWidth)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both sides) - ${joineryNote}`,
                             });
                           });
