@@ -67,13 +67,13 @@ const formatDimensionDisplay = (value: number): string => {
   );
   
   if (fractionKey && whole > 0) {
-    return `${whole} ${commonFractions[fractionKey as keyof typeof commonFractions]}`;
+    return `${whole} ${commonFractions[fractionKey as keyof typeof commonFractions]}"`;
   } else if (fractionKey) {
-    return commonFractions[fractionKey as keyof typeof commonFractions];
+    return `${commonFractions[fractionKey as keyof typeof commonFractions]}"`;
   } else if (whole > 0 && decimal > 0) {
-    return `${whole} ${decimal.toFixed(3)}`;
+    return `${whole} ${decimal.toFixed(3)}"`;
   } else {
-    return value.toString();
+    return `${value.toString()}"`;
   }
 };
 
