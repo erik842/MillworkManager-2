@@ -266,6 +266,7 @@ export default function Cutlists() {
 
         if (bestFit && bestFit.pieces.length > 0) {
           cuts.push(bestFit);
+          console.log(`Added cut with ${bestFit.pieces.length} pieces, board length: ${bestFit.boardLength} inches, utilization: ${bestFit.utilization}%`);
           
           // Remove used pieces from remaining items
           bestFit.pieces.forEach(piece => {
@@ -281,8 +282,9 @@ export default function Cutlists() {
               }
             }
           });
+          console.log(`Remaining items after cut: ${remainingItems.length}`);
         } else {
-          // If no fit found, break to avoid infinite loop
+          console.log(`No valid fit found, breaking out of loop`);
           break;
         }
       }
@@ -296,7 +298,7 @@ export default function Cutlists() {
       const totalWaste = cuts.reduce((sum, cut) => sum + cut.waste, 0);
       const wastePercentage = totalWaste / cuts.reduce((sum, cut) => sum + cut.boardLength, 0) * 100;
 
-      return {
+      const result = {
         material: materialKey.split('_')[0],
         thickness: materialKey.split('_')[1],
         cuts,
@@ -304,6 +306,9 @@ export default function Cutlists() {
         wastePercentage,
         boardsNeeded: cuts.length
       };
+      
+      console.log(`Final result for ${materialKey}:`, result);
+      return result;
     });
 
     return optimizationResults;
@@ -669,7 +674,85 @@ export default function Cutlists() {
                       <Scissors size={14} className="mr-1" />
                       {t("optimizeCuts", displayLang)}
                     </Button>
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" onClick={() => {
+                      // Generate shop copy for printing
+                      const printContent = `
+                        <html>
+                          <head>
+                            <title>Shop Copy - ${cutlist.name}</title>
+                            <style>
+                              body { font-family: Arial, sans-serif; margin: 20px; }
+                              h1 { border-bottom: 2px solid #000; padding-bottom: 10px; }
+                              .header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+                              .info { margin-bottom: 10px; }
+                              table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                              th, td { border: 1px solid #000; padding: 8px; text-align: left; }
+                              th { background-color: #f0f0f0; font-weight: bold; }
+                              .qty { font-size: 18px; font-weight: bold; text-align: center; }
+                              .length { font-family: monospace; font-weight: bold; font-size: 16px; }
+                              .description { font-weight: bold; }
+                              .footer { margin-top: 30px; border-top: 1px solid #000; padding-top: 20px; }
+                              @media print { .no-print { display: none; } }
+                            </style>
+                          </head>
+                          <body>
+                            <div class="header">
+                              <h1>SHOP COPY - ${cutlist.name}</h1>
+                              <div>
+                                <div class="info"><strong>Job:</strong> ${getJobName(cutlist.jobId)}</div>
+                                <div class="info"><strong>Date:</strong> ${new Date().toLocaleDateString()}</div>
+                                <div class="info"><strong>Total Pieces:</strong> ${totalItems}</div>
+                              </div>
+                            </div>
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th width="8%">QTY</th>
+                                  <th width="12%">LENGTH</th>
+                                  <th width="40%">DESCRIPTION</th>
+                                  <th width="10%">WIDTH</th>
+                                  <th width="10%">THICKNESS</th>
+                                  <th width="20%">NOTES</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                ${items.map(item => `
+                                  <tr>
+                                    <td class="qty">${item.quantity}</td>
+                                    <td class="length">${item.length}</td>
+                                    <td class="description">${item.description}</td>
+                                    <td>${item.width || '-'}</td>
+                                    <td>${item.thickness || '-'}</td>
+                                    <td style="font-size: 10px;">${item.notes || '-'}</td>
+                                  </tr>
+                                `).join('')}
+                              </tbody>
+                            </table>
+                            <div class="footer">
+                              <div><strong>Notes:</strong></div>
+                              <div style="height: 80px; border: 1px solid #ccc; margin-top: 10px;"></div>
+                              <div style="margin-top: 20px;">
+                                <div style="display: flex; justify-content: space-between;">
+                                  <span>Shop Foreman: ____________________</span>
+                                  <span>Date Started: ____________________</span>
+                                  <span>Date Completed: ____________________</span>
+                                </div>
+                              </div>
+                            </div>
+                          </body>
+                        </html>
+                      `;
+                      
+                      const printWindow = window.open('', '_blank');
+                      if (printWindow) {
+                        printWindow.document.write(printContent);
+                        printWindow.document.close();
+                        printWindow.focus();
+                        setTimeout(() => {
+                          printWindow.print();
+                        }, 250);
+                      }
+                    }}>
                       <Printer size={14} className="mr-1" />
                       {t("printShopCopy", displayLang)}
                     </Button>
