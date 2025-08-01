@@ -1561,13 +1561,16 @@ export default function Cutlists() {
                             const jambHeightActual = parseFractionalInput(params.jambHeightInput) || jambHeight;
                             const reveal = parseFractionalInput(params.revealInput) || doorReveal;
                             
-                            // Side casings (legs) - jamb height + reveal on top and bottom, minus plinth if used
-                            const sideCasings = jambHeightActual + (reveal * 2);
+                            // Calculate miter extension based on casing width (45-degree miter adds casing width to length)
+                            const miterExtension = casingJointType === "mitered" ? casingWidth : 0;
+                            
+                            // Side casings (legs) - jamb height + reveal on top and bottom + miter extension, minus plinth if used
+                            const sideCasings = jambHeightActual + (reveal * 2) + miterExtension;
                             const adjustedSideCasingLength = usePlinthBlocks ? 
                               sideCasings - plinthHeight : sideCasings;
 
-                            // Head casing - jamb width + reveal on both sides + casing width on both sides for overlap
-                            const headCasings = jambWidthActual + (reveal * 2) + (casingWidth * 2);
+                            // Head casing - jamb width + reveal on both sides + miter extension on both ends
+                            const headCasings = jambWidthActual + (reveal * 2) + (miterExtension * 2);
 
                             cutlist.push({
                               description: `Door ${i} - Side Casings (Legs)`,
@@ -1576,7 +1579,7 @@ export default function Cutlists() {
                               thickness: params.casingThickness || "11/16",
                               quantity: 4, // Two per side, both sides of door
                               material: "Pine",
-                              notes: `Based on jamb height ${formatDimensionDisplay(jambHeightActual)}" + ${formatDimensionDisplay(reveal * 2)}" reveal${usePlinthBlocks ? ` - ${formatDimensionDisplay(plinthHeight)}" plinth` : ''} - ${joineryNote}`
+                              notes: `Based on jamb height ${formatDimensionDisplay(jambHeightActual)}" + ${formatDimensionDisplay(reveal * 2)}" reveal${miterExtension > 0 ? ` + ${formatDimensionDisplay(miterExtension)}" miter extension` : ''}${usePlinthBlocks ? ` - ${formatDimensionDisplay(plinthHeight)}" plinth` : ''} - ${joineryNote}`
                             });
 
                             cutlist.push({
@@ -1586,7 +1589,7 @@ export default function Cutlists() {
                               thickness: params.casingThickness || "11/16",
                               quantity: 2, // One per side of door
                               material: "Pine",
-                              notes: `Based on jamb width ${formatDimensionDisplay(jambWidthActual)}" + ${formatDimensionDisplay(reveal * 2)}" reveal + ${formatDimensionDisplay(casingWidth * 2)}" casing overlap - ${joineryNote}`
+                              notes: `Based on jamb width ${formatDimensionDisplay(jambWidthActual)}" + ${formatDimensionDisplay(reveal * 2)}" reveal${miterExtension > 0 ? ` + ${formatDimensionDisplay(miterExtension * 2)}" miter extensions` : ''} - ${joineryNote}`
                             });
 
                             // Cap detail if specified
