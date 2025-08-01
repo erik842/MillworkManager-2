@@ -534,7 +534,30 @@ export default function Cutlists() {
                     </div>
                   ) : (
                     <>
-                      <h4 className="text-md font-semibold text-gray-900 mb-3">Cut Pieces</h4>
+                      {/* Door Trim Summary */}
+                      {cutlist.type === 'door_trim' && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                          <h4 className="text-lg font-semibold text-blue-900 mb-3">Door Trim Cutting List</h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {items.map((item, index) => (
+                              <div key={item.id} className="bg-white border border-blue-300 rounded-lg p-3">
+                                <div className="flex justify-between items-center">
+                                  <div>
+                                    <p className="font-medium text-gray-700">{item.description.replace(/^[^ ]* \d+ - /, '')}</p>
+                                    <p className="text-sm text-gray-500">Quantity: {item.quantity} pieces</p>
+                                  </div>
+                                  <div className="text-right">
+                                    <p className="text-2xl font-bold text-blue-600 font-mono">{item.length}</p>
+                                    <p className="text-sm text-gray-500">length</p>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      <h4 className="text-md font-semibold text-gray-900 mb-3">Detailed Cut List</h4>
                       <div className="overflow-x-auto">
                         <Table>
                           <TableHeader>
@@ -558,9 +581,9 @@ export default function Cutlists() {
                               items.map((item) => (
                                 <TableRow key={item.id}>
                                   <TableCell className="font-bold text-lg text-primary">{item.quantity}</TableCell>
-                                  <TableCell className="font-bold text-lg text-primary font-mono">{item.length}"</TableCell>
+                                  <TableCell className="font-bold text-lg text-primary font-mono">{item.length}</TableCell>
                                   <TableCell className="font-medium">{item.description}</TableCell>
-                                  <TableCell className="font-mono">{item.width}"</TableCell>
+                                  <TableCell className="font-mono">{item.width}</TableCell>
                                   <TableCell className="text-sm">{item.notes || "-"}</TableCell>
                                   <TableCell>
                                     <Badge className={`${getItemStatusColor(item.status)} text-white`}>
