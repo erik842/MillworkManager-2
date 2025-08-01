@@ -960,8 +960,8 @@ export default function Cutlists() {
 
                   {/* Plinth Blocks */}
                   <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Plinth Blocks</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <h4 className="font-medium">Plinth Blocks (Optional)</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="flex items-center space-x-2">
                         <input
                           type="checkbox"
@@ -973,28 +973,18 @@ export default function Cutlists() {
                         <Label htmlFor="usePlinthBlocks">Use Plinth Blocks</Label>
                       </div>
                       <div>
-                        <Label>Plinth Width (inches)</Label>
+                        <Label>Plinth Height (inches) <span className="text-xs text-gray-500">(fractions: 5 1/2, 6, etc.)</span></Label>
                         <Input 
-                          type="number" 
-                          value={generatorParams.plinthWidth || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, plinthWidth: parseFloat(e.target.value) || 0}))}
-                          disabled={!generatorParams.usePlinthBlocks}
-                        />
-                      </div>
-                      <div>
-                        <Label>Plinth Height (inches)</Label>
-                        <Input 
-                          type="number" 
-                          value={generatorParams.plinthHeight || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, plinthHeight: parseFloat(e.target.value) || 0}))}
-                          disabled={!generatorParams.usePlinthBlocks}
-                        />
-                      </div>
-                      <div>
-                        <Label>Plinth Thickness</Label>
-                        <Input 
-                          value={generatorParams.plinthThickness || "1"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, plinthThickness: e.target.value}))}
+                          value={generatorParams.plinthHeightInput || formatDimensionDisplay(generatorParams.plinthHeight || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              plinthHeightInput: e.target.value,
+                              plinthHeight: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 5 1/2, 6"
                           disabled={!generatorParams.usePlinthBlocks}
                         />
                       </div>
@@ -1604,16 +1594,16 @@ export default function Cutlists() {
                               });
                             }
 
-                            // Plinth blocks if specified
-                            if (usePlinthBlocks && params.plinthWidth > 0 && plinthHeight > 0) {
+                            // Plinth blocks if specified - standard width and thickness
+                            if (usePlinthBlocks && plinthHeight > 0) {
                               cutlist.push({
                                 description: `Door ${i} - Plinth Blocks`,
                                 length: plinthHeight,
-                                width: params.plinthWidth,
-                                thickness: params.plinthThickness || "1",
+                                width: casingWidth, // Use same width as casing
+                                thickness: "1", // Standard thickness
                                 quantity: 4, // Two per side, both sides of door
-                                material: params.casingMaterial || "Pine",
-                                notes: `Base blocks for side casings`
+                                material: "Pine",
+                                notes: `Base blocks for side casings - reduces casing length by ${plinthHeight}"`
                               });
                             }
 
