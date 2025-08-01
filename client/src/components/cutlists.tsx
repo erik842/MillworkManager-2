@@ -1517,99 +1517,95 @@ export default function Cutlists() {
                         name: "Door Trim",
                         generator: (params: any) => {
                           const { casingSetCount, jambHeight, jambWidth, casingWidth = 3.5, doorLabel = "Casing Set" } = params;
-                          const cutlist = [];
+                          
+                          // Calculate dimensions once for all sets
+                          const doorReveal = params.doorReveal || 0.3125;
+                          const casingJointType = params.casingJointType || "mitered";
+                          const headReveal = params.headReveal || 0;
+                          
+                          // Adjust for plinth blocks
+                          const usePlinthBlocks = params.usePlinthBlocks || false;
+                          const plinthHeight = params.plinthHeight || 0;
 
-                          for (let i = 1; i <= casingSetCount; i++) {
+                          // Joinery method note
+                          const jointMethod = params.jointMethod || "pocket_screws";
+                          const joineryNote = jointMethod === "pocket_screws" ? "Pocket screw assembly" :
+                                            jointMethod === "biscuits" ? "Biscuit joint assembly" :
+                                            jointMethod === "both" ? "Pocket screws + biscuit joint assembly" :
+                                            "Standard assembly";
 
-                            // Calculate casing lengths based on jamb dimensions, joint type and reveals
-                            const doorReveal = params.doorReveal || 0.3125;
-                            const casingJointType = params.casingJointType || "mitered";
-                            const headReveal = params.headReveal || 0;
-                            
-                            let headCasingLength, sideCasingLength;
-                            
-                            if (casingJointType === "mitered") {
-                              // Mitered joints - casings meet at corners, add casing width for miter long points
-                              headCasingLength = jambWidth + (2 * doorReveal) + (2 * casingWidth) + headReveal;
-                              sideCasingLength = jambHeight + doorReveal + casingWidth;
-                            } else {
-                              // Square cut joints
-                              headCasingLength = jambWidth + (2 * doorReveal) + headReveal;
-                              sideCasingLength = jambHeight + doorReveal + casingWidth;
-                            }
+                          // Calculate casing dimensions based on jamb dimensions
+                          const jambWidthActual = parseFractionalInput(params.jambWidthInput) || jambWidth;
+                          const jambHeightActual = parseFractionalInput(params.jambHeightInput) || jambHeight;
+                          const doorRevealActual = parseFractionalInput(params.doorRevealInput) || 0.3125; // 5/16" default for doors
+                          
+                          // Side casings (legs): jamb height + reveal + casing width (for miter long point) - head jamb thickness
+                          const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
+                          const sideCasingShortPoint = jambHeightActual + doorRevealActual - headJambThickness;
+                          const sideCasingLongPoint = sideCasingShortPoint + casingWidth;
+                          const adjustedSideCasingLength = usePlinthBlocks ? 
+                            sideCasingLongPoint - plinthHeight : sideCasingLongPoint;
 
-                            // Adjust for plinth blocks
-                            const usePlinthBlocks = params.usePlinthBlocks || false;
-                            const plinthHeight = params.plinthHeight || 0;
+                          // Head casing - jamb width + reveal on both sides + casing width on both ends for miter long points
+                          const headCasingShortPoint = jambWidthActual + (doorRevealActual * 2);
+                          const headCasings = headCasingShortPoint + (casingWidth * 2);
 
-                            // Joinery method note
-                            const jointMethod = params.jointMethod || "pocket_screws";
-                            const joineryNote = jointMethod === "pocket_screws" ? "Pocket screw assembly" :
-                                              jointMethod === "biscuits" ? "Biscuit joint assembly" :
-                                              jointMethod === "both" ? "Pocket screws + biscuit joint assembly" :
-                                              "Standard assembly";
-
-                            // Calculate casing dimensions based on jamb dimensions
-                            const jambWidthActual = parseFractionalInput(params.jambWidthInput) || jambWidth;
-                            const jambHeightActual = parseFractionalInput(params.jambHeightInput) || jambHeight;
-                            const doorRevealActual = parseFractionalInput(params.doorRevealInput) || 0.3125; // 5/16" default for doors
-                            
-                            // Side casings (legs): jamb height + reveal + casing width (for miter long point) - head jamb thickness
-                            const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
-                            const sideCasingShortPoint = jambHeightActual + doorRevealActual - headJambThickness;
-                            const sideCasingLongPoint = sideCasingShortPoint + casingWidth;
-                            const adjustedSideCasingLength = usePlinthBlocks ? 
-                              sideCasingLongPoint - plinthHeight : sideCasingLongPoint;
-
-                            // Head casing - jamb width + reveal on both sides + casing width on both ends for miter long points
-                            const headCasingShortPoint = jambWidthActual + (doorRevealActual * 2);
-                            const headCasings = headCasingShortPoint + (casingWidth * 2);
-
-                            cutlist.push({
-                              description: `${doorLabel} ${i} - Side Casings (Legs)`,
+                          // Create consolidated cutlist items
+                          const cutlist = [
+                            {
+                              description: "Side Casings (Legs)",
                               length: formatDimensionDisplay(adjustedSideCasingLength),
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
-                              quantity: 2, // 2 legs per casing set
+                              quantity: casingSetCount * 2, // 2 legs per casing set * number of sets
                               notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" - head jamb 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
-                            });
-
-                            cutlist.push({
-                              description: `${doorLabel} ${i} - Head Casing (Top)`,
+                            },
+                            {
+                              description: "Head Casings (Top)",
                               length: formatDimensionDisplay(headCasings),
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
-                              quantity: 1, // 1 head per casing set
+                              quantity: casingSetCount, // 1 head per casing set
                               notes: `Jamb width ${formatDimensionDisplay(jambWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
+                            }
+                          ];
+
+                          // Cap detail if specified
+                          const capDetail = params.capDetail || "none";
+                          if (capDetail !== "none") {
+                            cutlist.push({
+                              description: "Cap Detail",
+                              length: formatDimensionDisplay(headCasings + 4), // Slightly longer for overlap
+                              width: formatDimensionDisplay(casingWidth + 1), // Slightly wider 
+                              thickness: params.casingThickness || "11/16",
+                              quantity: casingSetCount,
+                              notes: `Cap detail for ${capDetail} reveal - ${joineryNote}`
                             });
+                          }
 
-                            // Cap detail if specified
-                            const capDetail = params.capDetail || "none";
-                            const capWidth = params.capWidth || 0;
-                            if (capDetail !== "none" && capWidth > 0) {
-                              cutlist.push({
-                                description: `${doorLabel} ${i} - Head Cap ${capDetail.replace('_', ' ')}`,
-                                length: formatDimensionDisplay(headCasings + (capWidth * 2)),
-                                width: formatDimensionDisplay(capWidth),
-                                thickness: params.capThickness || "3/4",
-                                quantity: 1, // One cap per casing set
-                                notes: `${capDetail.replace('_', ' ')} detail`
-                              });
-                            }
+                          // Return reveal molding if specified
+                          const returnReveal = params.returnReveal || "none";
+                          if (returnReveal !== "none") {
+                            cutlist.push({
+                              description: "Return Reveal",
+                              length: formatDimensionDisplay(headCasings),
+                              width: formatDimensionDisplay(parseFloat(returnReveal)),
+                              thickness: params.casingThickness || "11/16",
+                              quantity: casingSetCount,
+                              notes: `${returnReveal}" return reveal molding - ${joineryNote}`
+                            });
+                          }
 
-                            // Plinth blocks if specified - standard width and thickness
-                            if (usePlinthBlocks && plinthHeight > 0) {
-                              cutlist.push({
-                                description: `${doorLabel} ${i} - Plinth Blocks`,
-                                length: formatDimensionDisplay(plinthHeight),
-                                width: formatDimensionDisplay(casingWidth), // Use same width as casing
-                                thickness: "1", // Standard thickness
-                                quantity: 2, // Two plinth blocks per casing set
-                                notes: `Base blocks for side casings - reduces casing length by ${formatDimensionDisplay(plinthHeight)}"`
-                              });
-                            }
-
-
+                          // Plinth blocks if specified - standard width and thickness
+                          if (usePlinthBlocks && plinthHeight > 0) {
+                            cutlist.push({
+                              description: "Plinth Blocks",
+                              length: formatDimensionDisplay(plinthHeight),
+                              width: formatDimensionDisplay(casingWidth), // Use same width as casing
+                              thickness: "1", // Standard thickness
+                              quantity: casingSetCount * 2, // Two plinth blocks per casing set * number of sets
+                              notes: `Base blocks for side casings - reduces casing length by ${formatDimensionDisplay(plinthHeight)}"`
+                            });
                           }
 
                           return cutlist;
