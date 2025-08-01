@@ -2014,6 +2014,7 @@ export default function Cutlists() {
                           name: `${generator.name} - ${new Date().toLocaleDateString()}`,
                           jobId: generatorParams.jobId || "",
                           type: selectedGenerator,
+                          status: "active",
                         };
 
                         const response = await apiRequest("POST", "/api/cutlists", cutlistData);
