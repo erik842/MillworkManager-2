@@ -2465,8 +2465,9 @@ export default function Cutlists() {
                               notes: `Final cut length: ${formatDimensionDisplay(windowHeight)}"${jambMethodsNote}`,
                             });
 
-                            // Sill
-                            const sillLength = windowWidth + (params.sillOverhang || 1) * 2;
+                            // Sill - head casing + sill reveal on both sides
+                            const sillReveal = params.sillOverhang || 1;
+                            const sillLength = windowWidth + (casingWidth * 2) + (windowReveal * 2) + (sillReveal * 2);
                             cutlist.push({
                               description: `${window.label || "Window"} - Sill`,
                               length: formatDimensionDisplay(sillLength),
@@ -2474,7 +2475,7 @@ export default function Cutlists() {
                               thickness: params.sillThickness || "1 1/8",
                               quantity: windowQuantity,
                               material: params.sillMaterial || params.material || "Pine",
-                              notes: `Window width ${formatDimensionDisplay(windowWidth)}" + overhang ${formatDimensionDisplay((params.sillOverhang || 1) * 2)}" (both sides) - ${joineryNote}`,
+                              notes: `Head jamb ${formatDimensionDisplay(windowWidth)}" + casing ${formatDimensionDisplay(casingWidth * 2)}" (both sides) + reveal ${formatDimensionDisplay(windowReveal * 2)}" + sill reveal ${formatDimensionDisplay(sillReveal * 2)}" (both sides)`,
                             });
                             
                             // Window apron (sill trim) - same quantity as head casing
