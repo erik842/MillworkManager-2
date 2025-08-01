@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -1682,6 +1683,59 @@ export default function Cutlists() {
                         />
                       </div>
                     </div>
+                    <div>
+                      <Label className="font-medium">Joinery Methods</Label>
+                      <div className="flex gap-6 mt-2">
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="dado"
+                            checked={generatorParams.jambMethods?.includes('dado') || false}
+                            onCheckedChange={(checked) => {
+                              const methods = generatorParams.jambMethods || [];
+                              setGeneratorParams(prev => ({
+                                ...prev, 
+                                jambMethods: checked 
+                                  ? [...methods, 'dado']
+                                  : methods.filter(m => m !== 'dado')
+                              }));
+                            }}
+                          />
+                          <Label htmlFor="dado" className="text-sm">Dado</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="tongue"
+                            checked={generatorParams.jambMethods?.includes('tongue') || false}
+                            onCheckedChange={(checked) => {
+                              const methods = generatorParams.jambMethods || [];
+                              setGeneratorParams(prev => ({
+                                ...prev, 
+                                jambMethods: checked 
+                                  ? [...methods, 'tongue']
+                                  : methods.filter(m => m !== 'tongue')
+                              }));
+                            }}
+                          />
+                          <Label htmlFor="tongue" className="text-sm">Tongue</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="pocket-screwed"
+                            checked={generatorParams.jambMethods?.includes('pocket-screwed') || false}
+                            onCheckedChange={(checked) => {
+                              const methods = generatorParams.jambMethods || [];
+                              setGeneratorParams(prev => ({
+                                ...prev, 
+                                jambMethods: checked 
+                                  ? [...methods, 'pocket-screwed']
+                                  : methods.filter(m => m !== 'pocket-screwed')
+                              }));
+                            }}
+                          />
+                          <Label htmlFor="pocket-screwed" className="text-sm">Pocket Screwed</Label>
+                        </div>
+                      </div>
+                    </div>
                     <p className="text-xs text-gray-500">Note: Jamb width is configured individually for each window above</p>
                   </div>
 
@@ -2392,6 +2446,9 @@ export default function Cutlists() {
                             // Head jamb - add jamb width to window width
                             const jambWidth = window.jambWidth || 4.5;
                             const headJambLength = windowWidth + (jambWidth * 2);
+                            const jambMethods = params.jambMethods || [];
+                            const jambMethodsNote = jambMethods.length > 0 ? ` - Joinery: ${jambMethods.join(', ')}` : "";
+                            
                             cutlist.push({
                               description: `${window.label || "Window"} - Head Jamb`,
                               length: formatDimensionDisplay(headJambLength),
@@ -2399,7 +2456,7 @@ export default function Cutlists() {
                               thickness: params.jambThickness || "3/4",
                               quantity: windowQuantity,
                               material: params.jambMaterial || params.material || "Pine",
-                              notes: `Window width ${formatDimensionDisplay(windowWidth)}" + jamb width ${formatDimensionDisplay(jambWidth * 2)}" (both sides) - ${joineryNote}`,
+                              notes: `Window width ${formatDimensionDisplay(windowWidth)}" + jamb width ${formatDimensionDisplay(jambWidth * 2)}" (both sides)${jambMethodsNote}`,
                             });
 
                             // Jamb legs (side jambs) - add jamb width to window height  
@@ -2411,7 +2468,7 @@ export default function Cutlists() {
                               thickness: params.jambThickness || "3/4",
                               quantity: 2 * windowQuantity,
                               material: params.jambMaterial || params.material || "Pine",
-                              notes: `Window height ${formatDimensionDisplay(windowHeight)}" + jamb width ${formatDimensionDisplay(jambWidth)}" - ${joineryNote}`,
+                              notes: `Window height ${formatDimensionDisplay(windowHeight)}" + jamb width ${formatDimensionDisplay(jambWidth)}"${jambMethodsNote}`,
                             });
 
                             // Sill
