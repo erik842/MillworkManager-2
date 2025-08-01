@@ -1651,102 +1651,44 @@ export default function Cutlists() {
                             }
                           });
                           
-                          // Consolidate identical pieces
+                          // Consolidate identical pieces while preserving door information
                           const consolidatedCutlist = [];
                           const itemMap = new Map();
                           
                           cutlist.forEach(item => {
-                            const key = `${item.description}-${item.length}-${item.width}-${item.thickness}-${item.material}`;
+                            const key = `${item.length}-${item.width}-${item.thickness}-${item.material}`;
+                            const doorName = item.description.split(' - ')[0]; // Extract door name
+                            const pieceType = item.description.split(' - ')[1]; // Extract piece type
+                            
                             if (itemMap.has(key)) {
                               const existing = itemMap.get(key);
                               existing.quantity += item.quantity;
+                              // Add door name to existing doors list if not already included
+                              if (!existing.doors.includes(doorName)) {
+                                existing.doors.push(doorName);
+                              }
                             } else {
-                              itemMap.set(key, {...item});
+                              itemMap.set(key, {
+                                ...item,
+                                doors: [doorName],
+                                pieceType: pieceType
+                              });
                             }
                           });
                           
-                          // Convert map back to array and group by description type
-                          const headCasings = [];
-                          const sideCasings = [];
-                          const capDetails = [];
-                          const plinthBlocks = [];
-                          
+                          // Convert map back to array with door information in descriptions
                           itemMap.forEach(item => {
-                            if (item.description.includes("Head Casing")) {
-                              headCasings.push(item);
-                            } else if (item.description.includes("Side Casings")) {
-                              sideCasings.push(item);
-                            } else if (item.description.includes("Cap")) {
-                              capDetails.push(item);
-                            } else if (item.description.includes("Plinth")) {
-                              plinthBlocks.push(item);
-                            }
+                            const doorList = item.doors.length > 1 ? 
+                              `${item.doors.slice(0, -1).join(', ')} & ${item.doors[item.doors.length - 1]}` : 
+                              item.doors[0];
+                            
+                            consolidatedCutlist.push({
+                              ...item,
+                              description: `${doorList} - ${item.pieceType}`,
+                              doors: undefined, // Remove helper property
+                              pieceType: undefined // Remove helper property
+                            });
                           });
-                          
-                          // Consolidate by type with generic descriptions
-                          if (headCasings.length > 0) {
-                            const consolidated = headCasings.reduce((acc, item) => {
-                              const key = `${item.length}-${item.width}-${item.thickness}`;
-                              if (acc[key]) {
-                                acc[key].quantity += item.quantity;
-                              } else {
-                                acc[key] = {
-                                  ...item,
-                                  description: "Head Casings"
-                                };
-                              }
-                              return acc;
-                            }, {});
-                            consolidatedCutlist.push(...Object.values(consolidated));
-                          }
-                          
-                          if (sideCasings.length > 0) {
-                            const consolidated = sideCasings.reduce((acc, item) => {
-                              const key = `${item.length}-${item.width}-${item.thickness}`;
-                              if (acc[key]) {
-                                acc[key].quantity += item.quantity;
-                              } else {
-                                acc[key] = {
-                                  ...item,
-                                  description: "Side Casings"
-                                };
-                              }
-                              return acc;
-                            }, {});
-                            consolidatedCutlist.push(...Object.values(consolidated));
-                          }
-                          
-                          if (capDetails.length > 0) {
-                            const consolidated = capDetails.reduce((acc, item) => {
-                              const key = `${item.length}-${item.width}-${item.thickness}`;
-                              if (acc[key]) {
-                                acc[key].quantity += item.quantity;
-                              } else {
-                                acc[key] = {
-                                  ...item,
-                                  description: "Cap Details"
-                                };
-                              }
-                              return acc;
-                            }, {});
-                            consolidatedCutlist.push(...Object.values(consolidated));
-                          }
-                          
-                          if (plinthBlocks.length > 0) {
-                            const consolidated = plinthBlocks.reduce((acc, item) => {
-                              const key = `${item.length}-${item.width}-${item.thickness}`;
-                              if (acc[key]) {
-                                acc[key].quantity += item.quantity;
-                              } else {
-                                acc[key] = {
-                                  ...item,
-                                  description: "Plinth Blocks"
-                                };
-                              }
-                              return acc;
-                            }, {});
-                            consolidatedCutlist.push(...Object.values(consolidated));
-                          }
                           
                           return consolidatedCutlist;
                         }
