@@ -1376,54 +1376,300 @@ export default function Cutlists() {
               {selectedGenerator === "window_trim" && (
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold">Window Trim Configuration</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <p className="text-sm text-gray-600">Window trim, cased openings and aprons</p>
+                  
+                  {/* Multiple Windows Section */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">Window Configurations</h4>
+                      <Button 
+                        type="button"
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          const windows = generatorParams.windows || [];
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            windows: [...windows, {
+                              id: Date.now(),
+                              label: `Window ${windows.length + 1}`,
+                              quantity: 1,
+                              windowWidth: 36,
+                              windowHeight: 48,
+                              windowWidthInput: "36",
+                              windowHeightInput: "48"
+                            }]
+                          }));
+                        }}
+                      >
+                        <Plus size={14} className="mr-1" />
+                        Add Window
+                      </Button>
+                    </div>
+                    
+                    {/* Show message if no windows */}
+                    {(!generatorParams.windows || generatorParams.windows.length === 0) && (
+                      <div className="text-center py-8 text-gray-500">
+                        <Button 
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              windows: [{
+                                id: Date.now(),
+                                label: "Window 1",
+                                quantity: 1,
+                                windowWidth: 36,
+                                windowHeight: 48,
+                                windowWidthInput: "36",
+                                windowHeightInput: "48"
+                              }]
+                            }));
+                          }}
+                        >
+                          <Plus size={14} className="mr-1" />
+                          Add First Window
+                        </Button>
+                      </div>
+                    )}
+                    
+                    {/* Window List */}
+                    <div className="space-y-4">
+                      {(generatorParams.windows || []).map((window: any, index: number) => (
+                        <div key={window.id} className="border rounded p-3 space-y-3 bg-gray-50">
+                          <div className="flex items-center justify-between">
+                            <h5 className="font-medium text-sm">Window {index + 1}</h5>
+                            <Button 
+                              type="button"
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => {
+                                const windows = generatorParams.windows || [];
+                                setGeneratorParams(prev => ({
+                                  ...prev, 
+                                  windows: windows.filter((w: any) => w.id !== window.id)
+                                }));
+                              }}
+                            >
+                              <X size={14} />
+                            </Button>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                              <Label className="text-sm">Window Label</Label>
+                              <Input 
+                                value={window.label || ""} 
+                                onChange={(e) => {
+                                  const windows = generatorParams.windows || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    windows: windows.map((w: any) => w.id === window.id ? {...w, label: e.target.value} : w)
+                                  }));
+                                }}
+                                placeholder="e.g., Living Room Window"
+                                className="text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-sm">Quantity</Label>
+                              <Input 
+                                type="number" 
+                                min="1"
+                                value={window.quantity || 1} 
+                                onChange={(e) => {
+                                  const windows = generatorParams.windows || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    windows: windows.map((w: any) => w.id === window.id ? {...w, quantity: parseInt(e.target.value) || 1} : w)
+                                  }));
+                                }}
+                                placeholder="1"
+                                className="text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-sm">Window Width (inches)</Label>
+                              <Input 
+                                value={window.windowWidthInput || ""} 
+                                onChange={(e) => {
+                                  const parsed = parseFractionalInput(e.target.value);
+                                  const windows = generatorParams.windows || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    windows: windows.map((w: any) => w.id === window.id ? {
+                                      ...w, 
+                                      windowWidthInput: e.target.value,
+                                      windowWidth: parsed
+                                    } : w)
+                                  }));
+                                }}
+                                placeholder="e.g., 3 0, 4 6"
+                                className="text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-sm">Window Height (inches)</Label>
+                              <Input 
+                                value={window.windowHeightInput || ""} 
+                                onChange={(e) => {
+                                  const parsed = parseFractionalInput(e.target.value);
+                                  const windows = generatorParams.windows || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    windows: windows.map((w: any) => w.id === window.id ? {
+                                      ...w, 
+                                      windowHeightInput: e.target.value,
+                                      windowHeight: parsed
+                                    } : w)
+                                  }));
+                                }}
+                                placeholder="e.g., 4 0, 5 6"
+                                className="text-sm"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Shared Settings */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Shared Settings (Applied to All Windows)</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <Label>Window Width (inches) *</Label>
+                      <Label>Casing Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
                       <Input 
-                        type="number" 
-                        value={generatorParams.windowWidth || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, windowWidth: parseFloat(e.target.value) || 0}))}
+                        value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 3.5)} 
+                        onChange={(e) => {
+                          const parsed = parseFractionalInput(e.target.value);
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            casingWidthInput: e.target.value,
+                            casingWidth: parsed
+                          }));
+                        }}
+                        placeholder="e.g., 3 1/2, 2 1/4"
                       />
                     </div>
                     <div>
-                      <Label>Window Height (inches) *</Label>
+                      <Label>Casing Type <span className="text-xs text-gray-500">(optional)</span></Label>
                       <Input 
-                        type="number" 
-                        value={generatorParams.windowHeight || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, windowHeight: parseFloat(e.target.value) || 0}))}
+                        type="text" 
+                        value={generatorParams.casingType || ""} 
+                        onChange={(e) => {
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            casingType: e.target.value
+                          }));
+                        }}
+                        placeholder="e.g., Colonial, Ranch, Contemporary"
                       />
                     </div>
                     <div>
-                      <Label>Casing Width (inches)</Label>
+                      <Label>Window Reveal (inches) * <span className="text-xs text-gray-500">(accepts fractions: 5/16, 1/4, etc.)</span></Label>
                       <Input 
-                        type="number" 
-                        value={generatorParams.casingWidth || 3.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, casingWidth: parseFloat(e.target.value) || 3.5}))}
+                        value={generatorParams.windowRevealInput || formatDimensionDisplay(generatorParams.windowReveal || 0.3125)} 
+                        onChange={(e) => {
+                          const parsed = parseFractionalInput(e.target.value);
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            windowRevealInput: e.target.value,
+                            windowReveal: parsed
+                          }));
+                        }}
+                        placeholder="e.g., 5/16, 1/4"
                       />
                     </div>
-                    <div>
-                      <Label>Reveal (inches)</Label>
-                      <Input 
-                        type="number" 
-                        step="0.125"
-                        value={generatorParams.reveal || 0.25} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, reveal: parseFloat(e.target.value) || 0.25}))}
-                      />
                     </div>
-                    <div>
-                      <Label>Apron Width (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.apronWidth || 3.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, apronWidth: parseFloat(e.target.value) || 3.5}))}
-                      />
+                  </div>
+
+                  {/* Casing Details */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Casing Details</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <Label>Casing Joint Type</Label>
+                        <Select value={generatorParams.casingJointType || "mitered"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, casingJointType: value}))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select joint type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="mitered">Mitered</SelectItem>
+                            <SelectItem value="square">Square Cut</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      {/* Square Cut Head Reveal Option */}
+                      {generatorParams.casingJointType === "square" && (
+                        <div>
+                          <Label>Head Reveal <span className="text-xs text-gray-500">(optional - extends head past legs)</span></Label>
+                          <Input 
+                            value={generatorParams.squareHeadRevealInput || ""} 
+                            onChange={(e) => {
+                              const parsed = parseFractionalInput(e.target.value);
+                              setGeneratorParams(prev => ({
+                                ...prev, 
+                                squareHeadRevealInput: e.target.value,
+                                squareHeadReveal: parsed
+                              }));
+                            }}
+                            placeholder="e.g., 1/8, 1/4, 1/2"
+                          />
+                        </div>
+                      )}
+                      
+                      <div>
+                        <Label>Joint Fastening</Label>
+                        <Select value={generatorParams.jointMethod || "pocket_screws"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, jointMethod: value}))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select joint method" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pocket_screws">Pocket Screws</SelectItem>
+                            <SelectItem value="biscuits">Biscuit Joints</SelectItem>
+                            <SelectItem value="both">Pocket Screws + Biscuits</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
-                    <div>
-                      <Label>Material</Label>
-                      <Input 
-                        value={generatorParams.material || "Pine"} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
-                      />
+                  </div>
+
+                  {/* Material & Thickness */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Material & Thickness</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label>Casing Thickness</Label>
+                        <Input 
+                          value={generatorParams.casingThickness || "11/16"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, casingThickness: e.target.value}))}
+                        />
+                      </div>
+                      <div>
+                        <Label>Material</Label>
+                        <Input 
+                          value={generatorParams.material || "Pine"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
+                        />
+                      </div>
+                      <div>
+                        <Label>Apron Width (inches)</Label>
+                        <Input 
+                          value={generatorParams.apronWidthInput || formatDimensionDisplay(generatorParams.apronWidth || 3.5)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              apronWidthInput: e.target.value,
+                              apronWidth: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 3 1/2, 2 1/4"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1959,40 +2205,118 @@ export default function Cutlists() {
                         id: "window_trim",
                         name: "Window Trim",
                         generator: (params: any) => {
-                          const { windowWidth, windowHeight, casingWidth = 3.5, reveal = 0.25, apronWidth = 3.5 } = params;
-                          const cutlist = [];
+                          const cutlist: any[] = [];
+                          const windows = params.windows || [];
+                          const casingWidth = params.casingWidth || 3.5;
+                          const windowReveal = params.windowReveal || 0.3125;
+                          const casingJointType = params.casingJointType || "mitered";
+                          const squareHeadReveal = params.squareHeadReveal || 0;
+                          const apronWidth = params.apronWidth || 3.5;
+                          
+                          // Joinery method note
+                          const jointMethod = params.jointMethod || "pocket_screws";
+                          const joineryNote = jointMethod === "pocket_screws" ? "Pocket screw assembly" :
+                                            jointMethod === "biscuits" ? "Biscuit joint assembly" :
+                                            jointMethod === "both" ? "Pocket screws + biscuit joint assembly" :
+                                            "Standard assembly";
+                          
+                          // Process each window
+                          windows.forEach((window: any) => {
+                            const windowHeight = window.windowHeight || 0;
+                            const windowWidth = window.windowWidth || 0;
+                            const windowQuantity = window.quantity || 1;
+                            
+                            // Side casings (legs): Different formulas for mitered vs square cuts
+                            const headCasingThickness = 0.75; // Standard 3/4" head casing thickness
+                            let sideCasingLength;
+                            let sideCasingNotes;
+                            
+                            if (casingJointType === "mitered") {
+                              // Mitered: window height + reveal + casing width (for miter long point) - head casing thickness
+                              const sideCasingShortPoint = windowHeight + windowReveal - headCasingThickness;
+                              sideCasingLength = sideCasingShortPoint + casingWidth;
+                              sideCasingNotes = `Window height ${formatDimensionDisplay(windowHeight)}" + reveal ${formatDimensionDisplay(windowReveal)}" - head casing 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point) - ${joineryNote}`;
+                            } else {
+                              // Square cut: window height + reveal - head casing thickness (no additional casing width)
+                              sideCasingLength = windowHeight + windowReveal - headCasingThickness;
+                              sideCasingNotes = `Window height ${formatDimensionDisplay(windowHeight)}" + reveal ${formatDimensionDisplay(windowReveal)}" - head casing 3/4" - ${joineryNote}`;
+                            }
 
-                          // Head casing
-                          cutlist.push({
-                            description: "Head Casing",
-                            length: windowWidth + (2 * casingWidth) + (2 * reveal),
-                            width: casingWidth,
-                            thickness: params.thickness || "11/16",
-                            quantity: 1,
-                            material: params.material || "Pine",
+                            // Head casing calculation varies by joint type
+                            const headCasingShortPoint = windowWidth + (windowReveal * 2);
+                            let headCasingLength, headCasingNotes;
+                            
+                            if (casingJointType === "mitered") {
+                              // Mitered: window width + reveal on both sides + casing width on both ends for miter long points
+                              headCasingLength = headCasingShortPoint + (casingWidth * 2);
+                              headCasingNotes = `Window width ${formatDimensionDisplay(windowWidth)}" + reveal ${formatDimensionDisplay(windowReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`;
+                            } else {
+                              // Square cut: base calculation + optional head reveal extension
+                              headCasingLength = headCasingShortPoint + (casingWidth * 2) + (squareHeadReveal * 2);
+                              const revealNote = squareHeadReveal > 0 ? ` + head reveal ${formatDimensionDisplay(squareHeadReveal * 2)}"` : "";
+                              headCasingNotes = `Window width ${formatDimensionDisplay(windowWidth)}" + reveal ${formatDimensionDisplay(windowReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}"${revealNote} (square cut both ends) - ${joineryNote}`;
+                            }
+                            
+                            // Head casing
+                            const casingTypeDesc = params.casingType ? ` (${params.casingType})` : "";
+                            cutlist.push({
+                              description: `${window.label || "Window"} - Head Casing${casingTypeDesc}`,
+                              length: formatDimensionDisplay(headCasingLength),
+                              width: formatDimensionDisplay(casingWidth),
+                              thickness: params.casingThickness || "11/16",
+                              quantity: windowQuantity,
+                              material: params.material || "Pine",
+                              notes: headCasingNotes,
+                            });
+                            
+                            // Side casings (2 pieces per window * window quantity)
+                            cutlist.push({
+                              description: `${window.label || "Window"} - Side Casings${casingTypeDesc}`,
+                              length: formatDimensionDisplay(sideCasingLength),
+                              width: formatDimensionDisplay(casingWidth),
+                              thickness: params.casingThickness || "11/16",
+                              quantity: 2 * windowQuantity,
+                              material: params.material || "Pine",
+                              notes: sideCasingNotes,
+                            });
+                            
+                            // Window apron (sill trim)
+                            const apronLength = windowWidth + (casingWidth * 2);
+                            cutlist.push({
+                              description: `${window.label || "Window"} - Apron (Sill Trim)`,
+                              length: formatDimensionDisplay(apronLength),
+                              width: formatDimensionDisplay(apronWidth),
+                              thickness: params.casingThickness || "11/16",
+                              quantity: windowQuantity,
+                              material: params.material || "Pine",
+                              notes: `Window width ${formatDimensionDisplay(windowWidth)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both sides) - ${joineryNote}`,
+                            });
                           });
-
-                          // Side casings
-                          cutlist.push({
-                            description: "Side Casings",
-                            length: windowHeight + casingWidth + (2 * reveal),
-                            width: casingWidth,
-                            thickness: params.thickness || "11/16",
-                            quantity: 2,
-                            material: params.material || "Pine",
+                          
+                          // Consolidate identical pieces while preserving window information
+                          const consolidatedCutlist: any[] = [];
+                          const itemMap = new Map();
+                          
+                          cutlist.forEach(item => {
+                            const key = `${item.length}_${item.width}_${item.thickness}_${item.material}`;
+                            if (itemMap.has(key)) {
+                              const existing = itemMap.get(key);
+                              existing.quantity += item.quantity;
+                              // Combine descriptions to show which windows
+                              if (!existing.description.includes(" + ")) {
+                                existing.description = existing.description.replace(/ - /, " + " + item.description.split(" - ")[0] + " - ");
+                              } else {
+                                const parts = existing.description.split(" - ");
+                                const windowPart = parts[0] + " + " + item.description.split(" - ")[0];
+                                existing.description = windowPart + " - " + parts[1];
+                              }
+                            } else {
+                              itemMap.set(key, { ...item });
+                            }
                           });
-
-                          // Apron
-                          cutlist.push({
-                            description: "Window Apron",
-                            length: windowWidth + (2 * casingWidth),
-                            width: apronWidth,
-                            thickness: params.thickness || "11/16",
-                            quantity: 1,
-                            material: params.material || "Pine",
-                          });
-
-                          return cutlist;
+                          
+                          itemMap.forEach(item => consolidatedCutlist.push(item));
+                          return consolidatedCutlist;
                         }
                       },
                       {
