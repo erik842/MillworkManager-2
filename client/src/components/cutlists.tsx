@@ -864,13 +864,6 @@ export default function Cutlists() {
                           placeholder="e.g., 6 8, 7 1/4"
                         />
                       </div>
-                      <div>
-                        <Label>Jamb Thickness</Label>
-                        <Input 
-                          value={generatorParams.jambThickness || "11/16"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, jambThickness: e.target.value}))}
-                        />
-                      </div>
                     </div>
                   </div>
 
