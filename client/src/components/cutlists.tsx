@@ -830,6 +830,61 @@ export default function Cutlists() {
                     </div>
                     </div>
                   
+                  {/* Cap Detail Options */}
+                  <div className="border rounded-lg p-4 space-y-4 mt-4">
+                    <h4 className="font-medium">Cap Detail (Optional)</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <Label>Cap Detail Type</Label>
+                        <Select value={generatorParams.capDetail || "none"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, capDetail: value}))}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select cap detail" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">No Cap Detail</SelectItem>
+                            <SelectItem value="backband">Backband</SelectItem>
+                            <SelectItem value="crown_cap">Crown Cap</SelectItem>
+                            <SelectItem value="stepped_cap">Stepped Cap</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {generatorParams.capDetail && generatorParams.capDetail !== "none" && (
+                        <>
+                          <div>
+                            <Label>Cap Width (inches) <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
+                            <Input 
+                              value={generatorParams.capWidthInput || formatDimensionDisplay(generatorParams.capWidth || 0)} 
+                              onChange={(e) => {
+                                const parsed = parseFractionalInput(e.target.value);
+                                setGeneratorParams(prev => ({
+                                  ...prev, 
+                                  capWidthInput: e.target.value,
+                                  capWidth: parsed
+                                }));
+                              }}
+                              placeholder="e.g., 1/2, 3/4"
+                            />
+                          </div>
+                          <div>
+                            <Label>Head Reveal (inches) <span className="text-xs text-gray-500">(for cap detail)</span></Label>
+                            <Input 
+                              value={generatorParams.headRevealInput || formatDimensionDisplay(generatorParams.headReveal || 0)} 
+                              onChange={(e) => {
+                                const parsed = parseFractionalInput(e.target.value);
+                                setGeneratorParams(prev => ({
+                                  ...prev, 
+                                  headRevealInput: e.target.value,
+                                  headReveal: parsed
+                                }));
+                              }}
+                              placeholder="e.g., 1/8, 1/4"
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
                   {/* Jamb Specifications */}
                   <div className="border rounded-lg p-4 space-y-4 mt-4">
                     <h4 className="font-medium">Jamb Dimensions *</h4>
@@ -899,49 +954,7 @@ export default function Cutlists() {
                     </div>
                   </div>
 
-                  {/* Head Casing Details */}
-                  <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Head Casing Details</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <Label>Head Reveal (inches) <span className="text-xs text-gray-500">(0 = flush, fractions: 1/8, 1/4)</span></Label>
-                        <Input 
-                          value={generatorParams.headRevealInput || formatDimensionDisplay(generatorParams.headReveal || 0)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              headRevealInput: e.target.value,
-                              headReveal: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 0, 1/8, 1/4"
-                        />
-                      </div>
-                      <div>
-                        <Label>Cap Detail</Label>
-                        <Select value={generatorParams.capDetail || "none"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, capDetail: value}))}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select cap detail" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">No Cap</SelectItem>
-                            <SelectItem value="simple_cap">Simple Cap</SelectItem>
-                            <SelectItem value="crown_cap">Crown Cap</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label>Cap Width (inches)</Label>
-                        <Input 
-                          type="number" 
-                          value={generatorParams.capWidth || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, capWidth: parseFloat(e.target.value) || 0}))}
-                          disabled={generatorParams.capDetail === "none"}
-                        />
-                      </div>
-                    </div>
-                  </div>
+
 
                   {/* Plinth Blocks */}
                   <div className="border rounded-lg p-4 space-y-4">
