@@ -1505,24 +1505,6 @@ export default function Cutlists() {
                           const cutlist = [];
 
                           for (let i = 1; i <= casingSetCount; i++) {
-                            // Door jambs - using custom dimensions
-                            cutlist.push({
-                              description: `${doorLabel} ${i} - Head Jamb`,
-                              length: jambWidth.toString(),
-                              width: (params.jambDepth || 4.5).toString(),
-                              thickness: params.jambThickness || "11/16",
-                              quantity: 1,
-                              notes: `Jamb for ${doorLabel} (${jambWidth}" x ${jambHeight}")`
-                            });
-
-                            cutlist.push({
-                              description: `${doorLabel} ${i} - Side Jambs`,
-                              length: jambHeight.toString(),
-                              width: (params.jambDepth || 4.5).toString(),
-                              thickness: params.jambThickness || "11/16",
-                              quantity: 2,
-                              notes: `Includes 1" for adjustments`
-                            });
 
                             // Calculate casing lengths based on joint type and reveals
                             const doorReveal = params.doorReveal || 0.3125;
@@ -1613,15 +1595,7 @@ export default function Cutlists() {
                               });
                             }
 
-                            // Door stops
-                            cutlist.push({
-                              description: `${doorLabel} ${i} - Door Stops`,
-                              length: "8", // Standard 8-foot length, cut to fit
-                              width: "0.5",
-                              thickness: "0.25",
-                              quantity: 3, // Head and two sides
-                              notes: "Cut to fit door opening",
-                            });
+
                           }
 
                           return cutlist;
