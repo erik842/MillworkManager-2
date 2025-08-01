@@ -539,10 +539,10 @@ export default function Cutlists() {
                         <Table>
                           <TableHeader>
                             <TableRow>
-                              <TableHead>Qty</TableHead>
+                              <TableHead>Quantity</TableHead>
+                              <TableHead>Length</TableHead>
                               <TableHead>Description</TableHead>
-                              <TableHead>Length x Width</TableHead>
-                              <TableHead>Grain Direction</TableHead>
+                              <TableHead>Width</TableHead>
                               <TableHead>Notes</TableHead>
                               <TableHead>Status</TableHead>
                             </TableRow>
@@ -557,21 +557,11 @@ export default function Cutlists() {
                             ) : (
                               items.map((item) => (
                                 <TableRow key={item.id}>
-                                  <TableCell>{item.quantity}</TableCell>
+                                  <TableCell className="font-bold text-lg text-primary">{item.quantity}</TableCell>
+                                  <TableCell className="font-bold text-lg text-primary font-mono">{item.length}"</TableCell>
                                   <TableCell className="font-medium">{item.description}</TableCell>
-                                  <TableCell className="font-mono">
-                                    {item.length && item.width 
-                                      ? (
-                                        <div>
-                                          <span className="font-semibold text-primary">{item.length}"</span>
-                                          <span className="text-gray-500"> × {item.width}"</span>
-                                        </div>
-                                      )
-                                      : "Not specified"
-                                    }
-                                  </TableCell>
-                                  <TableCell>{item.grainDirection || "Not specified"}</TableCell>
-                                  <TableCell>{item.notes || "-"}</TableCell>
+                                  <TableCell className="font-mono">{item.width}"</TableCell>
+                                  <TableCell className="text-sm">{item.notes || "-"}</TableCell>
                                   <TableCell>
                                     <Badge className={`${getItemStatusColor(item.status)} text-white`}>
                                       {getItemStatusLabel(item.status)}
