@@ -195,7 +195,8 @@ export default function Cutlists() {
     
     // Group items by material and thickness
     const groupedItems = items.reduce((groups, item) => {
-      const key = `${item.material || 'unknown'}_${item.thickness || 'unknown'}`;
+      const material = (item as any).material || 'unknown';
+      const key = `${material}_${item.thickness || 'unknown'}`;
       if (!groups[key]) groups[key] = [];
       groups[key].push(item);
       return groups;
@@ -204,8 +205,8 @@ export default function Cutlists() {
     const optimizationResults = Object.entries(groupedItems).map(([materialKey, materialItems]) => {
       // Sort items by length descending for better optimization
       const sortedItems = materialItems
-        .filter(item => item.length && item.length > 0)
-        .sort((a, b) => (b.length || 0) - (a.length || 0));
+        .filter(item => item.length && parseFloat(item.length) > 0)
+        .sort((a, b) => (parseFloat(b.length || '0')) - (parseFloat(a.length || '0')));
 
       const cuts: Array<{
         boardLength: number;
@@ -277,13 +278,14 @@ export default function Cutlists() {
     
     // Greedy approach: try to fit as many pieces as possible
     for (const item of items) {
-      const pieceLength = (item.length || 0) + sawKerf;
+      const itemLength = parseFloat(item.length || '0');
+      const pieceLength = itemLength + sawKerf;
       const maxQuantity = Math.floor(remainingLength / pieceLength);
       const quantityToUse = Math.min(maxQuantity, item.quantity);
       
       if (quantityToUse > 0) {
         selectedPieces.push({
-          length: item.length || 0,
+          length: itemLength,
           quantity: quantityToUse,
           description: item.description
         });
@@ -315,7 +317,7 @@ export default function Cutlists() {
       setNewCutlist({
         name: "",
         jobId: "",
-        material: "",
+        type: "",
       });
     },
     onError: () => {
@@ -329,7 +331,7 @@ export default function Cutlists() {
 
   const handleCreateCutlist = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCutlist.name || !newCutlist.jobId || !newCutlist.material) {
+    if (!newCutlist.name || !newCutlist.jobId || !newCutlist.type) {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields.",
@@ -788,7 +790,7 @@ export default function Cutlists() {
                     
                     {/* Door List */}
                     <div className="space-y-4">
-                      {(generatorParams.doors || []).map((door, index) => (
+                      {(generatorParams.doors || []).map((door: any, index: number) => (
                         <div key={door.id} className="border rounded p-3 space-y-3 bg-gray-50">
                           <div className="flex items-center justify-between">
                             <h5 className="font-medium text-sm">Door {index + 1}</h5>
@@ -800,7 +802,7 @@ export default function Cutlists() {
                                 const doors = generatorParams.doors || [];
                                 setGeneratorParams(prev => ({
                                   ...prev, 
-                                  doors: doors.filter(d => d.id !== door.id)
+                                  doors: doors.filter((d: any) => d.id !== door.id)
                                 }));
                               }}
                             >
@@ -817,7 +819,7 @@ export default function Cutlists() {
                                   const doors = generatorParams.doors || [];
                                   setGeneratorParams(prev => ({
                                     ...prev, 
-                                    doors: doors.map(d => d.id === door.id ? {...d, label: e.target.value} : d)
+                                    doors: doors.map((d: any) => d.id === door.id ? {...d, label: e.target.value} : d)
                                   }));
                                 }}
                                 placeholder="e.g., Front Door"
@@ -834,7 +836,7 @@ export default function Cutlists() {
                                   const doors = generatorParams.doors || [];
                                   setGeneratorParams(prev => ({
                                     ...prev, 
-                                    doors: doors.map(d => d.id === door.id ? {...d, quantity: parseInt(e.target.value) || 1} : d)
+                                    doors: doors.map((d: any) => d.id === door.id ? {...d, quantity: parseInt(e.target.value) || 1} : d)
                                   }));
                                 }}
                                 placeholder="1"
@@ -850,7 +852,7 @@ export default function Cutlists() {
                                   const doors = generatorParams.doors || [];
                                   setGeneratorParams(prev => ({
                                     ...prev, 
-                                    doors: doors.map(d => d.id === door.id ? {
+                                    doors: doors.map((d: any) => d.id === door.id ? {
                                       ...d, 
                                       jambWidthInput: e.target.value,
                                       jambWidth: parsed
@@ -870,7 +872,7 @@ export default function Cutlists() {
                                   const doors = generatorParams.doors || [];
                                   setGeneratorParams(prev => ({
                                     ...prev, 
-                                    doors: doors.map(d => d.id === door.id ? {
+                                    doors: doors.map((d: any) => d.id === door.id ? {
                                       ...d, 
                                       jambHeightInput: e.target.value,
                                       jambHeight: parsed
@@ -1600,7 +1602,7 @@ export default function Cutlists() {
                         id: "door_trim",
                         name: "Door Trim",
                         generator: (params: any) => {
-                          const cutlist = [];
+                          const cutlist: any[] = [];
                           const doors = params.doors || [];
                           const casingWidth = params.casingWidth || 3.5;
                           const doorReveal = params.doorReveal || 0.3125;
@@ -1703,7 +1705,7 @@ export default function Cutlists() {
                           });
                           
                           // Consolidate identical pieces while preserving door information
-                          const consolidatedCutlist = [];
+                          const consolidatedCutlist: any[] = [];
                           const itemMap = new Map();
                           
                           cutlist.forEach(item => {
