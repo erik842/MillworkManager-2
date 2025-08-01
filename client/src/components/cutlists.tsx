@@ -878,35 +878,35 @@ export default function Cutlists() {
                     </div>
                   </div>
 
-                  {/* Casing Dimensions */}
+                  {/* Jamb Dimensions */}
                   <div className="border rounded-lg p-4 space-y-4 mt-4">
-                    <h4 className="font-medium">Casing Dimensions *</h4>
+                    <h4 className="font-medium">Jamb Dimensions *</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label>Casing Height (inches) * <span className="text-xs text-gray-500">(rough opening height)</span></Label>
+                        <Label>Jamb Height (inches) * <span className="text-xs text-gray-500">(vertical jamb measurement)</span></Label>
                         <Input 
-                          value={generatorParams.casingHeightInput || formatDimensionDisplay(generatorParams.casingHeight || 0)} 
+                          value={generatorParams.jambHeightInput || formatDimensionDisplay(generatorParams.jambHeight || 0)} 
                           onChange={(e) => {
                             const parsed = parseFractionalInput(e.target.value);
                             setGeneratorParams(prev => ({
                               ...prev, 
-                              casingHeightInput: e.target.value,
-                              casingHeight: parsed
+                              jambHeightInput: e.target.value,
+                              jambHeight: parsed
                             }));
                           }}
                           placeholder="e.g., 6 8, 7 1/4"
                         />
                       </div>
                       <div>
-                        <Label>Casing Head Width (inches) * <span className="text-xs text-gray-500">(rough opening width)</span></Label>
+                        <Label>Jamb Width (inches) * <span className="text-xs text-gray-500">(horizontal jamb measurement)</span></Label>
                         <Input 
-                          value={generatorParams.headWidthInput || formatDimensionDisplay(generatorParams.headWidth || 0)} 
+                          value={generatorParams.jambWidthInput || formatDimensionDisplay(generatorParams.jambWidth || 0)} 
                           onChange={(e) => {
                             const parsed = parseFractionalInput(e.target.value);
                             setGeneratorParams(prev => ({
                               ...prev, 
-                              headWidthInput: e.target.value,
-                              headWidth: parsed
+                              jambWidthInput: e.target.value,
+                              jambWidth: parsed
                             }));
                           }}
                           placeholder="e.g., 2 6, 3 0"
@@ -1494,12 +1494,12 @@ export default function Cutlists() {
                         id: "door_trim",
                         name: "Door Trim",
                         generator: (params: any) => {
-                          const { casingSetCount, casingHeight, headWidth, casingWidth = 3.5, doorLabel = "Casing Set" } = params;
+                          const { casingSetCount, jambHeight, jambWidth, casingWidth = 3.5, doorLabel = "Casing Set" } = params;
                           const cutlist = [];
 
                           for (let i = 1; i <= casingSetCount; i++) {
 
-                            // Calculate casing lengths based on joint type and reveals
+                            // Calculate casing lengths based on jamb dimensions, joint type and reveals
                             const doorReveal = params.doorReveal || 0.3125;
                             const casingJointType = params.casingJointType || "mitered";
                             const headReveal = params.headReveal || 0;
@@ -1507,13 +1507,13 @@ export default function Cutlists() {
                             let headCasingLength, sideCasingLength;
                             
                             if (casingJointType === "mitered") {
-                              // Mitered joints - casings meet at corners
-                              headCasingLength = headWidth + (2 * doorReveal) + (2 * casingWidth) + headReveal;
-                              sideCasingLength = casingHeight + doorReveal + casingWidth;
+                              // Mitered joints - casings meet at corners, add casing width for miter long points
+                              headCasingLength = jambWidth + (2 * doorReveal) + (2 * casingWidth) + headReveal;
+                              sideCasingLength = jambHeight + doorReveal + casingWidth;
                             } else {
                               // Square cut joints
-                              headCasingLength = headWidth + (2 * doorReveal) + headReveal;
-                              sideCasingLength = casingHeight + doorReveal + casingWidth;
+                              headCasingLength = jambWidth + (2 * doorReveal) + headReveal;
+                              sideCasingLength = jambHeight + doorReveal + casingWidth;
                             }
 
                             // Adjust for plinth blocks
@@ -1527,19 +1527,19 @@ export default function Cutlists() {
                                               jointMethod === "both" ? "Pocket screws + biscuit joint assembly" :
                                               "Standard assembly";
 
-                            // Calculate casing dimensions based on opening dimensions
-                            const headWidthActual = parseFractionalInput(params.headWidthInput) || headWidth;
-                            const casingHeightActual = parseFractionalInput(params.casingHeightInput) || casingHeight;
+                            // Calculate casing dimensions based on jamb dimensions
+                            const jambWidthActual = parseFractionalInput(params.jambWidthInput) || jambWidth;
+                            const jambHeightActual = parseFractionalInput(params.jambHeightInput) || jambHeight;
                             const doorRevealActual = parseFractionalInput(params.doorRevealInput) || 0.3125; // 5/16" default for doors
                             
-                            // Side casings (legs): opening height + reveal + casing width (for miter long point)
-                            const sideCasingShortPoint = casingHeightActual + doorRevealActual;
+                            // Side casings (legs): jamb height + reveal + casing width (for miter long point)
+                            const sideCasingShortPoint = jambHeightActual + doorRevealActual;
                             const sideCasingLongPoint = sideCasingShortPoint + casingWidth;
                             const adjustedSideCasingLength = usePlinthBlocks ? 
                               sideCasingLongPoint - plinthHeight : sideCasingLongPoint;
 
-                            // Head casing - opening width + reveal on both sides + casing width on both ends for miter long points
-                            const headCasingShortPoint = headWidthActual + (doorRevealActual * 2);
+                            // Head casing - jamb width + reveal on both sides + casing width on both ends for miter long points
+                            const headCasingShortPoint = jambWidthActual + (doorRevealActual * 2);
                             const headCasings = headCasingShortPoint + (casingWidth * 2);
 
                             cutlist.push({
@@ -1548,7 +1548,7 @@ export default function Cutlists() {
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: 2, // 2 legs per casing set
-                              notes: `Opening height ${formatDimensionDisplay(casingHeightActual)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
+                              notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
                             });
 
                             cutlist.push({
@@ -1557,7 +1557,7 @@ export default function Cutlists() {
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: 1, // 1 head per casing set
-                              notes: `Opening width ${formatDimensionDisplay(headWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
+                              notes: `Jamb width ${formatDimensionDisplay(jambWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
                             });
 
                             // Cap detail if specified
@@ -1967,8 +1967,8 @@ export default function Cutlists() {
                       if (selectedGenerator === "door_trim") {
                         if (!generatorParams.doorLabel) missingFields.push("Door Label");
                         if (!generatorParams.casingSetCount || generatorParams.casingSetCount <= 0) missingFields.push("Number of Casing Sets");
-                        if (!generatorParams.casingHeight || generatorParams.casingHeight <= 0) missingFields.push("Casing Height");
-                        if (!generatorParams.headWidth || generatorParams.headWidth <= 0) missingFields.push("Casing Head Width");
+                        if (!generatorParams.jambHeight || generatorParams.jambHeight <= 0) missingFields.push("Jamb Height");
+                        if (!generatorParams.jambWidth || generatorParams.jambWidth <= 0) missingFields.push("Jamb Width");
                         if (!generatorParams.casingWidth || generatorParams.casingWidth <= 0) missingFields.push("Casing Width");
                         if (!generatorParams.doorReveal || generatorParams.doorReveal <= 0) missingFields.push("Door Reveal");
                       } else if (selectedGenerator === "cabinet_doors") {
