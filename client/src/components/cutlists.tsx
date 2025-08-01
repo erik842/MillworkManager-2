@@ -918,7 +918,7 @@ export default function Cutlists() {
                   {/* Shared Settings */}
                   <div className="border rounded-lg p-4 space-y-4">
                     <h4 className="font-medium">Shared Settings (Applied to All Doors)</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <Label>Casing Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
                       <Input 
@@ -932,6 +932,20 @@ export default function Cutlists() {
                           }));
                         }}
                         placeholder="e.g., 3 1/2, 2 1/4"
+                      />
+                    </div>
+                    <div>
+                      <Label>Casing Type <span className="text-xs text-gray-500">(optional)</span></Label>
+                      <Input 
+                        type="text" 
+                        value={generatorParams.casingType || ""} 
+                        onChange={(e) => {
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            casingType: e.target.value
+                          }));
+                        }}
+                        placeholder="e.g., Colonial, Ranch, Contemporary"
                       />
                     </div>
                     <div>
@@ -1619,8 +1633,9 @@ export default function Cutlists() {
                             const headCasingLength = headCasingShortPoint + (casingWidth * 2);
                             
                             // Head casing
+                            const casingTypeDesc = params.casingType ? ` (${params.casingType})` : "";
                             cutlist.push({
-                              description: `${door.label || "Door"} - Head Casing`,
+                              description: `${door.label || "Door"} - Head Casing${casingTypeDesc}`,
                               length: formatDimensionDisplay(headCasingLength),
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
@@ -1631,7 +1646,7 @@ export default function Cutlists() {
                             
                             // Side casings (2 pieces per door * door quantity)
                             cutlist.push({
-                              description: `${door.label || "Door"} - Side Casings`,
+                              description: `${door.label || "Door"} - Side Casings${casingTypeDesc}`,
                               length: formatDimensionDisplay(adjustedSideCasingLength),
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
