@@ -3018,9 +3018,9 @@ export default function Cutlists() {
                             {materialResult.cuts.map((cut, cutIndex) => (
                               <TableRow key={cutIndex}>
                                 <TableCell>{cutIndex + 1}</TableCell>
-                                <TableCell>{cut.boardLength}'</TableCell>
+                                <TableCell>{(cut.boardLength / 12).toFixed(0)}'</TableCell>
                                 <TableCell>
-                                  {cut.pieces.map(piece => `${piece.quantity}x ${piece.length}"`).join(', ')}
+                                  {cut.pieces.map(piece => `${piece.quantity}x ${convertDecimalToFraction(piece.length)}"`).join(', ')}
                                 </TableCell>
                                 <TableCell>{cut.waste.toFixed(1)}"</TableCell>
                                 <TableCell>
