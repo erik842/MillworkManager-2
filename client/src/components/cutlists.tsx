@@ -2018,10 +2018,7 @@ export default function Cutlists() {
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-3">
-                <Button variant="outline" onClick={() => setShowGenerator(false)}>
-                  Cancel
-                </Button>
+              <div className="flex justify-start space-x-3">
                 <Button 
                   className="bg-primary hover:bg-primary-dark"
                   onClick={async () => {
@@ -2740,6 +2737,9 @@ export default function Cutlists() {
                 >
                   <Calculator size={16} className="mr-2" />
                   Generate Cutlist
+                </Button>
+                <Button variant="outline" onClick={() => setShowGenerator(false)}>
+                  Cancel
                 </Button>
               </div>
             </TabsContent>
