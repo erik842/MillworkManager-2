@@ -1397,7 +1397,9 @@ export default function Cutlists() {
                               windowWidth: 36,
                               windowHeight: 48,
                               windowWidthInput: "36",
-                              windowHeightInput: "48"
+                              windowHeightInput: "48",
+                              jambWidth: 4.5,
+                              jambWidthInput: "4 1/2"
                             }]
                           }));
                         }}
@@ -1423,7 +1425,9 @@ export default function Cutlists() {
                                 windowWidth: 36,
                                 windowHeight: 48,
                                 windowWidthInput: "36",
-                                windowHeightInput: "48"
+                                windowHeightInput: "48",
+                                jambWidth: 4.5,
+                                jambWidthInput: "4 1/2"
                               }]
                             }));
                           }}
@@ -1455,7 +1459,7 @@ export default function Cutlists() {
                               <X size={14} />
                             </Button>
                           </div>
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <div>
                               <Label className="text-sm">Window Label</Label>
                               <Input 
@@ -1525,6 +1529,26 @@ export default function Cutlists() {
                                   }));
                                 }}
                                 placeholder="e.g., 4 0, 5 6"
+                                className="text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-sm">Jamb Width (inches)</Label>
+                              <Input 
+                                value={window.jambWidthInput || ""} 
+                                onChange={(e) => {
+                                  const parsed = parseFractionalInput(e.target.value);
+                                  const windows = generatorParams.windows || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    windows: windows.map((w: any) => w.id === window.id ? {
+                                      ...w, 
+                                      jambWidthInput: e.target.value,
+                                      jambWidth: parsed
+                                    } : w)
+                                  }));
+                                }}
+                                placeholder="e.g., 4 1/2, 5 1/4"
                                 className="text-sm"
                               />
                             </div>
@@ -1640,22 +1664,7 @@ export default function Cutlists() {
                   {/* Jamb Configuration */}
                   <div className="border rounded-lg p-4 space-y-4">
                     <h4 className="font-medium">Jamb Configuration</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <Label>Jamb Width (inches)</Label>
-                        <Input 
-                          value={generatorParams.jambWidthInput || formatDimensionDisplay(generatorParams.jambWidth || 4.5)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              jambWidthInput: e.target.value,
-                              jambWidth: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 4 1/2, 5 1/4"
-                        />
-                      </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label>Jamb Thickness</Label>
                         <Input 
@@ -1673,6 +1682,7 @@ export default function Cutlists() {
                         />
                       </div>
                     </div>
+                    <p className="text-xs text-gray-500">Note: Jamb width is configured individually for each window above</p>
                   </div>
 
                   {/* Sill Configuration */}
@@ -2380,7 +2390,7 @@ export default function Cutlists() {
                             });
                             
                             // Head jamb - add jamb width to window width
-                            const jambWidth = params.jambWidth || 4.5;
+                            const jambWidth = window.jambWidth || 4.5;
                             const headJambLength = windowWidth + (jambWidth * 2);
                             cutlist.push({
                               description: `${window.label || "Window"} - Head Jamb`,
