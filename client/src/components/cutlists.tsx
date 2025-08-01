@@ -1551,8 +1551,8 @@ export default function Cutlists() {
 
                             cutlist.push({
                               description: `${doorLabel} ${i} - Side Casings (Legs)`,
-                              length: adjustedSideCasingLength.toString(),
-                              width: casingWidth.toString(),
+                              length: formatDimensionDisplay(adjustedSideCasingLength),
+                              width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: 2, // 2 legs per casing set
                               notes: `Opening height ${formatDimensionDisplay(casingHeightActual)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
@@ -1560,8 +1560,8 @@ export default function Cutlists() {
 
                             cutlist.push({
                               description: `${doorLabel} ${i} - Head Casing (Top)`,
-                              length: headCasings.toString(),
-                              width: casingWidth.toString(),
+                              length: formatDimensionDisplay(headCasings),
+                              width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: 1, // 1 head per casing set
                               notes: `Opening width ${formatDimensionDisplay(headWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
@@ -1573,8 +1573,8 @@ export default function Cutlists() {
                             if (capDetail !== "none" && capWidth > 0) {
                               cutlist.push({
                                 description: `${doorLabel} ${i} - Head Cap ${capDetail.replace('_', ' ')}`,
-                                length: headCasingLength + (capWidth * 2),
-                                width: capWidth,
+                                length: formatDimensionDisplay(headCasings + (capWidth * 2)),
+                                width: formatDimensionDisplay(capWidth),
                                 thickness: params.capThickness || "3/4",
                                 quantity: 1, // One cap per casing set
                                 notes: `${capDetail.replace('_', ' ')} detail`
@@ -1585,11 +1585,11 @@ export default function Cutlists() {
                             if (usePlinthBlocks && plinthHeight > 0) {
                               cutlist.push({
                                 description: `${doorLabel} ${i} - Plinth Blocks`,
-                                length: plinthHeight.toString(),
-                                width: casingWidth.toString(), // Use same width as casing
+                                length: formatDimensionDisplay(plinthHeight),
+                                width: formatDimensionDisplay(casingWidth), // Use same width as casing
                                 thickness: "1", // Standard thickness
                                 quantity: 2, // Two plinth blocks per casing set
-                                notes: `Base blocks for side casings - reduces casing length by ${plinthHeight}"`
+                                notes: `Base blocks for side casings - reduces casing length by ${formatDimensionDisplay(plinthHeight)}"`
                               });
                             }
 
