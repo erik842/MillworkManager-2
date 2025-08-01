@@ -1514,7 +1514,6 @@ export default function Cutlists() {
                               width: wallThickness,
                               thickness: params.jambThickness || "11/16",
                               quantity: 1,
-                              material: params.jambMaterial || "Pine",
                               notes: `Jamb for ${doorLabel} (${jambWidth}" x ${jambHeight}")`
                             });
 
@@ -1524,7 +1523,6 @@ export default function Cutlists() {
                               width: wallThickness,
                               thickness: params.jambThickness || "11/16",
                               quantity: 2,
-                              material: params.jambMaterial || "Pine",
                               notes: `Includes 1" for adjustments`
                             });
 
@@ -1579,7 +1577,6 @@ export default function Cutlists() {
                               width: casingWidth,
                               thickness: params.casingThickness || "11/16",
                               quantity: 4, // Two per side, both sides of door
-                              material: "Pine",
                               notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" - jamb thickness ${formatDimensionDisplay(jambThickness)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
                             });
 
@@ -1589,7 +1586,6 @@ export default function Cutlists() {
                               width: casingWidth,
                               thickness: params.casingThickness || "11/16",
                               quantity: 2, // One per side of door
-                              material: "Pine",
                               notes: `Jamb width ${formatDimensionDisplay(jambWidthActual)}" + reveal ${formatDimensionDisplay(doorRevealActual * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`
                             });
 
@@ -1603,7 +1599,6 @@ export default function Cutlists() {
                                 width: capWidth,
                                 thickness: params.capThickness || "3/4",
                                 quantity: 2, // Both sides of door
-                                material: params.casingMaterial || "Pine",
                                 notes: `${capDetail.replace('_', ' ')} detail`
                               });
                             }
@@ -1616,7 +1611,6 @@ export default function Cutlists() {
                                 width: casingWidth, // Use same width as casing
                                 thickness: "1", // Standard thickness
                                 quantity: 4, // Two per side, both sides of door
-                                material: "Pine",
                                 notes: `Base blocks for side casings - reduces casing length by ${plinthHeight}"`
                               });
                             }
@@ -1628,7 +1622,6 @@ export default function Cutlists() {
                               width: 0.5,
                               thickness: 0.25,
                               quantity: 3, // Head and two sides
-                              material: params.jambMaterial || "Pine",
                               notes: "Cut to fit door opening",
                             });
                           }
