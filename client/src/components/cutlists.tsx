@@ -772,6 +772,7 @@ export default function Cutlists() {
                             doors: [...doors, {
                               id: Date.now(),
                               label: `Door ${doors.length + 1}`,
+                              quantity: 1,
                               jambWidth: 36,
                               jambHeight: 82.125,
                               jambWidthInput: "36",
@@ -807,7 +808,7 @@ export default function Cutlists() {
                             </Button>
                           </div>
                           
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                             <div>
                               <Label className="text-sm">Door Label</Label>
                               <Input 
@@ -820,6 +821,23 @@ export default function Cutlists() {
                                   }));
                                 }}
                                 placeholder="e.g., Front Door"
+                                className="text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-sm">Quantity</Label>
+                              <Input 
+                                type="number"
+                                min="1"
+                                value={door.quantity || 1} 
+                                onChange={(e) => {
+                                  const doors = generatorParams.doors || [];
+                                  setGeneratorParams(prev => ({
+                                    ...prev, 
+                                    doors: doors.map(d => d.id === door.id ? {...d, quantity: parseInt(e.target.value) || 1} : d)
+                                  }));
+                                }}
+                                placeholder="1"
                                 className="text-sm"
                               />
                             </div>
@@ -881,6 +899,7 @@ export default function Cutlists() {
                               doors: [{
                                 id: Date.now(),
                                 label: "Door 1",
+                                quantity: 1,
                                 jambWidth: 36,
                                 jambHeight: 82.125,
                                 jambWidthInput: "36",
@@ -1586,6 +1605,7 @@ export default function Cutlists() {
                           doors.forEach((door: any) => {
                             const jambHeight = door.jambHeight || 0;
                             const jambWidth = door.jambWidth || 0;
+                            const doorQuantity = door.quantity || 1;
                             
                             // Side casings (legs): jamb height + reveal + casing width (for miter long point) - head jamb thickness
                             const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
@@ -1604,18 +1624,18 @@ export default function Cutlists() {
                               length: formatDimensionDisplay(headCasingLength),
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
-                              quantity: 1,
+                              quantity: doorQuantity,
                               material: params.material || "Pine",
                               notes: `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`,
                             });
                             
-                            // Side casings (2 pieces)
+                            // Side casings (2 pieces per door * door quantity)
                             cutlist.push({
                               description: `${door.label || "Door"} - Side Casings`,
                               length: formatDimensionDisplay(adjustedSideCasingLength),
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
-                              quantity: 2,
+                              quantity: 2 * doorQuantity,
                               material: params.material || "Pine",
                               notes: `Jamb height ${formatDimensionDisplay(jambHeight)}" + reveal ${formatDimensionDisplay(doorReveal)}" - head jamb 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`,
                             });
@@ -1631,20 +1651,20 @@ export default function Cutlists() {
                                 length: formatDimensionDisplay(capLength),
                                 width: formatDimensionDisplay(capWidth),
                                 thickness: params.capThickness || "1/2",
-                                quantity: 1,
+                                quantity: doorQuantity,
                                 material: params.capMaterial || params.material || "Pine",
                                 notes: `${params.capDetail} profile, square cut both ends`,
                               });
                             }
                             
-                            // Optional plinth blocks
+                            // Optional plinth blocks (2 per door * door quantity)
                             if (usePlinthBlocks) {
                               cutlist.push({
                                 description: `${door.label || "Door"} - Plinth Blocks`,
                                 length: formatDimensionDisplay(plinthHeight),
                                 width: formatDimensionDisplay(casingWidth),
                                 thickness: params.casingThickness || "11/16",
-                                quantity: 2,
+                                quantity: 2 * doorQuantity,
                                 material: params.material || "Pine",
                                 notes: "Square cut all edges",
                               });
@@ -2073,6 +2093,7 @@ export default function Cutlists() {
                         // Validate each door
                         generatorParams.doors?.forEach((door: any, index: number) => {
                           if (!door.label) missingFields.push(`Door ${index + 1} label`);
+                          if (!door.quantity || door.quantity <= 0) missingFields.push(`Door ${index + 1} quantity`);
                           if (!door.jambHeight || door.jambHeight <= 0) missingFields.push(`Door ${index + 1} jamb height`);
                           if (!door.jambWidth || door.jambWidth <= 0) missingFields.push(`Door ${index + 1} jamb width`);
                         });
