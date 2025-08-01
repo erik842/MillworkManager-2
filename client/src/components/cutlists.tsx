@@ -1494,7 +1494,7 @@ export default function Cutlists() {
                               />
                             </div>
                             <div>
-                              <Label className="text-sm">Window Width (inches)</Label>
+                              <Label className="text-sm">Window Jamb Width (inches)</Label>
                               <Input 
                                 value={window.windowWidthInput || ""} 
                                 onChange={(e) => {
@@ -1514,7 +1514,7 @@ export default function Cutlists() {
                               />
                             </div>
                             <div>
-                              <Label className="text-sm">Window Height (inches)</Label>
+                              <Label className="text-sm">Window Jamb Height (inches)</Label>
                               <Input 
                                 value={window.windowHeightInput || ""} 
                                 onChange={(e) => {
