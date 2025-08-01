@@ -225,10 +225,18 @@ export default function Cutlists() {
     }, {} as Record<string, CutlistItem[]>);
 
     const optimizationResults = Object.entries(groupedItems).map(([materialKey, materialItems]) => {
+      console.log(`Processing ${materialKey}:`, materialItems);
+      
       // Sort items by length descending for better optimization
       const sortedItems = materialItems
-        .filter(item => item.length && parseFloat(item.length) > 0)
-        .sort((a, b) => (parseFloat(b.length || '0')) - (parseFloat(a.length || '0')));
+        .filter(item => {
+          const length = parseFloat(item.length?.toString() || '0');
+          console.log(`Item ${item.description}: length=${item.length}, parsed=${length}, valid=${length > 0}`);
+          return item.length && length > 0;
+        })
+        .sort((a, b) => (parseFloat(b.length?.toString() || '0')) - (parseFloat(a.length?.toString() || '0')));
+      
+      console.log(`Sorted items for ${materialKey}:`, sortedItems.length);
 
       const cuts: Array<{
         boardLength: number;
@@ -2853,11 +2861,13 @@ export default function Cutlists() {
                         const cutlist = cutlists.find(c => c.id === selectedCutlistForOptimization);
                         const items = cutlistItems[selectedCutlistForOptimization] || [];
                         if (cutlist && items.length > 0) {
+                          console.log('Items to optimize:', items);
                           const results = optimizeCutlist(items, optimizationSettings);
                           console.log('Optimization Results:', results);
+                          const totalBoards = results.reduce((sum, r) => sum + r.boardsNeeded, 0);
                           toast({
                             title: "Optimization Complete",
-                            description: `Generated cutting plan with ${results.reduce((sum, r) => sum + r.boardsNeeded, 0)} boards`,
+                            description: `Generated cutting plan with ${totalBoards} boards`,
                           });
                         }
                       }}
