@@ -471,10 +471,7 @@ export default function Cutlists() {
             <Calculator size={16} className="mr-2" />
             Generate Cutlist
           </Button>
-          <Button className="bg-primary hover:bg-primary-dark">
-            <Plus size={16} className="mr-2" />
-            New Cutlist
-          </Button>
+
         </div>
       </div>
 
@@ -632,61 +629,7 @@ export default function Cutlists() {
         )}
       </div>
 
-      {/* Quick Cutlist Creation */}
-      <Card>
-        <CardContent className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Create New Cutlist</h3>
-          <form onSubmit={handleCreateCutlist} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <Label htmlFor="cutlist-name">Cutlist Name</Label>
-                <Input
-                  id="cutlist-name"
-                  type="text"
-                  placeholder="Enter cutlist name..."
-                  value={newCutlist.name}
-                  onChange={(e) => setNewCutlist(prev => ({ ...prev, name: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label htmlFor="cutlist-job">Associated Job</Label>
-                <Select value={newCutlist.jobId} onValueChange={(value) => setNewCutlist(prev => ({ ...prev, jobId: value }))}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Job" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {jobs.map((job) => (
-                      <SelectItem key={job.id} value={job.id}>
-                        {job.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="cutlist-material">Material Type</Label>
-                <Select value={newCutlist.material} onValueChange={(value) => setNewCutlist(prev => ({ ...prev, material: value }))}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Material" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Oak Plywood 3/4&quot;">Oak Plywood 3/4"</SelectItem>
-                    <SelectItem value="Maple Hardwood">Maple Hardwood</SelectItem>
-                    <SelectItem value="Pine Lumber">Pine Lumber</SelectItem>
-                    <SelectItem value="Birch Plywood 1/2&quot;">Birch Plywood 1/2"</SelectItem>
-                    <SelectItem value="Cherry Hardwood">Cherry Hardwood</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <Button type="submit" disabled={createCutlistMutation.isPending} className="bg-primary hover:bg-primary-dark">
-                {createCutlistMutation.isPending ? "Creating..." : "Create & Edit Cutlist"}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+
 
       {/* Algorithm Generator Dialog */}
       <Dialog open={showGenerator} onOpenChange={setShowGenerator}>
