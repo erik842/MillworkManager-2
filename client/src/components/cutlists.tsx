@@ -1041,6 +1041,25 @@ export default function Cutlists() {
                           </SelectContent>
                         </Select>
                       </div>
+                      
+                      {/* Square Cut Head Reveal Option */}
+                      {generatorParams.casingJointType === "square" && (
+                        <div>
+                          <Label>Head Reveal <span className="text-xs text-gray-500">(optional - extends head past legs)</span></Label>
+                          <Input 
+                            value={generatorParams.squareHeadRevealInput || ""} 
+                            onChange={(e) => {
+                              const parsed = parseFractionalInput(e.target.value);
+                              setGeneratorParams(prev => ({
+                                ...prev, 
+                                squareHeadRevealInput: e.target.value,
+                                squareHeadReveal: parsed
+                              }));
+                            }}
+                            placeholder="e.g., 1/8, 1/4, 1/2"
+                          />
+                        </div>
+                      )}
                       <div>
                         <Label>Joint Fastening</Label>
                         <Select value={generatorParams.jointMethod || "pocket_screws"} onValueChange={(value) => setGeneratorParams(prev => ({...prev, jointMethod: value}))}>
@@ -1607,6 +1626,7 @@ export default function Cutlists() {
                           const casingWidth = params.casingWidth || 3.5;
                           const doorReveal = params.doorReveal || 0.3125;
                           const casingJointType = params.casingJointType || "mitered";
+                          const squareHeadReveal = params.squareHeadReveal || 0;
                           const usePlinthBlocks = params.usePlinthBlocks || false;
                           const plinthHeight = params.plinthHeight || 0;
                           
@@ -1642,13 +1662,20 @@ export default function Cutlists() {
                             const adjustedSideCasingLength = usePlinthBlocks ? 
                               sideCasingLength - plinthHeight : sideCasingLength;
 
-                            // Head casing - Same formula for both mitered and square cuts
-                            // jamb width + reveal on both sides + casing width on both ends for miter long points
+                            // Head casing calculation varies by joint type
                             const headCasingShortPoint = jambWidth + (doorReveal * 2);
-                            const headCasingLength = headCasingShortPoint + (casingWidth * 2);
-                            const headCasingNotes = casingJointType === "mitered" ? 
-                              `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}` :
-                              `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (square cut both ends) - ${joineryNote}`;
+                            let headCasingLength, headCasingNotes;
+                            
+                            if (casingJointType === "mitered") {
+                              // Mitered: jamb width + reveal on both sides + casing width on both ends for miter long points
+                              headCasingLength = headCasingShortPoint + (casingWidth * 2);
+                              headCasingNotes = `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`;
+                            } else {
+                              // Square cut: base calculation + optional head reveal extension
+                              headCasingLength = headCasingShortPoint + (casingWidth * 2) + (squareHeadReveal * 2);
+                              const revealNote = squareHeadReveal > 0 ? ` + head reveal ${formatDimensionDisplay(squareHeadReveal * 2)}"` : "";
+                              headCasingNotes = `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}"${revealNote} (square cut both ends) - ${joineryNote}`;
+                            }
                             
                             // Head casing
                             const casingTypeDesc = params.casingType ? ` (${params.casingType})` : "";
