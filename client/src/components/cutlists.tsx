@@ -1553,8 +1553,9 @@ export default function Cutlists() {
                             const jambHeightActual = parseFractionalInput(params.jambHeightInput) || jambHeight;
                             const doorRevealActual = parseFractionalInput(params.doorRevealInput) || 0.3125; // 5/16" default for doors
                             
-                            // Side casings (legs): jamb height + reveal + casing width (for miter long point)
-                            const sideCasingShortPoint = jambHeightActual + doorRevealActual;
+                            // Side casings (legs): jamb height + reveal + casing width (for miter long point) - head jamb thickness
+                            const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
+                            const sideCasingShortPoint = jambHeightActual + doorRevealActual - headJambThickness;
                             const sideCasingLongPoint = sideCasingShortPoint + casingWidth;
                             const adjustedSideCasingLength = usePlinthBlocks ? 
                               sideCasingLongPoint - plinthHeight : sideCasingLongPoint;
@@ -1569,7 +1570,7 @@ export default function Cutlists() {
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: 2, // 2 legs per casing set
-                              notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
+                              notes: `Jamb height ${formatDimensionDisplay(jambHeightActual)}" + reveal ${formatDimensionDisplay(doorRevealActual)}" - head jamb 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`
                             });
 
                             cutlist.push({
