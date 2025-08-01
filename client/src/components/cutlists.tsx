@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -92,6 +92,23 @@ export default function Cutlists() {
   const [selectedGenerator, setSelectedGenerator] = useState("");
   const [generatorParams, setGeneratorParams] = useState<Record<string, any>>({});
   const [showOptimizer, setShowOptimizer] = useState(false);
+
+  // Initialize default values when generator is selected
+  useEffect(() => {
+    if (selectedGenerator === "door_trim") {
+      setGeneratorParams(prev => ({
+        ...prev,
+        casingWidth: prev.casingWidth || 3.5,
+        doorReveal: prev.doorReveal || 0.3125, // 5/16"
+        doors: prev.doors || [],
+        casingThickness: prev.casingThickness || "11/16",
+        material: prev.material || "Pine",
+        capDetail: prev.capDetail || "none",
+        jointMethod: prev.jointMethod || "pocket_screws",
+        usePlinthBlocks: prev.usePlinthBlocks || false
+      }));
+    }
+  }, [selectedGenerator]);
   const [selectedCutlistForOptimization, setSelectedCutlistForOptimization] = useState<string>("");
   const [optimizationSettings, setOptimizationSettings] = useState({
     standardLengths: [8, 10, 12, 16],
@@ -886,7 +903,7 @@ export default function Cutlists() {
                     <div>
                       <Label>Casing Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 3 1/2, 2 1/4, etc.)</span></Label>
                       <Input 
-                        value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 0)} 
+                        value={generatorParams.casingWidthInput || formatDimensionDisplay(generatorParams.casingWidth || 3.5)} 
                         onChange={(e) => {
                           const parsed = parseFractionalInput(e.target.value);
                           setGeneratorParams(prev => ({
