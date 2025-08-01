@@ -1621,16 +1621,39 @@ export default function Cutlists() {
                             const jambWidth = door.jambWidth || 0;
                             const doorQuantity = door.quantity || 1;
                             
-                            // Side casings (legs): jamb height + reveal + casing width (for miter long point) - head jamb thickness
+                            // Side casings (legs): Different formulas for mitered vs square cuts
                             const headJambThickness = 0.75; // Standard 3/4" head jamb thickness
-                            const sideCasingShortPoint = jambHeight + doorReveal - headJambThickness;
-                            const sideCasingLongPoint = sideCasingShortPoint + casingWidth;
+                            let sideCasingLength;
+                            let sideCasingNotes;
+                            
+                            if (casingJointType === "mitered") {
+                              // Mitered: jamb height + reveal + casing width (for miter long point) - head jamb thickness
+                              const sideCasingShortPoint = jambHeight + doorReveal - headJambThickness;
+                              sideCasingLength = sideCasingShortPoint + casingWidth;
+                              sideCasingNotes = `Jamb height ${formatDimensionDisplay(jambHeight)}" + reveal ${formatDimensionDisplay(doorReveal)}" - head jamb 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`;
+                            } else {
+                              // Square cut: jamb height + reveal - head jamb thickness (no additional casing width)
+                              sideCasingLength = jambHeight + doorReveal - headJambThickness;
+                              sideCasingNotes = `Jamb height ${formatDimensionDisplay(jambHeight)}" + reveal ${formatDimensionDisplay(doorReveal)}" - head jamb 3/4"${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`;
+                            }
+                            
                             const adjustedSideCasingLength = usePlinthBlocks ? 
-                              sideCasingLongPoint - plinthHeight : sideCasingLongPoint;
+                              sideCasingLength - plinthHeight : sideCasingLength;
 
-                            // Head casing - jamb width + reveal on both sides + casing width on both ends for miter long points
-                            const headCasingShortPoint = jambWidth + (doorReveal * 2);
-                            const headCasingLength = headCasingShortPoint + (casingWidth * 2);
+                            // Head casing - Different formulas for mitered vs square cuts
+                            let headCasingLength;
+                            let headCasingNotes;
+                            
+                            if (casingJointType === "mitered") {
+                              // Mitered: jamb width + reveal on both sides + casing width on both ends for miter long points
+                              const headCasingShortPoint = jambWidth + (doorReveal * 2);
+                              headCasingLength = headCasingShortPoint + (casingWidth * 2);
+                              headCasingNotes = `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`;
+                            } else {
+                              // Square cut: jamb width + reveal on both sides only (no additional casing width)
+                              headCasingLength = jambWidth + (doorReveal * 2);
+                              headCasingNotes = `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" (square cut both ends) - ${joineryNote}`;
+                            }
                             
                             // Head casing
                             const casingTypeDesc = params.casingType ? ` (${params.casingType})` : "";
@@ -1641,7 +1664,7 @@ export default function Cutlists() {
                               thickness: params.casingThickness || "11/16",
                               quantity: doorQuantity,
                               material: params.material || "Pine",
-                              notes: `Jamb width ${formatDimensionDisplay(jambWidth)}" + reveal ${formatDimensionDisplay(doorReveal * 2)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both miter long points) - ${joineryNote}`,
+                              notes: headCasingNotes,
                             });
                             
                             // Side casings (2 pieces per door * door quantity)
@@ -1652,7 +1675,7 @@ export default function Cutlists() {
                               thickness: params.casingThickness || "11/16",
                               quantity: 2 * doorQuantity,
                               material: params.material || "Pine",
-                              notes: `Jamb height ${formatDimensionDisplay(jambHeight)}" + reveal ${formatDimensionDisplay(doorReveal)}" - head jamb 3/4" + casing width ${formatDimensionDisplay(casingWidth)}" (miter long point)${usePlinthBlocks ? ` - plinth ${formatDimensionDisplay(plinthHeight)}"` : ''} - ${joineryNote}`,
+                              notes: sideCasingNotes,
                             });
                             
                             // Optional cap detail
