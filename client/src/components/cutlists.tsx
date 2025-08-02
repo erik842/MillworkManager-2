@@ -93,13 +93,7 @@ export default function Cutlists() {
   const [selectedGenerator, setSelectedGenerator] = useState("");
   const [generatorParams, setGeneratorParams] = useState<Record<string, any>>({});
   const [showOptimizer, setShowOptimizer] = useState(false);
-  const [editingCutlist, setEditingCutlist] = useState<string>("");
-  const [showEditDialog, setShowEditDialog] = useState(false);
-  const [editFormData, setEditFormData] = useState<{
-    name: string;
-    jobId: string;
-    items: Array<{ id: string; quantity: number; length: string; description: string; width: string; thickness: string; status: string; }>;
-  }>({ name: "", jobId: "", items: [] });
+
 
   // Initialize default values when generator is selected
   useEffect(() => {
@@ -391,38 +385,7 @@ export default function Cutlists() {
     },
   });
 
-  // Update cutlist mutation
-  const updateCutlistMutation = useMutation({
-    mutationFn: async (data: { id: string; name: string; jobId: string }) => {
-      return apiRequest("PATCH", `/api/cutlists/${data.id}`, { 
-        name: data.name, 
-        jobId: data.jobId === "none" ? null : data.jobId 
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/cutlists'] });
-    },
-  });
 
-  // Update cutlist item mutation
-  const updateCutlistItemMutation = useMutation({  
-    mutationFn: async (data: { id: string; quantity: number; length: string; description: string; width?: string; thickness?: string; status: string }) => {
-      return apiRequest("PATCH", `/api/cutlist-items/${data.id}`, data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/cutlists'] });
-    },
-  });
-
-  // Delete cutlist item mutation
-  const deleteCutlistItemMutation = useMutation({
-    mutationFn: async (itemId: string) => {
-      return apiRequest("DELETE", `/api/cutlist-items/${itemId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/cutlists'] });
-    },
-  });
 
   const handleCreateCutlist = (e: React.FormEvent) => {
     e.preventDefault();
@@ -810,22 +773,68 @@ export default function Cutlists() {
                       {t("printShopCopy", displayLang)}
                     </Button>
                     <Button size="sm" className="bg-primary hover:bg-primary-dark" onClick={() => {
-                      setEditingCutlist(cutlist.id);
+                      // Determine the generator type from cutlist type
+                      const generatorMap: Record<string, string> = {
+                        'door_trim': 'door_trim',
+                        'window_trim': 'window_trim',
+                        'baseboard': 'baseboard',
+                        'crown_moulding': 'crown_moulding',
+                        'wall_paneling': 'wall_paneling',
+                        'coffered_ceilings': 'coffered_ceilings',
+                        'closets': 'closets',
+                        'cabinet_doors': 'cabinet_doors',
+                        'face_frames': 'face_frames',
+                        'cabinet_boxes': 'cabinet_boxes'
+                      };
+                      
+                      const generatorType = generatorMap[cutlist.type] || 'door_trim';
+                      
+                      // Pre-populate generator parameters based on existing cutlist
                       const items = cutlistItems[cutlist.id] || [];
-                      setEditFormData({
-                        name: cutlist.name,
-                        jobId: cutlist.jobId || "none",
-                        items: items.map(item => ({
-                          id: item.id,
-                          quantity: item.quantity,
-                          length: item.length,
-                          description: item.description,
-                          width: item.width || "",
-                          thickness: item.thickness || "",
-                          status: item.status
-                        }))
-                      });
-                      setShowEditDialog(true);
+                      const presetParams: Record<string, any> = {
+                        jobId: cutlist.jobId || "",
+                      };
+                      
+                      // Extract parameters from cutlist items for door trim
+                      if (generatorType === 'door_trim' && items.length > 0) {
+                        // Try to extract door information from existing items
+                        const doors: any[] = [];
+                        const doorMap = new Map();
+                        
+                        items.forEach(item => {
+                          const doorMatch = item.description.match(/^(.+?) - (Head Casing|Side Casings)/);
+                          if (doorMatch) {
+                            const doorName = doorMatch[1];
+                            const pieceType = doorMatch[2];
+                            
+                            if (!doorMap.has(doorName)) {
+                              doorMap.set(doorName, {
+                                label: doorName,
+                                jamb: { width: 36, height: 82.125 }, // Default values
+                                quantity: 1
+                              });
+                            }
+                          }
+                        });
+                        
+                        presetParams.doors = Array.from(doorMap.values());
+                        
+                        // Extract material and thickness from items
+                        const firstItem = items[0];
+                        if (firstItem.thickness) {
+                          presetParams.casingThickness = firstItem.thickness;
+                        }
+                        if (firstItem.notes) {
+                          const materialMatch = firstItem.notes.match(/material[:\s]+([^\-,\n]+)/i);
+                          if (materialMatch) {
+                            presetParams.material = materialMatch[1].trim();
+                          }
+                        }
+                      }
+                      
+                      setSelectedGenerator(generatorType);
+                      setGeneratorParams(presetParams);
+                      setShowGenerator(true);
                     }}>
                       <Edit size={14} className="mr-1" />
                       Edit
@@ -3118,247 +3127,7 @@ export default function Cutlists() {
         </DialogContent>
       </Dialog>
 
-      {/* Edit Cutlist Dialog */}
-      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Edit Cutlist</DialogTitle>
-          </DialogHeader>
-          
-          {editingCutlist && (() => {
-            const cutlist = cutlists.find(c => c.id === editingCutlist);
-            const items = cutlistItems[editingCutlist] || [];
-            
-            if (!cutlist) return <div>Cutlist not found</div>;
-            
-            return (
-              <div className="space-y-6">
-                {/* Basic Cutlist Info */}
-                <Card className="p-4">
-                  <h4 className="font-semibold mb-3">Cutlist Details</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Name</Label>
-                      <Input 
-                        value={editFormData.name}
-                        onChange={(e) => {
-                          setEditFormData(prev => ({ ...prev, name: e.target.value }));
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <Label>Job</Label>
-                      <Select value={editFormData.jobId} onValueChange={(value) => {
-                        setEditFormData(prev => ({ ...prev, jobId: value }));
-                      }}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select Job" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">No Job</SelectItem>
-                          {jobs.map((job) => (
-                            <SelectItem key={job.id} value={job.id}>
-                              {job.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </Card>
 
-                {/* Cutlist Items */}
-                <Card className="p-4">
-                  <div className="flex justify-between items-center mb-4">
-                    <h4 className="font-semibold">Cutlist Items</h4>
-                    <Button size="sm" variant="outline" onClick={() => {
-                      const newItem = {
-                        id: crypto.randomUUID(),
-                        quantity: 1,
-                        length: "",
-                        description: "New Item",
-                        width: "",
-                        thickness: "",
-                        status: "pending"
-                      };
-                      setEditFormData(prev => ({ ...prev, items: [...prev.items, newItem] }));
-                    }}>
-                      <Plus size={14} className="mr-1" />
-                      Add Item
-                    </Button>
-                  </div>
-                  
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Qty</TableHead>
-                        <TableHead>Length</TableHead>
-                        <TableHead>Description</TableHead>
-                        <TableHead>Width</TableHead>
-                        <TableHead>Thickness</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {editFormData.items.map((item, index) => (
-                        <TableRow key={item.id}>
-                          <TableCell>
-                            <Input 
-                              type="number" 
-                              value={item.quantity}
-                              className="w-16"
-                              onChange={(e) => {
-                                const newItems = [...editFormData.items];
-                                newItems[index].quantity = parseInt(e.target.value) || 1;
-                                setEditFormData(prev => ({ ...prev, items: newItems }));
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Input 
-                              value={item.length}
-                              className="w-24"
-                              onChange={(e) => {
-                                const newItems = [...editFormData.items];
-                                newItems[index].length = e.target.value;
-                                setEditFormData(prev => ({ ...prev, items: newItems }));
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Input 
-                              value={item.description}
-                              onChange={(e) => {
-                                const newItems = [...editFormData.items];
-                                newItems[index].description = e.target.value;
-                                setEditFormData(prev => ({ ...prev, items: newItems }));
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Input 
-                              value={item.width}
-                              className="w-20"
-                              onChange={(e) => {
-                                const newItems = [...editFormData.items];
-                                newItems[index].width = e.target.value;
-                                setEditFormData(prev => ({ ...prev, items: newItems }));
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Input 
-                              value={item.thickness}
-                              className="w-20"
-                              onChange={(e) => {
-                                const newItems = [...editFormData.items];
-                                newItems[index].thickness = e.target.value;
-                                setEditFormData(prev => ({ ...prev, items: newItems }));
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Select 
-                              value={item.status}
-                              onValueChange={(value) => {
-                                const newItems = [...editFormData.items];
-                                newItems[index].status = value;
-                                setEditFormData(prev => ({ ...prev, items: newItems }));
-                              }}
-                            >
-                              <SelectTrigger className="w-24">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="pending">Pending</SelectItem>
-                                <SelectItem value="cut">Cut</SelectItem>
-                                <SelectItem value="complete">Complete</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </TableCell>
-                          <TableCell>
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              onClick={async () => {
-                                try {
-                                  await deleteCutlistItemMutation.mutateAsync(item.id);
-                                  const newItems = editFormData.items.filter((_, i) => i !== index);
-                                  setEditFormData(prev => ({ ...prev, items: newItems }));
-                                  toast({
-                                    title: "Item Deleted",
-                                    description: "Cutlist item has been removed",
-                                  });
-                                } catch (error) {
-                                  toast({
-                                    title: "Delete Failed",
-                                    description: "Failed to delete item. Please try again.",
-                                    variant: "destructive",
-                                  });
-                                }
-                              }}
-                              disabled={deleteCutlistItemMutation.isPending}
-                            >
-                              <X size={14} />
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </Card>
-
-                <div className="flex justify-end space-x-2">
-                  <Button variant="outline" onClick={() => setShowEditDialog(false)}>
-                    Cancel
-                  </Button>
-                  <Button 
-                    onClick={async () => {
-                      try {
-                        // Update cutlist info
-                        await updateCutlistMutation.mutateAsync({
-                          id: editingCutlist,
-                          name: editFormData.name,
-                          jobId: editFormData.jobId
-                        });
-
-                        // Update all items
-                        for (const item of editFormData.items) {
-                          await updateCutlistItemMutation.mutateAsync({
-                            id: item.id,
-                            quantity: item.quantity,
-                            length: item.length,
-                            description: item.description,
-                            width: item.width,
-                            thickness: item.thickness,
-                            status: item.status
-                          });
-                        }
-
-                        setShowEditDialog(false);
-                        toast({
-                          title: "Cutlist Updated",
-                          description: "Changes have been saved successfully",
-                        });
-                      } catch (error) {
-                        toast({
-                          title: "Update Failed",
-                          description: "Failed to save changes. Please try again.",
-                          variant: "destructive",
-                        });
-                      }
-                    }}
-                    disabled={updateCutlistMutation.isPending || updateCutlistItemMutation.isPending}
-                  >
-                    {updateCutlistMutation.isPending || updateCutlistItemMutation.isPending ? "Saving..." : "Save Changes"}
-                  </Button>
-                </div>
-              </div>
-            );
-          })()}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
