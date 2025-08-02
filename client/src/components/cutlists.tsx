@@ -111,6 +111,19 @@ export default function Cutlists() {
     }
   }, [selectedGenerator]);
   const [selectedCutlistForOptimization, setSelectedCutlistForOptimization] = useState<string>("");
+  const [optimizationResults, setOptimizationResults] = useState<Array<{
+    material: string;
+    thickness: string;
+    cuts: Array<{
+      boardLength: number;
+      pieces: Array<{ length: number; quantity: number; description: string }>;
+      waste: number;
+      utilization: number;
+    }>;
+    totalBoardFeet: number;
+    wastePercentage: number;
+    boardsNeeded: number;
+  }>>([]);
   const [optimizationSettings, setOptimizationSettings] = useState({
     standardLengths: [8, 10, 12, 16],
     sawKerf: 0.125,
@@ -2951,6 +2964,7 @@ export default function Cutlists() {
                           console.log('Items to optimize:', items);
                           const results = optimizeCutlist(items, optimizationSettings);
                           console.log('Optimization Results:', results);
+                          setOptimizationResults(results);
                           const totalBoards = results.reduce((sum, r) => sum + r.boardsNeeded, 0);
                           toast({
                             title: "Optimization Complete",
@@ -2968,18 +2982,14 @@ export default function Cutlists() {
             </TabsContent>
             
             <TabsContent value="results" className="space-y-4">
-              {selectedCutlistForOptimization && (() => {
-                const items = cutlistItems[selectedCutlistForOptimization] || [];
-                if (items.length === 0) {
-                  return (
-                    <div className="text-center py-8 text-gray-500">
-                      <BarChart3 className="h-12 w-12 mx-auto mb-4" />
-                      <p>No items found in selected cutlist</p>
-                    </div>
-                  );
-                }
-                
-                const results = optimizeCutlist(items, optimizationSettings);
+              {optimizationResults.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <BarChart3 className="h-12 w-12 mx-auto mb-4" />
+                  <p>No optimization results yet</p>
+                  <p className="text-sm mt-2">Select a cutlist and run optimization to see results</p>
+                </div>
+              ) : (() => {
+                const results = optimizationResults;
                 
                 return (
                   <div className="space-y-6">
