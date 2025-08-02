@@ -3020,7 +3020,7 @@ export default function Cutlists() {
                                 <TableCell>{cutIndex + 1}</TableCell>
                                 <TableCell>{(cut.boardLength / 12).toFixed(0)}'</TableCell>
                                 <TableCell>
-                                  {cut.pieces.map(piece => `${piece.quantity}x ${convertDecimalToFraction(piece.length)}"`).join(', ')}
+                                  {cut.pieces.map(piece => `${piece.quantity}x ${piece.length.toFixed(1)}"`).join(', ')}
                                 </TableCell>
                                 <TableCell>{cut.waste.toFixed(1)}"</TableCell>
                                 <TableCell>
