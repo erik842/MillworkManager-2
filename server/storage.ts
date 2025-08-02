@@ -56,6 +56,7 @@ export interface IStorage {
   getCutlistItems(cutlistId: string): Promise<CutlistItem[]>;
   createCutlistItem(item: InsertCutlistItem): Promise<CutlistItem>;
   updateCutlistItem(id: string, item: Partial<CutlistItem>): Promise<CutlistItem | undefined>;
+  deleteCutlistItem(id: string): Promise<boolean>;
 
   // Job photo methods
   getJobPhotos(jobId?: string): Promise<JobPhoto[]>;
@@ -501,6 +502,10 @@ export class MemStorage implements IStorage {
     }
 
     return updated;
+  }
+
+  async deleteCutlistItem(id: string): Promise<boolean> {
+    return this.cutlistItems.delete(id);
   }
 
   // Job photo methods
