@@ -1508,13 +1508,13 @@ export default function Cutlists() {
                       <div className="flex items-center space-x-2">
                         <Checkbox 
                           id="includePerimeterBeam"
-                          checked={generatorParams.includePerimeterBeam || false}
+                          checked={generatorParams.includePerimeterBeam === true}
                           onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includePerimeterBeam: checked}))}
                         />
                         <Label htmlFor="includePerimeterBeam" className="text-sm">Include perimeter beam around ceiling edge</Label>
                       </div>
                       
-                      {generatorParams.includePerimeterBeam && (
+                      {generatorParams.includePerimeterBeam === true && (
                         <div className="ml-6 grid grid-cols-2 gap-4">
                           <div>
                             <Label>Perimeter Beam Type</Label>
@@ -1797,7 +1797,7 @@ export default function Cutlists() {
                                 <div>Grid: {boxesPerRow} × {numberOfRows} = {boxesPerRow * numberOfRows} boxes</div>
                                 <div>Box Size: {boxWidth.toFixed(1)}" × {boxHeight.toFixed(1)}"</div>
                                 <div>Room: {roomLength}" × {roomWidth}"</div>
-                                {generatorParams.includePerimeterBeam && (
+                                {generatorParams.includePerimeterBeam === true && (
                                   <div>
                                     Perimeter: {generatorParams.perimeterBeamType === "half" ? "Half Width" : 
                                               generatorParams.perimeterBeamType === "custom" ? "Custom" : "Full"} beam 
@@ -1816,7 +1816,7 @@ export default function Cutlists() {
                                   width: `${displayWidth}px`,
                                   height: `${displayHeight}px`,
                                   // Add padding when perimeter beam is included
-                                  ...(generatorParams.includePerimeterBeam && {
+                                  ...(generatorParams.includePerimeterBeam === true && {
                                     margin: `${(() => {
                                       let perimBeamDisplayWidth = displayBeamWidth;
                                       if (generatorParams.perimeterBeamType === "half") {
@@ -1875,7 +1875,7 @@ export default function Cutlists() {
                                 ))}
                                 
                                 {/* Render perimeter beam if included */}
-                                {generatorParams.includePerimeterBeam && (() => {
+                                {generatorParams.includePerimeterBeam === true && (() => {
                                   let perimBeamDisplayWidth = displayBeamWidth;
                                   
                                   if (generatorParams.perimeterBeamType === "half") {
@@ -1936,7 +1936,7 @@ export default function Cutlists() {
                                 <div className="flex justify-center gap-4">
                                   <span><span className="inline-block w-3 h-3 bg-blue-100 border border-blue-300 mr-1"></span>Coffer Boxes</span>
                                   <span><span className="inline-block w-3 h-3 bg-amber-200 border border-amber-400 mr-1"></span>Grid Beams</span>
-                                  {generatorParams.includePerimeterBeam && (
+                                  {generatorParams.includePerimeterBeam === true && (
                                     <span><span className="inline-block w-3 h-3 bg-red-200 border-2 border-red-400 mr-1"></span>Perimeter Beam</span>
                                   )}
                                 </div>
@@ -1950,7 +1950,7 @@ export default function Cutlists() {
                                   onClick={() => {
                                     // Calculate perimeter beam details if included
                                     let perimeterBeamData = null;
-                                    if (generatorParams.includePerimeterBeam) {
+                                    if (generatorParams.includePerimeterBeam === true) {
                                       let perimBeamWidth = generatorParams.beamWidth || 6;
                                       let perimBeamDepth = generatorParams.beamDepth || 4;
                                       
@@ -2120,7 +2120,7 @@ NOTES
                                     ];
 
                                     // Add perimeter beam if included
-                                    if (generatorParams.includePerimeterBeam) {
+                                    if (generatorParams.includePerimeterBeam === true) {
                                       let perimBeamWidth = generatorParams.beamWidth || 6;
                                       let perimBeamDepth = generatorParams.beamDepth || 4;
                                       
@@ -2156,7 +2156,7 @@ NOTES
                                     }
 
                                     // Add fascia trim if included
-                                    if (generatorParams.includeFasciaTrim) {
+                                    if (generatorParams.includeFasciaTrim === true) {
                                       const mainBeamLength = (numberOfRows + 1) * roomLength;
                                       const crossBeamLength = (boxesPerRow + 1) * roomWidth;
                                       const totalBeamLength = mainBeamLength + crossBeamLength;
@@ -2175,7 +2175,7 @@ NOTES
                                     }
 
                                     // Add crown moulding if included
-                                    if (generatorParams.includeCrownMoulding) {
+                                    if (generatorParams.includeCrownMoulding === true) {
                                       const wallCoverage = generatorParams.crownWallCoverage || 3.25;
                                       const ceilingCoverage = generatorParams.crownCeilingCoverage || 3.25;
                                       const perimeterPerBox = 2 * (boxWidth + boxHeight);
@@ -2194,7 +2194,7 @@ NOTES
                                     }
 
                                     // Add ceiling trim if included
-                                    if (generatorParams.includeCeilingTrim) {
+                                    if (generatorParams.includeCeilingTrim === true) {
                                       const roomPerimeter = 2 * (roomLength + roomWidth);
                                       const flatStockPieces = Math.ceil(roomPerimeter / 96);
                                       
@@ -2227,7 +2227,7 @@ NOTES
                                     }
 
                                     // Add basic panel trim if included
-                                    if (generatorParams.includePanelTrim) {
+                                    if (generatorParams.includePanelTrim === true) {
                                       const perimeterPerPanel = 2 * (boxWidth + boxHeight);
                                       const totalTrimLength = perimeterPerPanel * totalBoxes;
                                       const trimPieces = Math.ceil(totalTrimLength / 96);
@@ -3375,7 +3375,7 @@ NOTES
                           });
 
                           // Perimeter beam (optional)
-                          if (includePerimeterBeam) {
+                          if (includePerimeterBeam === true) {
                             let perimBeamWidth = beamWidth;
                             let perimBeamDepth = beamDepth;
                             
