@@ -20,8 +20,8 @@ MillworkPro is a comprehensive web application designed for managing interior mi
   - ✅ Automatic corner block calculations for perimeter beam connections
   - ✅ Enhanced material exports include perimeter beam specifications and quantities
   - ✅ Comprehensive trim options system with fascia trim, crown moulding, and ceiling trim
-  - ✅ Fascia trim calculations for beam sides with configurable width and thickness
-  - ✅ Crown moulding options with standard profiles (2¼", 3¼", 4¼", 5¼") and custom sizing
+  - ✅ Fascia trim calculations for beam sides with configurable height and thickness
+  - ✅ Crown moulding options with separate wall coverage and ceiling coverage inputs
   - ✅ Ceiling trim system with flat stock and optional panel moulding layering
   - ✅ Intelligent material calculations for all trim components with export integration
 

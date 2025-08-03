@@ -1576,12 +1576,12 @@ export default function Cutlists() {
                         {generatorParams.includeFasciaTrim && (
                           <div className="ml-6 grid grid-cols-2 gap-4">
                             <div>
-                              <Label>Fascia Width (inches)</Label>
+                              <Label>Fascia Height (inches)</Label>
                               <Input 
                                 type="number" 
                                 step="0.25"
-                                value={generatorParams.fasciaWidth || "4"} 
-                                onChange={(e) => setGeneratorParams(prev => ({...prev, fasciaWidth: parseFloat(e.target.value)}))}
+                                value={generatorParams.fasciaHeight || "4"} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, fasciaHeight: parseFloat(e.target.value)}))}
                                 placeholder="4"
                               />
                             </div>
@@ -1609,35 +1609,25 @@ export default function Cutlists() {
                         {generatorParams.includeCrownMoulding && (
                           <div className="ml-6 grid grid-cols-2 gap-4">
                             <div>
-                              <Label>Crown Profile Size</Label>
-                              <Select 
-                                value={generatorParams.crownProfile || "3.25"} 
-                                onValueChange={(value) => setGeneratorParams(prev => ({...prev, crownProfile: value}))}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select crown size" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="2.25">2 1/4" Crown</SelectItem>
-                                  <SelectItem value="3.25">3 1/4" Crown</SelectItem>
-                                  <SelectItem value="4.25">4 1/4" Crown</SelectItem>
-                                  <SelectItem value="5.25">5 1/4" Crown</SelectItem>
-                                  <SelectItem value="custom">Custom Size</SelectItem>
-                                </SelectContent>
-                              </Select>
+                              <Label>Wall Coverage (inches)</Label>
+                              <Input 
+                                type="number" 
+                                step="0.25"
+                                value={generatorParams.crownWallCoverage || "3.25"} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, crownWallCoverage: parseFloat(e.target.value)}))}
+                                placeholder="3.25"
+                              />
                             </div>
-                            {generatorParams.crownProfile === "custom" && (
-                              <div>
-                                <Label>Custom Crown Size (inches)</Label>
-                                <Input 
-                                  type="number" 
-                                  step="0.25"
-                                  value={generatorParams.customCrownSize || ""} 
-                                  onChange={(e) => setGeneratorParams(prev => ({...prev, customCrownSize: parseFloat(e.target.value)}))}
-                                  placeholder="e.g., 6"
-                                />
-                              </div>
-                            )}
+                            <div>
+                              <Label>Ceiling Coverage (inches)</Label>
+                              <Input 
+                                type="number" 
+                                step="0.25"
+                                value={generatorParams.crownCeilingCoverage || "3.25"} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, crownCeilingCoverage: parseFloat(e.target.value)}))}
+                                placeholder="3.25"
+                              />
+                            </div>
                           </div>
                         )}
 
@@ -1809,7 +1799,7 @@ export default function Cutlists() {
                                 <div>Room: {roomLength}" × {roomWidth}"</div>
                                 {generatorParams.includePerimeterBeam && (
                                   <div>
-                                    Perimeter: {generatorParams.perimeterBeamType === "half" ? "Half" : 
+                                    Perimeter: {generatorParams.perimeterBeamType === "half" ? "Half Width" : 
                                               generatorParams.perimeterBeamType === "custom" ? "Custom" : "Full"} beam 
                                     ({generatorParams.perimeterBeamType === "half" ? 
                                       `${(generatorParams.beamWidth || 6) / 2}" × ${generatorParams.beamDepth || 4}"` : 
@@ -1978,8 +1968,8 @@ Perimeter Beam: ${perimeterBeamData.pieces} pcs @ 96" (${perimeterBeamData.type}
 Perimeter Corner Blocks: 4 pcs @ ${perimeterBeamData.width}" × ${perimeterBeamData.width}" × ${perimeterBeamData.depth}"` : ''}${generatorParams.includeFasciaTrim ? `
 
 TRIM DETAILS` : ''}${generatorParams.includeFasciaTrim ? `
-Fascia Trim: ${Math.ceil(((numberOfRows + 1) * roomLength + (boxesPerRow + 1) * roomWidth) * 2 / 96)} pcs @ 96" (${generatorParams.fasciaWidth || 4}" × ${generatorParams.fasciaThickness || "3/4"})` : ''}${generatorParams.includeCrownMoulding ? `
-Crown Moulding: ${Math.ceil((2 * (boxWidth + boxHeight) * totalBoxes) / 96)} pcs @ 96" (${generatorParams.crownProfile === "custom" ? generatorParams.customCrownSize : generatorParams.crownProfile || "3.25"}" profile)` : ''}${generatorParams.includeCeilingTrim ? `
+Fascia Trim: ${Math.ceil(((numberOfRows + 1) * roomLength + (boxesPerRow + 1) * roomWidth) * 2 / 96)} pcs @ 96" (${generatorParams.fasciaHeight || 4}" × ${generatorParams.fasciaThickness || "3/4"})` : ''}${generatorParams.includeCrownMoulding ? `
+Crown Moulding: ${Math.ceil((2 * (boxWidth + boxHeight) * totalBoxes) / 96)} pcs @ 96" (${generatorParams.crownWallCoverage || 3.25}" wall × ${generatorParams.crownCeilingCoverage || 3.25}" ceiling)` : ''}${generatorParams.includeCeilingTrim ? `
 Ceiling Flat Stock: ${Math.ceil((2 * (roomLength + roomWidth)) / 96)} pcs @ 96" (${generatorParams.flatStockWidth || 3}" × ${generatorParams.flatStockThickness || "3/4"})` : ''}${generatorParams.includeCeilingTrim && generatorParams.ceilingTrimType === "flatstock_panel" ? `
 Panel Moulding: ${Math.ceil((2 * (roomLength + roomWidth)) / 96)} pcs @ 96" (${generatorParams.panelMouldingProfile === "custom" ? generatorParams.customPanelMoulding : generatorParams.panelMouldingProfile || "1x2"})` : ''}${generatorParams.includePanelTrim ? `
 Basic Panel Trim: ${Math.ceil((2 * (boxWidth + boxHeight) * totalBoxes) / 96)} pcs @ 96" (${generatorParams.trimWidth || 1.5}" × ${generatorParams.trimThickness || "1/2"})` : ''}
@@ -2104,7 +2094,7 @@ NOTES
                                         'Fascia Trim (beam sides)',
                                         fasciaPieces,
                                         '96',
-                                        generatorParams.fasciaWidth || '4',
+                                        generatorParams.fasciaHeight || '4',
                                         generatorParams.fasciaThickness || '3/4',
                                         generatorParams.beamMaterial || 'Pine',
                                         `${totalFasciaLength}" total, 2 sides per beam`
@@ -2113,19 +2103,18 @@ NOTES
 
                                     // Add crown moulding if included
                                     if (generatorParams.includeCrownMoulding) {
-                                      const crownSize = generatorParams.crownProfile === "custom" ? 
-                                        generatorParams.customCrownSize : 
-                                        parseFloat(generatorParams.crownProfile || "3.25");
+                                      const wallCoverage = generatorParams.crownWallCoverage || 3.25;
+                                      const ceilingCoverage = generatorParams.crownCeilingCoverage || 3.25;
                                       const perimeterPerBox = 2 * (boxWidth + boxHeight);
                                       const totalCrownLength = perimeterPerBox * totalBoxes;
                                       const crownPieces = Math.ceil(totalCrownLength / 96);
                                       
                                       csvData.push([
-                                        `Crown Moulding (${crownSize}" profile)`,
+                                        `Crown Moulding (${wallCoverage}" wall × ${ceilingCoverage}" ceiling)`,
                                         crownPieces,
                                         '96',
-                                        crownSize,
-                                        crownSize,
+                                        wallCoverage,
+                                        ceilingCoverage,
                                         generatorParams.beamMaterial || 'Pine',
                                         `${totalCrownLength.toFixed(1)}" total inside coffer boxes`
                                       ]);
@@ -3230,11 +3219,11 @@ NOTES
                             perimeterBeamWidth,
                             perimeterBeamDepth,
                             includeFasciaTrim = false,
-                            fasciaWidth = 4,
+                            fasciaHeight = 4,
                             fasciaThickness = "3/4",
                             includeCrownMoulding = false,
-                            crownProfile = "3.25",
-                            customCrownSize,
+                            crownWallCoverage = 3.25,
+                            crownCeilingCoverage = 3.25,
                             includeCeilingTrim = false,
                             ceilingTrimType = "flatstock",
                             flatStockWidth = 3,
@@ -3363,7 +3352,7 @@ NOTES
                             cutlist.push({
                               description: "Fascia Trim (beam sides)",
                               length: 96,
-                              width: fasciaWidth,
+                              width: fasciaHeight,
                               thickness: fasciaThickness,
                               quantity: fasciaPieces,
                               material: beamMaterial,
@@ -3373,16 +3362,15 @@ NOTES
 
                           // Crown moulding (optional) - inside each coffer box
                           if (includeCrownMoulding) {
-                            const crownSize = crownProfile === "custom" ? customCrownSize : parseFloat(crownProfile);
                             const perimeterPerBox = 2 * (boxWidth + boxHeight);
                             const totalCrownLength = perimeterPerBox * totalBoxes;
                             const crownPieces = Math.ceil(totalCrownLength / 96);
 
                             cutlist.push({
-                              description: `Crown Moulding (${crownSize}" profile)`,
+                              description: `Crown Moulding (${crownWallCoverage}" wall × ${crownCeilingCoverage}" ceiling)`,
                               length: 96,
-                              width: crownSize,
-                              thickness: crownSize, // Crown is typically square profile
+                              width: crownWallCoverage,
+                              thickness: crownCeilingCoverage,
                               quantity: crownPieces,
                               material: beamMaterial,
                               notes: `${perimeterPerBox.toFixed(1)}" per box, ${totalCrownLength.toFixed(1)}" total`
