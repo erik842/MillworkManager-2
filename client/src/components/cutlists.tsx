@@ -1527,7 +1527,7 @@ export default function Cutlists() {
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="full">Full Beam (same size as grid beams)</SelectItem>
-                                <SelectItem value="half">Half Beam (half the depth)</SelectItem>
+                                <SelectItem value="half">Half Beam (half the width)</SelectItem>
                                 <SelectItem value="custom">Custom Size</SelectItem>
                               </SelectContent>
                             </Select>
