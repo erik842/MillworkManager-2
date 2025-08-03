@@ -16,6 +16,9 @@ MillworkPro is a comprehensive web application designed for managing interior mi
   - ✅ Professional layout visualization with scaled preview
   - ✅ One-click export functionality with dual format support (TXT configuration and CSV material list)
   - ✅ Detailed export includes room specifications, beam calculations, and material quantities
+  - ✅ Perimeter beam options with full, half, or custom depth configurations
+  - ✅ Automatic corner block calculations for perimeter beam connections
+  - ✅ Enhanced material exports include perimeter beam specifications and quantities
 
 - **January 31, 2025**: Major system expansion completed:
   - ✅ Enhanced timesheet functionality with multi-tab interface (Time Clock, Records, Payroll Export, Job Locations)

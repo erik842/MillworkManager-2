@@ -1504,13 +1504,58 @@ export default function Cutlists() {
                         />
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Checkbox 
-                        id="includePanelTrim"
-                        checked={generatorParams.includePanelTrim || false}
-                        onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includePanelTrim: checked}))}
-                      />
-                      <Label htmlFor="includePanelTrim" className="text-sm">Include panel trim around each coffer</Label>
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="includePerimeterBeam"
+                          checked={generatorParams.includePerimeterBeam || false}
+                          onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includePerimeterBeam: checked}))}
+                        />
+                        <Label htmlFor="includePerimeterBeam" className="text-sm">Include perimeter beam around ceiling edge</Label>
+                      </div>
+                      
+                      {generatorParams.includePerimeterBeam && (
+                        <div className="ml-6 grid grid-cols-2 gap-4">
+                          <div>
+                            <Label>Perimeter Beam Type</Label>
+                            <Select 
+                              value={generatorParams.perimeterBeamType || "full"} 
+                              onValueChange={(value) => setGeneratorParams(prev => ({...prev, perimeterBeamType: value}))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select beam type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="full">Full Beam (same size as grid beams)</SelectItem>
+                                <SelectItem value="half">Half Beam (half the depth)</SelectItem>
+                                <SelectItem value="custom">Custom Size</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          {generatorParams.perimeterBeamType === "custom" && (
+                            <div>
+                              <Label>Perimeter Beam Depth (inches)</Label>
+                              <Input 
+                                type="number" 
+                                step="0.25"
+                                value={generatorParams.perimeterBeamDepth || ""} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, perimeterBeamDepth: parseFloat(e.target.value)}))}
+                                placeholder="e.g., 2"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          id="includePanelTrim"
+                          checked={generatorParams.includePanelTrim || false}
+                          onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includePanelTrim: checked}))}
+                        />
+                        <Label htmlFor="includePanelTrim" className="text-sm">Include panel trim around each coffer</Label>
+                      </div>
                     </div>
                     {generatorParams.includePanelTrim && (
                       <div className="grid grid-cols-2 gap-4 mt-2">
@@ -1584,6 +1629,17 @@ export default function Cutlists() {
                                 <div>Grid: {boxesPerRow} × {numberOfRows} = {boxesPerRow * numberOfRows} boxes</div>
                                 <div>Box Size: {boxWidth.toFixed(1)}" × {boxHeight.toFixed(1)}"</div>
                                 <div>Room: {roomLength}" × {roomWidth}"</div>
+                                {generatorParams.includePerimeterBeam && (
+                                  <div>
+                                    Perimeter: {generatorParams.perimeterBeamType === "half" ? "Half" : 
+                                              generatorParams.perimeterBeamType === "custom" ? "Custom" : "Full"} beam 
+                                    ({generatorParams.perimeterBeamType === "half" ? 
+                                      (generatorParams.beamDepth || 4) / 2 : 
+                                      generatorParams.perimeterBeamType === "custom" && generatorParams.perimeterBeamDepth ? 
+                                        generatorParams.perimeterBeamDepth : 
+                                        (generatorParams.beamDepth || 4)}" depth)
+                                  </div>
+                                )}
                               </div>
                               
                               <div 
@@ -1651,6 +1707,27 @@ export default function Cutlists() {
                                   variant="outline" 
                                   size="sm"
                                   onClick={() => {
+                                    // Calculate perimeter beam details if included
+                                    let perimeterBeamData = null;
+                                    if (generatorParams.includePerimeterBeam) {
+                                      let perimBeamDepth = generatorParams.beamDepth || 4;
+                                      if (generatorParams.perimeterBeamType === "half") {
+                                        perimBeamDepth = (generatorParams.beamDepth || 4) / 2;
+                                      } else if (generatorParams.perimeterBeamType === "custom" && generatorParams.perimeterBeamDepth) {
+                                        perimBeamDepth = generatorParams.perimeterBeamDepth;
+                                      }
+                                      
+                                      const perimeterLength = 2 * (roomLength + roomWidth);
+                                      const perimeterPieces = Math.ceil(perimeterLength / 96);
+                                      
+                                      perimeterBeamData = {
+                                        type: generatorParams.perimeterBeamType,
+                                        depth: perimBeamDepth,
+                                        pieces: perimeterPieces,
+                                        totalLength: perimeterLength
+                                      };
+                                    }
+
                                     // Generate export data
                                     const exportData = {
                                       projectName: `Coffered Ceiling - ${new Date().toLocaleDateString()}`,
@@ -1691,7 +1768,8 @@ export default function Cutlists() {
                                           dimensions: `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}" × 1/2"`,
                                           material: generatorParams.panelMaterial || "MDF",
                                           description: "Coffer Panels"
-                                        }
+                                        },
+                                        perimeterBeam: perimeterBeamData
                                       },
                                       timestamp: new Date().toISOString()
                                     };
@@ -1713,7 +1791,9 @@ MATERIAL BREAKDOWN
 Main Beams: ${exportData.materialBreakdown.mainBeams.quantity} pcs @ ${exportData.materialBreakdown.mainBeams.length}"
 Cross Beams: ${exportData.materialBreakdown.crossBeams.quantity} pcs @ ${exportData.materialBreakdown.crossBeams.length}"
 Intersection Blocks: ${exportData.materialBreakdown.intersectionBlocks.quantity} pcs @ ${exportData.materialBreakdown.intersectionBlocks.dimensions}
-Coffer Panels: ${exportData.materialBreakdown.panels.quantity} pcs @ ${exportData.materialBreakdown.panels.dimensions} (${exportData.materialBreakdown.panels.material})
+Coffer Panels: ${exportData.materialBreakdown.panels.quantity} pcs @ ${exportData.materialBreakdown.panels.dimensions} (${exportData.materialBreakdown.panels.material})${perimeterBeamData ? `
+Perimeter Beam: ${perimeterBeamData.pieces} pcs @ 96" (${perimeterBeamData.type} beam, ${perimeterBeamData.depth}" depth)
+Perimeter Corner Blocks: 4 pcs @ ${generatorParams.beamWidth}" × ${generatorParams.beamWidth}" × ${perimeterBeamData.depth}"` : ''}
 
 NOTES
 - All dimensions in inches unless noted
@@ -1786,6 +1866,39 @@ NOTES
                                         `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}" panels`
                                       ]
                                     ];
+
+                                    // Add perimeter beam if included
+                                    if (generatorParams.includePerimeterBeam) {
+                                      let perimBeamDepth = generatorParams.beamDepth || 4;
+                                      if (generatorParams.perimeterBeamType === "half") {
+                                        perimBeamDepth = (generatorParams.beamDepth || 4) / 2;
+                                      } else if (generatorParams.perimeterBeamType === "custom" && generatorParams.perimeterBeamDepth) {
+                                        perimBeamDepth = generatorParams.perimeterBeamDepth;
+                                      }
+                                      
+                                      const perimeterLength = 2 * (roomLength + roomWidth);
+                                      const perimeterPieces = Math.ceil(perimeterLength / 96);
+                                      
+                                      csvData.push([
+                                        `Perimeter Beam (${generatorParams.perimeterBeamType})`,
+                                        perimeterPieces,
+                                        '96',
+                                        generatorParams.beamWidth,
+                                        perimBeamDepth,
+                                        generatorParams.beamMaterial || 'Pine',
+                                        `${perimeterLength}" total perimeter, ${generatorParams.perimeterBeamType} beam`
+                                      ]);
+                                      
+                                      csvData.push([
+                                        'Perimeter Corner Blocks',
+                                        4,
+                                        generatorParams.beamWidth,
+                                        generatorParams.beamWidth,
+                                        perimBeamDepth,
+                                        generatorParams.beamMaterial || 'Pine',
+                                        'Corner connection blocks for perimeter'
+                                      ]);
+                                    }
 
                                     // Add trim if included
                                     if (generatorParams.includePanelTrim) {
@@ -2847,7 +2960,10 @@ NOTES
                             beamWidth = 6, 
                             beamDepth = 4,
                             beamMaterial = "Pine",
-                            panelMaterial = "MDF"
+                            panelMaterial = "MDF",
+                            includePerimeterBeam = false,
+                            perimeterBeamType = "full",
+                            perimeterBeamDepth
                           } = params;
                           
                           const cutlist = [];
@@ -2918,6 +3034,41 @@ NOTES
                             material: panelMaterial,
                             notes: `Recessed panels for coffer boxes`
                           });
+
+                          // Perimeter beam (optional)
+                          if (includePerimeterBeam) {
+                            let perimBeamDepth = beamDepth;
+                            
+                            if (perimeterBeamType === "half") {
+                              perimBeamDepth = beamDepth / 2;
+                            } else if (perimeterBeamType === "custom" && perimeterBeamDepth) {
+                              perimBeamDepth = perimeterBeamDepth;
+                            }
+                            
+                            const perimeterLength = 2 * (roomLength + roomWidth);
+                            const perimeterPieces = Math.ceil(perimeterLength / 96); // 8' pieces
+                            
+                            cutlist.push({
+                              description: `Perimeter Beam (${perimeterBeamType === "half" ? "Half Depth" : perimeterBeamType === "custom" ? "Custom" : "Full"})`,
+                              length: 96,
+                              width: beamWidth,
+                              thickness: perimBeamDepth,
+                              quantity: perimeterPieces,
+                              material: beamMaterial,
+                              notes: `${perimeterLength}" total perimeter, ${perimeterBeamType} beam around ceiling edge`
+                            });
+                            
+                            // Corner blocks for perimeter beam connections
+                            cutlist.push({
+                              description: "Perimeter Corner Blocks",
+                              length: beamWidth,
+                              width: beamWidth,
+                              thickness: perimBeamDepth,
+                              quantity: 4,
+                              material: beamMaterial,
+                              notes: `Corner connection blocks for perimeter beam`
+                            });
+                          }
 
                           // Panel trim (optional)
                           if (params.includePanelTrim) {
