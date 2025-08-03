@@ -1351,58 +1351,305 @@ export default function Cutlists() {
               )}
 
               {selectedGenerator === "coffered_ceilings" && (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <h3 className="text-lg font-semibold">Coffered Ceiling Configuration</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Room Length (feet) *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.roomLength || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomLength: parseFloat(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Room Width (feet) *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.roomWidth || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomWidth: parseFloat(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Coffers Width-wise *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.coffersX || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, coffersX: parseInt(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Coffers Length-wise *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.coffersY || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, coffersY: parseInt(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Beam Width (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.beamWidth || 4} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, beamWidth: parseFloat(e.target.value) || 4}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Beam Depth (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.beamDepth || 3} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, beamDepth: parseFloat(e.target.value) || 3}))}
-                      />
+                  
+                  {/* Room Dimensions */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Room Dimensions</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Room Length (inches) *</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.roomLength || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, roomLength: parseFloat(e.target.value)}))}
+                          placeholder="e.g., 180"
+                        />
+                      </div>
+                      <div>
+                        <Label>Room Width (inches) *</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.roomWidth || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, roomWidth: parseFloat(e.target.value)}))}
+                          placeholder="e.g., 180"
+                        />
+                      </div>
                     </div>
                   </div>
+
+                  {/* Coffer Layout */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Coffer Layout Configuration</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Total Number of Boxes *</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.totalBoxes || ""} 
+                          onChange={(e) => {
+                            const total = parseInt(e.target.value) || 0;
+                            setGeneratorParams(prev => ({...prev, totalBoxes: total}));
+                          }}
+                          placeholder="e.g., 9"
+                        />
+                      </div>
+                      <div>
+                        <Label>Layout Type</Label>
+                        <Select 
+                          value={generatorParams.layoutType || "square"} 
+                          onValueChange={(value) => setGeneratorParams(prev => ({...prev, layoutType: value}))}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select layout" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="square">Square Grid (3x3, 4x4, etc.)</SelectItem>
+                            <SelectItem value="rectangular">Rectangular Grid</SelectItem>
+                            <SelectItem value="custom">Custom Grid</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    {/* Grid Configuration */}
+                    {generatorParams.layoutType === "rectangular" && (
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label>Boxes Per Row</Label>
+                          <Input 
+                            type="number" 
+                            value={generatorParams.boxesPerRow || ""} 
+                            onChange={(e) => setGeneratorParams(prev => ({...prev, boxesPerRow: parseInt(e.target.value)}))}
+                            placeholder="e.g., 3"
+                          />
+                        </div>
+                        <div>
+                          <Label>Number of Rows</Label>
+                          <Input 
+                            type="number" 
+                            value={generatorParams.numberOfRows || ""} 
+                            onChange={(e) => setGeneratorParams(prev => ({...prev, numberOfRows: parseInt(e.target.value)}))}
+                            placeholder="e.g., 3"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {generatorParams.layoutType === "custom" && (
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label>Boxes Per Row</Label>
+                          <Input 
+                            type="number" 
+                            value={generatorParams.boxesPerRow || ""} 
+                            onChange={(e) => setGeneratorParams(prev => ({...prev, boxesPerRow: parseInt(e.target.value)}))}
+                            placeholder="e.g., 4"
+                          />
+                        </div>
+                        <div>
+                          <Label>Number of Rows</Label>
+                          <Input 
+                            type="number" 
+                            value={generatorParams.numberOfRows || ""} 
+                            onChange={(e) => setGeneratorParams(prev => ({...prev, numberOfRows: parseInt(e.target.value)}))}
+                            placeholder="e.g., 2"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Beam Configuration */}
+                  <div className="border rounded-lg p-4 space-y-4">
+                    <h4 className="font-medium">Beam Specifications</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Beam Width (inches) *</Label>
+                        <Input 
+                          type="number" 
+                          step="0.25"
+                          value={generatorParams.beamWidth || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, beamWidth: parseFloat(e.target.value)}))}
+                          placeholder="e.g., 6"
+                        />
+                      </div>
+                      <div>
+                        <Label>Beam Depth (inches) *</Label>
+                        <Input 
+                          type="number" 
+                          step="0.25"
+                          value={generatorParams.beamDepth || ""} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, beamDepth: parseFloat(e.target.value)}))}
+                          placeholder="e.g., 4"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Beam Material</Label>
+                        <Input 
+                          value={generatorParams.beamMaterial || "Pine"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, beamMaterial: e.target.value}))}
+                          placeholder="e.g., Pine, Oak, Poplar"
+                        />
+                      </div>
+                      <div>
+                        <Label>Panel Material</Label>
+                        <Input 
+                          value={generatorParams.panelMaterial || "MDF"} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, panelMaterial: e.target.value}))}
+                          placeholder="e.g., MDF, Plywood, Drywall"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox 
+                        id="includePanelTrim"
+                        checked={generatorParams.includePanelTrim || false}
+                        onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includePanelTrim: checked}))}
+                      />
+                      <Label htmlFor="includePanelTrim" className="text-sm">Include panel trim around each coffer</Label>
+                    </div>
+                    {generatorParams.includePanelTrim && (
+                      <div className="grid grid-cols-2 gap-4 mt-2">
+                        <div>
+                          <Label>Trim Width (inches)</Label>
+                          <Input 
+                            type="number" 
+                            step="0.25"
+                            value={generatorParams.trimWidth || "1.5"} 
+                            onChange={(e) => setGeneratorParams(prev => ({...prev, trimWidth: parseFloat(e.target.value)}))}
+                            placeholder="1.5"
+                          />
+                        </div>
+                        <div>
+                          <Label>Trim Thickness</Label>
+                          <Input 
+                            value={generatorParams.trimThickness || "1/2"} 
+                            onChange={(e) => setGeneratorParams(prev => ({...prev, trimThickness: e.target.value}))}
+                            placeholder="1/2"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Visual Preview */}
+                  {generatorParams.roomLength && generatorParams.roomWidth && generatorParams.totalBoxes && (
+                    <div className="border rounded-lg p-4 space-y-4">
+                      <h4 className="font-medium">Layout Preview</h4>
+                      <div className="bg-gray-50 p-4 rounded-lg">
+                        {(() => {
+                          const roomLength = generatorParams.roomLength;
+                          const roomWidth = generatorParams.roomWidth;
+                          const totalBoxes = generatorParams.totalBoxes;
+                          const beamWidth = generatorParams.beamWidth || 6;
+                          
+                          // Calculate grid dimensions
+                          let boxesPerRow, numberOfRows;
+                          
+                          if (generatorParams.layoutType === "square") {
+                            const sqrtBoxes = Math.sqrt(totalBoxes);
+                            boxesPerRow = numberOfRows = Math.ceil(sqrtBoxes);
+                          } else if (generatorParams.layoutType === "rectangular") {
+                            boxesPerRow = generatorParams.boxesPerRow || Math.ceil(Math.sqrt(totalBoxes));
+                            numberOfRows = Math.ceil(totalBoxes / boxesPerRow);
+                          } else {
+                            boxesPerRow = generatorParams.boxesPerRow || Math.ceil(Math.sqrt(totalBoxes));
+                            numberOfRows = generatorParams.numberOfRows || Math.ceil(totalBoxes / boxesPerRow);
+                          }
+
+                          // Calculate coffer box dimensions
+                          const totalBeamWidthHorizontal = (boxesPerRow + 1) * beamWidth;
+                          const totalBeamWidthVertical = (numberOfRows + 1) * beamWidth;
+                          const availableWidth = roomWidth - totalBeamWidthHorizontal;
+                          const availableHeight = roomLength - totalBeamWidthVertical;
+                          const boxWidth = availableWidth / boxesPerRow;
+                          const boxHeight = availableHeight / numberOfRows;
+
+                          // Preview scaling for display
+                          const maxDisplaySize = 300;
+                          const scale = Math.min(maxDisplaySize / roomWidth, maxDisplaySize / roomLength);
+                          const displayWidth = roomWidth * scale;
+                          const displayHeight = roomLength * scale;
+                          const displayBeamWidth = beamWidth * scale;
+                          const displayBoxWidth = boxWidth * scale;
+                          const displayBoxHeight = boxHeight * scale;
+
+                          return (
+                            <div className="space-y-4">
+                              <div className="text-sm text-gray-600">
+                                <div>Grid: {boxesPerRow} × {numberOfRows} = {boxesPerRow * numberOfRows} boxes</div>
+                                <div>Box Size: {boxWidth.toFixed(1)}" × {boxHeight.toFixed(1)}"</div>
+                                <div>Room: {roomLength}" × {roomWidth}"</div>
+                              </div>
+                              
+                              <div 
+                                className="relative border-2 border-gray-800 bg-white mx-auto"
+                                style={{
+                                  width: `${displayWidth}px`,
+                                  height: `${displayHeight}px`
+                                }}
+                              >
+                                {/* Render grid */}
+                                {Array.from({ length: numberOfRows }, (_, row) =>
+                                  Array.from({ length: boxesPerRow }, (_, col) => (
+                                    <div
+                                      key={`${row}-${col}`}
+                                      className="absolute bg-blue-100 border border-blue-300"
+                                      style={{
+                                        left: `${displayBeamWidth + col * (displayBoxWidth + displayBeamWidth)}px`,
+                                        top: `${displayBeamWidth + row * (displayBoxHeight + displayBeamWidth)}px`,
+                                        width: `${displayBoxWidth}px`,
+                                        height: `${displayBoxHeight}px`
+                                      }}
+                                    />
+                                  ))
+                                )}
+                                
+                                {/* Render horizontal beams */}
+                                {Array.from({ length: numberOfRows + 1 }, (_, i) => (
+                                  <div
+                                    key={`h-beam-${i}`}
+                                    className="absolute bg-amber-200 border border-amber-400"
+                                    style={{
+                                      left: '0px',
+                                      top: `${i * (displayBoxHeight + displayBeamWidth)}px`,
+                                      width: `${displayWidth}px`,
+                                      height: `${displayBeamWidth}px`
+                                    }}
+                                  />
+                                ))}
+                                
+                                {/* Render vertical beams */}
+                                {Array.from({ length: boxesPerRow + 1 }, (_, i) => (
+                                  <div
+                                    key={`v-beam-${i}`}
+                                    className="absolute bg-amber-200 border border-amber-400"
+                                    style={{
+                                      left: `${i * (displayBoxWidth + displayBeamWidth)}px`,
+                                      top: '0px',
+                                      width: `${displayBeamWidth}px`,
+                                      height: `${displayHeight}px`
+                                    }}
+                                  />
+                                ))}
+                              </div>
+                              
+                              <div className="text-xs text-gray-500 text-center">
+                                <div className="flex justify-center gap-4">
+                                  <span><span className="inline-block w-3 h-3 bg-blue-100 border border-blue-300 mr-1"></span>Coffer Boxes</span>
+                                  <span><span className="inline-block w-3 h-3 bg-amber-200 border border-amber-400 mr-1"></span>Beams</span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -2401,38 +2648,104 @@ export default function Cutlists() {
                         id: "coffered_ceilings",
                         name: "Coffered Ceilings",
                         generator: (params: any) => {
-                          const { roomLength, roomWidth, coffersX, coffersY, beamWidth = 4, beamDepth = 3 } = params;
+                          const { 
+                            roomLength, 
+                            roomWidth, 
+                            totalBoxes, 
+                            layoutType = "square",
+                            boxesPerRow,
+                            numberOfRows,
+                            beamWidth = 6, 
+                            beamDepth = 4,
+                            beamMaterial = "Pine",
+                            panelMaterial = "MDF"
+                          } = params;
+                          
                           const cutlist = [];
 
+                          // Calculate grid dimensions
+                          let actualBoxesPerRow, actualNumberOfRows;
+                          
+                          if (layoutType === "square") {
+                            const sqrtBoxes = Math.sqrt(totalBoxes);
+                            actualBoxesPerRow = actualNumberOfRows = Math.ceil(sqrtBoxes);
+                          } else if (layoutType === "rectangular") {
+                            actualBoxesPerRow = boxesPerRow || Math.ceil(Math.sqrt(totalBoxes));
+                            actualNumberOfRows = Math.ceil(totalBoxes / actualBoxesPerRow);
+                          } else {
+                            actualBoxesPerRow = boxesPerRow || Math.ceil(Math.sqrt(totalBoxes));
+                            actualNumberOfRows = numberOfRows || Math.ceil(totalBoxes / actualBoxesPerRow);
+                          }
+
+                          // Calculate coffer box dimensions
+                          const totalBeamWidthHorizontal = (actualBoxesPerRow + 1) * beamWidth;
+                          const totalBeamWidthVertical = (actualNumberOfRows + 1) * beamWidth;
+                          const availableWidth = roomWidth - totalBeamWidthHorizontal;
+                          const availableHeight = roomLength - totalBeamWidthVertical;
+                          const boxWidth = availableWidth / actualBoxesPerRow;
+                          const boxHeight = availableHeight / actualNumberOfRows;
+
+                          // Main beams (running length-wise)
                           cutlist.push({
-                            description: "Main Beams (Length-wise)",
+                            description: `Main Beams (${roomLength}" length)`,
                             length: roomLength,
                             width: beamWidth,
                             thickness: beamDepth,
-                            quantity: coffersY + 1,
-                            material: params.material || "Pine",
+                            quantity: actualNumberOfRows + 1,
+                            material: beamMaterial,
+                            notes: `Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxHeight + beamWidth).toFixed(1)}" o.c.`
                           });
 
+                          // Cross beams (running width-wise)
                           cutlist.push({
-                            description: "Cross Beams (Width-wise)",
+                            description: `Cross Beams (${roomWidth}" length)`,
                             length: roomWidth,
                             width: beamWidth,
                             thickness: beamDepth,
-                            quantity: coffersX + 1,
-                            material: params.material || "Pine",
+                            quantity: actualBoxesPerRow + 1,
+                            material: beamMaterial,
+                            notes: `Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxWidth + beamWidth).toFixed(1)}" o.c.`
                           });
 
-                          const cofferWidth = (roomWidth - ((coffersX + 1) * beamWidth)) / coffersX;
-                          const cofferLength = (roomLength - ((coffersY + 1) * beamWidth)) / coffersY;
-
+                          // Intersection blocks (where beams cross)
+                          const intersectionBlocks = (actualBoxesPerRow + 1) * (actualNumberOfRows + 1);
                           cutlist.push({
-                            description: "Coffer Panels",
-                            length: cofferLength,
-                            width: cofferWidth,
-                            thickness: "1/2",
-                            quantity: coffersX * coffersY,
-                            material: "MDF",
+                            description: "Beam Intersection Blocks",
+                            length: beamWidth,
+                            width: beamWidth,
+                            thickness: beamDepth,
+                            quantity: intersectionBlocks,
+                            material: beamMaterial,
+                            notes: `Blocks for beam intersections`
                           });
+
+                          // Coffer panels (recessed areas)
+                          cutlist.push({
+                            description: `Coffer Panels (${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}")`,
+                            length: boxHeight,
+                            width: boxWidth,
+                            thickness: "1/2",
+                            quantity: totalBoxes,
+                            material: panelMaterial,
+                            notes: `Recessed panels for coffer boxes`
+                          });
+
+                          // Panel trim (optional)
+                          if (params.includePanelTrim) {
+                            const perimeterPerPanel = 2 * (boxWidth + boxHeight);
+                            const totalTrimLength = perimeterPerPanel * totalBoxes;
+                            const trimPieces = Math.ceil(totalTrimLength / 96); // 8' pieces
+
+                            cutlist.push({
+                              description: "Panel Trim (around each coffer)",
+                              length: 96,
+                              width: params.trimWidth || 1.5,
+                              thickness: params.trimThickness || "1/2",
+                              quantity: trimPieces,
+                              material: beamMaterial,
+                              notes: `${perimeterPerPanel.toFixed(1)}" per panel, ${totalTrimLength.toFixed(1)}" total`
+                            });
+                          }
 
                           return cutlist;
                         }
@@ -2881,6 +3194,20 @@ export default function Cutlists() {
                         if (!generatorParams.cabinetDoorWidth || generatorParams.cabinetDoorWidth <= 0) missingFields.push("Door Width");
                         if (!generatorParams.cabinetDoorHeight || generatorParams.cabinetDoorHeight <= 0) missingFields.push("Door Height");
                         if (!generatorParams.doorCount || generatorParams.doorCount <= 0) missingFields.push("Number of Doors");
+                      } else if (selectedGenerator === "coffered_ceilings") {
+                        if (!generatorParams.roomLength || generatorParams.roomLength <= 0) missingFields.push("Room Length");
+                        if (!generatorParams.roomWidth || generatorParams.roomWidth <= 0) missingFields.push("Room Width");
+                        if (!generatorParams.totalBoxes || generatorParams.totalBoxes <= 0) missingFields.push("Total Number of Boxes");
+                        if (!generatorParams.beamWidth || generatorParams.beamWidth <= 0) missingFields.push("Beam Width");
+                        if (!generatorParams.beamDepth || generatorParams.beamDepth <= 0) missingFields.push("Beam Depth");
+                        
+                        // Additional validations for layout types
+                        if (generatorParams.layoutType === "rectangular" || generatorParams.layoutType === "custom") {
+                          if (!generatorParams.boxesPerRow || generatorParams.boxesPerRow <= 0) missingFields.push("Boxes Per Row");
+                          if (generatorParams.layoutType === "custom" && (!generatorParams.numberOfRows || generatorParams.numberOfRows <= 0)) {
+                            missingFields.push("Number of Rows");
+                          }
+                        }
                       }
                       
                       if (missingFields.length > 0) {

@@ -6,6 +6,15 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 
 ## Recent Changes
 
+- **August 3, 2025**: Enhanced cutlist generation with comprehensive coffered ceiling generator:
+  - ✅ Room dimensions input in inches (e.g., 180x180)
+  - ✅ Configurable coffer box layouts (square, rectangular, custom grid)
+  - ✅ Visual preview showing beam and coffer box layout
+  - ✅ Intelligent calculation of box dimensions based on beam placement
+  - ✅ Complete material breakdown including beams, intersection blocks, panels, and optional trim
+  - ✅ Edit functionality that takes users back to generator with pre-populated parameters
+  - ✅ Professional layout visualization with scaled preview
+
 - **January 31, 2025**: Major system expansion completed:
   - ✅ Enhanced timesheet functionality with multi-tab interface (Time Clock, Records, Payroll Export, Job Locations)
   - ✅ Comprehensive geolocation tracking for employee punch in/out with automatic address lookup
