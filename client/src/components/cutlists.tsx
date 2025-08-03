@@ -1644,6 +1644,195 @@ export default function Cutlists() {
                                   <span><span className="inline-block w-3 h-3 bg-amber-200 border border-amber-400 mr-1"></span>Beams</span>
                                 </div>
                               </div>
+                              
+                              {/* Export Configuration Buttons */}
+                              <div className="mt-4 flex justify-center gap-2">
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => {
+                                    // Generate export data
+                                    const exportData = {
+                                      projectName: `Coffered Ceiling - ${new Date().toLocaleDateString()}`,
+                                      roomDimensions: {
+                                        length: roomLength,
+                                        width: roomWidth,
+                                        area: ((roomLength * roomWidth) / 144).toFixed(1) // sq ft
+                                      },
+                                      layout: {
+                                        type: generatorParams.layoutType,
+                                        totalBoxes: totalBoxes,
+                                        grid: `${boxesPerRow} × ${numberOfRows}`,
+                                        boxDimensions: `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}"`
+                                      },
+                                      beamSpecifications: {
+                                        width: generatorParams.beamWidth,
+                                        depth: generatorParams.beamDepth,
+                                        material: generatorParams.beamMaterial || "Pine"
+                                      },
+                                      materialBreakdown: {
+                                        mainBeams: {
+                                          quantity: numberOfRows + 1,
+                                          length: roomLength,
+                                          description: `Main Beams (${roomLength}" length)`
+                                        },
+                                        crossBeams: {
+                                          quantity: boxesPerRow + 1,
+                                          length: roomWidth,
+                                          description: `Cross Beams (${roomWidth}" length)`
+                                        },
+                                        intersectionBlocks: {
+                                          quantity: (boxesPerRow + 1) * (numberOfRows + 1),
+                                          dimensions: `${generatorParams.beamWidth}" × ${generatorParams.beamWidth}" × ${generatorParams.beamDepth}"`,
+                                          description: "Beam Intersection Blocks"
+                                        },
+                                        panels: {
+                                          quantity: totalBoxes,
+                                          dimensions: `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}" × 1/2"`,
+                                          material: generatorParams.panelMaterial || "MDF",
+                                          description: "Coffer Panels"
+                                        }
+                                      },
+                                      timestamp: new Date().toISOString()
+                                    };
+
+                                    // Create formatted text export
+                                    const exportText = `COFFERED CEILING CONFIGURATION
+Generated: ${new Date().toLocaleString()}
+
+ROOM SPECIFICATIONS
+Room Dimensions: ${roomLength}" × ${roomWidth}" (${exportData.roomDimensions.area} sq ft)
+Layout: ${exportData.layout.grid} grid (${totalBoxes} total boxes)
+Individual Box Size: ${exportData.layout.boxDimensions}
+
+BEAM SPECIFICATIONS  
+Material: ${exportData.beamSpecifications.material}
+Beam Size: ${exportData.beamSpecifications.width}" × ${exportData.beamSpecifications.depth}"
+
+MATERIAL BREAKDOWN
+Main Beams: ${exportData.materialBreakdown.mainBeams.quantity} pcs @ ${exportData.materialBreakdown.mainBeams.length}"
+Cross Beams: ${exportData.materialBreakdown.crossBeams.quantity} pcs @ ${exportData.materialBreakdown.crossBeams.length}"
+Intersection Blocks: ${exportData.materialBreakdown.intersectionBlocks.quantity} pcs @ ${exportData.materialBreakdown.intersectionBlocks.dimensions}
+Coffer Panels: ${exportData.materialBreakdown.panels.quantity} pcs @ ${exportData.materialBreakdown.panels.dimensions} (${exportData.materialBreakdown.panels.material})
+
+NOTES
+- All dimensions in inches unless noted
+- Beam spacing calculated automatically based on room size
+- Material quantities do not include waste allowance
+- Consider local building codes for structural requirements`;
+
+                                    // Create and download file
+                                    const blob = new Blob([exportText], { type: 'text/plain' });
+                                    const url = URL.createObjectURL(blob);
+                                    const link = document.createElement('a');
+                                    link.href = url;
+                                    link.download = `coffered-ceiling-config-${new Date().toISOString().split('T')[0]}.txt`;
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                    URL.revokeObjectURL(url);
+
+                                    toast({
+                                      title: "Configuration Exported",
+                                      description: "Coffered ceiling configuration downloaded as text file",
+                                    });
+                                  }}
+                                >
+                                  <Download size={14} className="mr-1" />
+                                  Export TXT
+                                </Button>
+                                
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => {
+                                    // Generate CSV export for material list
+                                    const csvData = [
+                                      ['Item', 'Quantity', 'Length (in)', 'Width (in)', 'Thickness (in)', 'Material', 'Notes'],
+                                      [
+                                        `Main Beams`,
+                                        numberOfRows + 1,
+                                        roomLength,
+                                        generatorParams.beamWidth,
+                                        generatorParams.beamDepth,
+                                        generatorParams.beamMaterial || 'Pine',
+                                        `${roomLength}" length beams`
+                                      ],
+                                      [
+                                        `Cross Beams`,
+                                        boxesPerRow + 1,
+                                        roomWidth,
+                                        generatorParams.beamWidth,
+                                        generatorParams.beamDepth,
+                                        generatorParams.beamMaterial || 'Pine',
+                                        `${roomWidth}" length beams`
+                                      ],
+                                      [
+                                        `Intersection Blocks`,
+                                        (boxesPerRow + 1) * (numberOfRows + 1),
+                                        generatorParams.beamWidth,
+                                        generatorParams.beamWidth,
+                                        generatorParams.beamDepth,
+                                        generatorParams.beamMaterial || 'Pine',
+                                        'Beam intersection blocks'
+                                      ],
+                                      [
+                                        `Coffer Panels`,
+                                        totalBoxes,
+                                        boxHeight.toFixed(1),
+                                        boxWidth.toFixed(1),
+                                        '0.5',
+                                        generatorParams.panelMaterial || 'MDF',
+                                        `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}" panels`
+                                      ]
+                                    ];
+
+                                    // Add trim if included
+                                    if (generatorParams.includePanelTrim) {
+                                      const perimeterPerPanel = 2 * (boxWidth + boxHeight);
+                                      const totalTrimLength = perimeterPerPanel * totalBoxes;
+                                      const trimPieces = Math.ceil(totalTrimLength / 96);
+                                      
+                                      csvData.push([
+                                        'Panel Trim',
+                                        trimPieces,
+                                        '96',
+                                        generatorParams.trimWidth || '1.5',
+                                        generatorParams.trimThickness || '0.5',
+                                        generatorParams.beamMaterial || 'Pine',
+                                        `${totalTrimLength.toFixed(1)}" total needed`
+                                      ]);
+                                    }
+
+                                    // Convert to CSV format
+                                    const csvContent = csvData.map(row => 
+                                      row.map(cell => `"${cell}"`).join(',')
+                                    ).join('\n');
+
+                                    // Add header with project info
+                                    const fullCsvContent = `"Coffered Ceiling Material List - Generated ${new Date().toLocaleString()}"\n"Room: ${roomLength}" × ${roomWidth}" (${((roomLength * roomWidth) / 144).toFixed(1)} sq ft)"\n"Layout: ${boxesPerRow} × ${numberOfRows} grid"\n\n${csvContent}`;
+
+                                    // Create and download CSV file
+                                    const blob = new Blob([fullCsvContent], { type: 'text/csv' });
+                                    const url = URL.createObjectURL(blob);
+                                    const link = document.createElement('a');
+                                    link.href = url;
+                                    link.download = `coffered-ceiling-materials-${new Date().toISOString().split('T')[0]}.csv`;
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                    URL.revokeObjectURL(url);
+
+                                    toast({
+                                      title: "Material List Exported",
+                                      description: "CSV file ready for spreadsheet import",
+                                    });
+                                  }}
+                                >
+                                  <FileText size={14} className="mr-1" />
+                                  Export CSV
+                                </Button>
+                              </div>
                             </div>
                           );
                         })()}
