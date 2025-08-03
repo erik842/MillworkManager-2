@@ -1560,37 +1560,203 @@ export default function Cutlists() {
                         </div>
                       )}
                       
-                      <div className="flex items-center space-x-2">
-                        <Checkbox 
-                          id="includePanelTrim"
-                          checked={generatorParams.includePanelTrim || false}
-                          onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includePanelTrim: checked}))}
-                        />
-                        <Label htmlFor="includePanelTrim" className="text-sm">Include panel trim around each coffer</Label>
+                      <div className="space-y-3">
+                        <h5 className="font-medium text-sm">Trim Options</h5>
+                        
+                        {/* Fascia Trim */}
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="includeFasciaTrim"
+                            checked={generatorParams.includeFasciaTrim || false}
+                            onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includeFasciaTrim: checked}))}
+                          />
+                          <Label htmlFor="includeFasciaTrim" className="text-sm">Include fascia trim on beam sides</Label>
+                        </div>
+                        
+                        {generatorParams.includeFasciaTrim && (
+                          <div className="ml-6 grid grid-cols-2 gap-4">
+                            <div>
+                              <Label>Fascia Width (inches)</Label>
+                              <Input 
+                                type="number" 
+                                step="0.25"
+                                value={generatorParams.fasciaWidth || "4"} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, fasciaWidth: parseFloat(e.target.value)}))}
+                                placeholder="4"
+                              />
+                            </div>
+                            <div>
+                              <Label>Fascia Thickness</Label>
+                              <Input 
+                                value={generatorParams.fasciaThickness || "3/4"} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, fasciaThickness: e.target.value}))}
+                                placeholder="3/4"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Crown Moulding */}
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="includeCrownMoulding"
+                            checked={generatorParams.includeCrownMoulding || false}
+                            onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includeCrownMoulding: checked}))}
+                          />
+                          <Label htmlFor="includeCrownMoulding" className="text-sm">Include crown moulding inside coffer boxes</Label>
+                        </div>
+                        
+                        {generatorParams.includeCrownMoulding && (
+                          <div className="ml-6 grid grid-cols-2 gap-4">
+                            <div>
+                              <Label>Crown Profile Size</Label>
+                              <Select 
+                                value={generatorParams.crownProfile || "3.25"} 
+                                onValueChange={(value) => setGeneratorParams(prev => ({...prev, crownProfile: value}))}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select crown size" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="2.25">2 1/4" Crown</SelectItem>
+                                  <SelectItem value="3.25">3 1/4" Crown</SelectItem>
+                                  <SelectItem value="4.25">4 1/4" Crown</SelectItem>
+                                  <SelectItem value="5.25">5 1/4" Crown</SelectItem>
+                                  <SelectItem value="custom">Custom Size</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            {generatorParams.crownProfile === "custom" && (
+                              <div>
+                                <Label>Custom Crown Size (inches)</Label>
+                                <Input 
+                                  type="number" 
+                                  step="0.25"
+                                  value={generatorParams.customCrownSize || ""} 
+                                  onChange={(e) => setGeneratorParams(prev => ({...prev, customCrownSize: parseFloat(e.target.value)}))}
+                                  placeholder="e.g., 6"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Ceiling Trim */}
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="includeCeilingTrim"
+                            checked={generatorParams.includeCeilingTrim || false}
+                            onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includeCeilingTrim: checked}))}
+                          />
+                          <Label htmlFor="includeCeilingTrim" className="text-sm">Include additional ceiling trim layer</Label>
+                        </div>
+                        
+                        {generatorParams.includeCeilingTrim && (
+                          <div className="ml-6 space-y-3">
+                            <div>
+                              <Label>Ceiling Trim Type</Label>
+                              <Select 
+                                value={generatorParams.ceilingTrimType || "flatstock"} 
+                                onValueChange={(value) => setGeneratorParams(prev => ({...prev, ceilingTrimType: value}))}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select trim type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="flatstock">Flat Stock Only</SelectItem>
+                                  <SelectItem value="flatstock_panel">Flat Stock + Panel Moulding</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <Label>Flat Stock Width (inches)</Label>
+                                <Input 
+                                  type="number" 
+                                  step="0.25"
+                                  value={generatorParams.flatStockWidth || "3"} 
+                                  onChange={(e) => setGeneratorParams(prev => ({...prev, flatStockWidth: parseFloat(e.target.value)}))}
+                                  placeholder="3"
+                                />
+                              </div>
+                              <div>
+                                <Label>Flat Stock Thickness</Label>
+                                <Input 
+                                  value={generatorParams.flatStockThickness || "3/4"} 
+                                  onChange={(e) => setGeneratorParams(prev => ({...prev, flatStockThickness: e.target.value}))}
+                                  placeholder="3/4"
+                                />
+                              </div>
+                            </div>
+                            
+                            {generatorParams.ceilingTrimType === "flatstock_panel" && (
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <Label>Panel Moulding Profile</Label>
+                                  <Select 
+                                    value={generatorParams.panelMouldingProfile || "1x2"} 
+                                    onValueChange={(value) => setGeneratorParams(prev => ({...prev, panelMouldingProfile: value}))}
+                                  >
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select profile" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="1x2">1" × 2" Panel Moulding</SelectItem>
+                                      <SelectItem value="1x3">1" × 3" Panel Moulding</SelectItem>
+                                      <SelectItem value="custom">Custom Profile</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                {generatorParams.panelMouldingProfile === "custom" && (
+                                  <div>
+                                    <Label>Custom Profile Size</Label>
+                                    <Input 
+                                      value={generatorParams.customPanelMoulding || "1x2"} 
+                                      onChange={(e) => setGeneratorParams(prev => ({...prev, customPanelMoulding: e.target.value}))}
+                                      placeholder="e.g., 1.5x2.5"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Original Panel Trim (kept for compatibility) */}
+                        <div className="flex items-center space-x-2">
+                          <Checkbox 
+                            id="includePanelTrim"
+                            checked={generatorParams.includePanelTrim || false}
+                            onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includePanelTrim: checked}))}
+                          />
+                          <Label htmlFor="includePanelTrim" className="text-sm">Include basic panel trim around each coffer</Label>
+                        </div>
+                        
+                        {generatorParams.includePanelTrim && (
+                          <div className="ml-6 grid grid-cols-2 gap-4">
+                            <div>
+                              <Label>Trim Width (inches)</Label>
+                              <Input 
+                                type="number" 
+                                step="0.25"
+                                value={generatorParams.trimWidth || "1.5"} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, trimWidth: parseFloat(e.target.value)}))}
+                                placeholder="1.5"
+                              />
+                            </div>
+                            <div>
+                              <Label>Trim Thickness</Label>
+                              <Input 
+                                value={generatorParams.trimThickness || "1/2"} 
+                                onChange={(e) => setGeneratorParams(prev => ({...prev, trimThickness: e.target.value}))}
+                                placeholder="1/2"
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
-                    {generatorParams.includePanelTrim && (
-                      <div className="grid grid-cols-2 gap-4 mt-2">
-                        <div>
-                          <Label>Trim Width (inches)</Label>
-                          <Input 
-                            type="number" 
-                            step="0.25"
-                            value={generatorParams.trimWidth || "1.5"} 
-                            onChange={(e) => setGeneratorParams(prev => ({...prev, trimWidth: parseFloat(e.target.value)}))}
-                            placeholder="1.5"
-                          />
-                        </div>
-                        <div>
-                          <Label>Trim Thickness</Label>
-                          <Input 
-                            value={generatorParams.trimThickness || "1/2"} 
-                            onChange={(e) => setGeneratorParams(prev => ({...prev, trimThickness: e.target.value}))}
-                            placeholder="1/2"
-                          />
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   {/* Visual Preview */}
@@ -1809,7 +1975,14 @@ Cross Beams: ${exportData.materialBreakdown.crossBeams.quantity} pcs @ ${exportD
 Intersection Blocks: ${exportData.materialBreakdown.intersectionBlocks.quantity} pcs @ ${exportData.materialBreakdown.intersectionBlocks.dimensions}
 Coffer Panels: ${exportData.materialBreakdown.panels.quantity} pcs @ ${exportData.materialBreakdown.panels.dimensions} (${exportData.materialBreakdown.panels.material})${perimeterBeamData ? `
 Perimeter Beam: ${perimeterBeamData.pieces} pcs @ 96" (${perimeterBeamData.type} beam, ${perimeterBeamData.width}" × ${perimeterBeamData.depth}")
-Perimeter Corner Blocks: 4 pcs @ ${perimeterBeamData.width}" × ${perimeterBeamData.width}" × ${perimeterBeamData.depth}"` : ''}
+Perimeter Corner Blocks: 4 pcs @ ${perimeterBeamData.width}" × ${perimeterBeamData.width}" × ${perimeterBeamData.depth}"` : ''}${generatorParams.includeFasciaTrim ? `
+
+TRIM DETAILS` : ''}${generatorParams.includeFasciaTrim ? `
+Fascia Trim: ${Math.ceil(((numberOfRows + 1) * roomLength + (boxesPerRow + 1) * roomWidth) * 2 / 96)} pcs @ 96" (${generatorParams.fasciaWidth || 4}" × ${generatorParams.fasciaThickness || "3/4"})` : ''}${generatorParams.includeCrownMoulding ? `
+Crown Moulding: ${Math.ceil((2 * (boxWidth + boxHeight) * totalBoxes) / 96)} pcs @ 96" (${generatorParams.crownProfile === "custom" ? generatorParams.customCrownSize : generatorParams.crownProfile || "3.25"}" profile)` : ''}${generatorParams.includeCeilingTrim ? `
+Ceiling Flat Stock: ${Math.ceil((2 * (roomLength + roomWidth)) / 96)} pcs @ 96" (${generatorParams.flatStockWidth || 3}" × ${generatorParams.flatStockThickness || "3/4"})` : ''}${generatorParams.includeCeilingTrim && generatorParams.ceilingTrimType === "flatstock_panel" ? `
+Panel Moulding: ${Math.ceil((2 * (roomLength + roomWidth)) / 96)} pcs @ 96" (${generatorParams.panelMouldingProfile === "custom" ? generatorParams.customPanelMoulding : generatorParams.panelMouldingProfile || "1x2"})` : ''}${generatorParams.includePanelTrim ? `
+Basic Panel Trim: ${Math.ceil((2 * (boxWidth + boxHeight) * totalBoxes) / 96)} pcs @ 96" (${generatorParams.trimWidth || 1.5}" × ${generatorParams.trimThickness || "1/2"})` : ''}
 
 NOTES
 - All dimensions in inches unless noted
@@ -1919,20 +2092,92 @@ NOTES
                                       ]);
                                     }
 
-                                    // Add trim if included
+                                    // Add fascia trim if included
+                                    if (generatorParams.includeFasciaTrim) {
+                                      const mainBeamLength = (numberOfRows + 1) * roomLength;
+                                      const crossBeamLength = (boxesPerRow + 1) * roomWidth;
+                                      const totalBeamLength = mainBeamLength + crossBeamLength;
+                                      const totalFasciaLength = totalBeamLength * 2;
+                                      const fasciaPieces = Math.ceil(totalFasciaLength / 96);
+                                      
+                                      csvData.push([
+                                        'Fascia Trim (beam sides)',
+                                        fasciaPieces,
+                                        '96',
+                                        generatorParams.fasciaWidth || '4',
+                                        generatorParams.fasciaThickness || '3/4',
+                                        generatorParams.beamMaterial || 'Pine',
+                                        `${totalFasciaLength}" total, 2 sides per beam`
+                                      ]);
+                                    }
+
+                                    // Add crown moulding if included
+                                    if (generatorParams.includeCrownMoulding) {
+                                      const crownSize = generatorParams.crownProfile === "custom" ? 
+                                        generatorParams.customCrownSize : 
+                                        parseFloat(generatorParams.crownProfile || "3.25");
+                                      const perimeterPerBox = 2 * (boxWidth + boxHeight);
+                                      const totalCrownLength = perimeterPerBox * totalBoxes;
+                                      const crownPieces = Math.ceil(totalCrownLength / 96);
+                                      
+                                      csvData.push([
+                                        `Crown Moulding (${crownSize}" profile)`,
+                                        crownPieces,
+                                        '96',
+                                        crownSize,
+                                        crownSize,
+                                        generatorParams.beamMaterial || 'Pine',
+                                        `${totalCrownLength.toFixed(1)}" total inside coffer boxes`
+                                      ]);
+                                    }
+
+                                    // Add ceiling trim if included
+                                    if (generatorParams.includeCeilingTrim) {
+                                      const roomPerimeter = 2 * (roomLength + roomWidth);
+                                      const flatStockPieces = Math.ceil(roomPerimeter / 96);
+                                      
+                                      csvData.push([
+                                        'Ceiling Flat Stock',
+                                        flatStockPieces,
+                                        '96',
+                                        generatorParams.flatStockWidth || '3',
+                                        generatorParams.flatStockThickness || '3/4',
+                                        generatorParams.beamMaterial || 'Pine',
+                                        `${roomPerimeter}" room perimeter`
+                                      ]);
+
+                                      if (generatorParams.ceilingTrimType === "flatstock_panel") {
+                                        const panelMouldingSize = generatorParams.panelMouldingProfile === "custom" ? 
+                                          generatorParams.customPanelMoulding : 
+                                          generatorParams.panelMouldingProfile || "1x2";
+                                        const panelMouldingPieces = Math.ceil(roomPerimeter / 96);
+                                        
+                                        csvData.push([
+                                          `Panel Moulding (${panelMouldingSize})`,
+                                          panelMouldingPieces,
+                                          '96',
+                                          panelMouldingSize.includes("x") ? panelMouldingSize.split("x")[0] : "1",
+                                          panelMouldingSize.includes("x") ? panelMouldingSize.split("x")[1] : "2",
+                                          generatorParams.beamMaterial || 'Pine',
+                                          `${roomPerimeter}" room perimeter, over flat stock`
+                                        ]);
+                                      }
+                                    }
+
+                                    // Add basic panel trim if included
                                     if (generatorParams.includePanelTrim) {
                                       const perimeterPerPanel = 2 * (boxWidth + boxHeight);
                                       const totalTrimLength = perimeterPerPanel * totalBoxes;
                                       const trimPieces = Math.ceil(totalTrimLength / 96);
                                       
                                       csvData.push([
-                                        'Panel Trim',
+                                        'Basic Panel Trim',
                                         trimPieces,
                                         '96',
                                         generatorParams.trimWidth || '1.5',
-                                        generatorParams.trimThickness || '0.5',
+                                        generatorParams.trimThickness || '1/2',
                                         generatorParams.beamMaterial || 'Pine',
-                                        `${totalTrimLength.toFixed(1)}" total needed`
+                                        `${totalTrimLength.toFixed(1)}" total around coffer boxes`
                                       ]);
                                     }
 
@@ -2983,7 +3228,19 @@ NOTES
                             includePerimeterBeam = false,
                             perimeterBeamType = "full",
                             perimeterBeamWidth,
-                            perimeterBeamDepth
+                            perimeterBeamDepth,
+                            includeFasciaTrim = false,
+                            fasciaWidth = 4,
+                            fasciaThickness = "3/4",
+                            includeCrownMoulding = false,
+                            crownProfile = "3.25",
+                            customCrownSize,
+                            includeCeilingTrim = false,
+                            ceilingTrimType = "flatstock",
+                            flatStockWidth = 3,
+                            flatStockThickness = "3/4",
+                            panelMouldingProfile = "1x2",
+                            customPanelMoulding
                           } = params;
                           
                           const cutlist = [];
@@ -3092,14 +3349,87 @@ NOTES
                             });
                           }
 
-                          // Panel trim (optional)
+                          // Fascia trim (optional) - applied to beam sides
+                          if (includeFasciaTrim) {
+                            // Calculate total linear feet of beams
+                            const mainBeamLength = (numberOfRows + 1) * roomLength;
+                            const crossBeamLength = (boxesPerRow + 1) * roomWidth;
+                            const totalBeamLength = mainBeamLength + crossBeamLength;
+                            
+                            // Each beam has 2 sides, so double the length
+                            const totalFasciaLength = totalBeamLength * 2;
+                            const fasciaPieces = Math.ceil(totalFasciaLength / 96);
+
+                            cutlist.push({
+                              description: "Fascia Trim (beam sides)",
+                              length: 96,
+                              width: fasciaWidth,
+                              thickness: fasciaThickness,
+                              quantity: fasciaPieces,
+                              material: beamMaterial,
+                              notes: `${totalFasciaLength}" total length, 2 sides per beam`
+                            });
+                          }
+
+                          // Crown moulding (optional) - inside each coffer box
+                          if (includeCrownMoulding) {
+                            const crownSize = crownProfile === "custom" ? customCrownSize : parseFloat(crownProfile);
+                            const perimeterPerBox = 2 * (boxWidth + boxHeight);
+                            const totalCrownLength = perimeterPerBox * totalBoxes;
+                            const crownPieces = Math.ceil(totalCrownLength / 96);
+
+                            cutlist.push({
+                              description: `Crown Moulding (${crownSize}" profile)`,
+                              length: 96,
+                              width: crownSize,
+                              thickness: crownSize, // Crown is typically square profile
+                              quantity: crownPieces,
+                              material: beamMaterial,
+                              notes: `${perimeterPerBox.toFixed(1)}" per box, ${totalCrownLength.toFixed(1)}" total`
+                            });
+                          }
+
+                          // Ceiling trim (optional) - additional layer on ceiling
+                          if (includeCeilingTrim) {
+                            // Flat stock around room perimeter
+                            const roomPerimeter = 2 * (roomLength + roomWidth);
+                            const flatStockPieces = Math.ceil(roomPerimeter / 96);
+
+                            cutlist.push({
+                              description: "Ceiling Flat Stock",
+                              length: 96,
+                              width: flatStockWidth,
+                              thickness: flatStockThickness,
+                              quantity: flatStockPieces,
+                              material: beamMaterial,
+                              notes: `${roomPerimeter}" room perimeter`
+                            });
+
+                            // Panel moulding if selected
+                            if (ceilingTrimType === "flatstock_panel") {
+                              const panelMouldingSize = panelMouldingProfile === "custom" ? customPanelMoulding : panelMouldingProfile;
+                              const panelMouldingPieces = Math.ceil(roomPerimeter / 96);
+
+                              cutlist.push({
+                                description: `Panel Moulding (${panelMouldingSize})`,
+                                length: 96,
+                                width: panelMouldingSize.includes("x") ? panelMouldingSize.split("x")[0] : "1",
+                                thickness: panelMouldingSize.includes("x") ? panelMouldingSize.split("x")[1] : "2",
+                                quantity: panelMouldingPieces,
+                                material: beamMaterial,
+                                notes: `${roomPerimeter}" room perimeter, over flat stock`
+                              });
+                            }
+                          }
+
+                          // Panel trim (optional) - basic trim around each coffer
                           if (params.includePanelTrim) {
                             const perimeterPerPanel = 2 * (boxWidth + boxHeight);
                             const totalTrimLength = perimeterPerPanel * totalBoxes;
-                            const trimPieces = Math.ceil(totalTrimLength / 96); // 8' pieces
+                            const trimPieces = Math.ceil(totalTrimLength / 96);
 
                             cutlist.push({
-                              description: "Panel Trim (around each coffer)",
+                              description: "Basic Panel Trim (around each coffer)",
                               length: 96,
                               width: params.trimWidth || 1.5,
                               thickness: params.trimThickness || "1/2",
