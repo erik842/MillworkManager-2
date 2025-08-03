@@ -1811,10 +1811,23 @@ export default function Cutlists() {
                               </div>
                               
                               <div 
-                                className="relative border-2 border-gray-800 bg-white mx-auto"
+                                className="relative border-2 border-gray-800 bg-white mx-auto overflow-visible"
                                 style={{
                                   width: `${displayWidth}px`,
-                                  height: `${displayHeight}px`
+                                  height: `${displayHeight}px`,
+                                  // Add padding when perimeter beam is included
+                                  ...(generatorParams.includePerimeterBeam && {
+                                    margin: `${(() => {
+                                      let perimBeamDisplayWidth = displayBeamWidth;
+                                      if (generatorParams.perimeterBeamType === "half") {
+                                        perimBeamDisplayWidth = displayBeamWidth / 2;
+                                      } else if (generatorParams.perimeterBeamType === "custom") {
+                                        const customRatio = (generatorParams.perimeterBeamWidth || generatorParams.beamWidth || 6) / (generatorParams.beamWidth || 6);
+                                        perimBeamDisplayWidth = displayBeamWidth * customRatio;
+                                      }
+                                      return `${perimBeamDisplayWidth + 10}px auto`;
+                                    })()}`
+                                  })
                                 }}
                               >
                                 {/* Render grid */}
@@ -1860,12 +1873,72 @@ export default function Cutlists() {
                                     }}
                                   />
                                 ))}
+                                
+                                {/* Render perimeter beam if included */}
+                                {generatorParams.includePerimeterBeam && (() => {
+                                  let perimBeamDisplayWidth = displayBeamWidth;
+                                  
+                                  if (generatorParams.perimeterBeamType === "half") {
+                                    perimBeamDisplayWidth = displayBeamWidth / 2;
+                                  } else if (generatorParams.perimeterBeamType === "custom") {
+                                    const customRatio = (generatorParams.perimeterBeamWidth || generatorParams.beamWidth || 6) / (generatorParams.beamWidth || 6);
+                                    perimBeamDisplayWidth = displayBeamWidth * customRatio;
+                                  }
+                                  
+                                  return (
+                                    <>
+                                      {/* Top perimeter beam */}
+                                      <div
+                                        className="absolute bg-red-200 border-2 border-red-400"
+                                        style={{
+                                          left: `${-perimBeamDisplayWidth}px`,
+                                          top: `${-perimBeamDisplayWidth}px`,
+                                          width: `${displayWidth + 2 * perimBeamDisplayWidth}px`,
+                                          height: `${perimBeamDisplayWidth}px`
+                                        }}
+                                      />
+                                      {/* Bottom perimeter beam */}
+                                      <div
+                                        className="absolute bg-red-200 border-2 border-red-400"
+                                        style={{
+                                          left: `${-perimBeamDisplayWidth}px`,
+                                          top: `${displayHeight}px`,
+                                          width: `${displayWidth + 2 * perimBeamDisplayWidth}px`,
+                                          height: `${perimBeamDisplayWidth}px`
+                                        }}
+                                      />
+                                      {/* Left perimeter beam */}
+                                      <div
+                                        className="absolute bg-red-200 border-2 border-red-400"
+                                        style={{
+                                          left: `${-perimBeamDisplayWidth}px`,
+                                          top: `${-perimBeamDisplayWidth}px`,
+                                          width: `${perimBeamDisplayWidth}px`,
+                                          height: `${displayHeight + 2 * perimBeamDisplayWidth}px`
+                                        }}
+                                      />
+                                      {/* Right perimeter beam */}
+                                      <div
+                                        className="absolute bg-red-200 border-2 border-red-400"
+                                        style={{
+                                          left: `${displayWidth}px`,
+                                          top: `${-perimBeamDisplayWidth}px`,
+                                          width: `${perimBeamDisplayWidth}px`,
+                                          height: `${displayHeight + 2 * perimBeamDisplayWidth}px`
+                                        }}
+                                      />
+                                    </>
+                                  );
+                                })()}
                               </div>
                               
                               <div className="text-xs text-gray-500 text-center">
                                 <div className="flex justify-center gap-4">
                                   <span><span className="inline-block w-3 h-3 bg-blue-100 border border-blue-300 mr-1"></span>Coffer Boxes</span>
-                                  <span><span className="inline-block w-3 h-3 bg-amber-200 border border-amber-400 mr-1"></span>Beams</span>
+                                  <span><span className="inline-block w-3 h-3 bg-amber-200 border border-amber-400 mr-1"></span>Grid Beams</span>
+                                  {generatorParams.includePerimeterBeam && (
+                                    <span><span className="inline-block w-3 h-3 bg-red-200 border-2 border-red-400 mr-1"></span>Perimeter Beam</span>
+                                  )}
                                 </div>
                               </div>
                               
