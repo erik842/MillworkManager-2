@@ -1534,15 +1534,27 @@ export default function Cutlists() {
                           </div>
                           
                           {generatorParams.perimeterBeamType === "custom" && (
-                            <div>
-                              <Label>Perimeter Beam Depth (inches)</Label>
-                              <Input 
-                                type="number" 
-                                step="0.25"
-                                value={generatorParams.perimeterBeamDepth || ""} 
-                                onChange={(e) => setGeneratorParams(prev => ({...prev, perimeterBeamDepth: parseFloat(e.target.value)}))}
-                                placeholder="e.g., 2"
-                              />
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <Label>Perimeter Beam Width (inches)</Label>
+                                <Input 
+                                  type="number" 
+                                  step="0.25"
+                                  value={generatorParams.perimeterBeamWidth || ""} 
+                                  onChange={(e) => setGeneratorParams(prev => ({...prev, perimeterBeamWidth: parseFloat(e.target.value)}))}
+                                  placeholder="e.g., 3"
+                                />
+                              </div>
+                              <div>
+                                <Label>Perimeter Beam Depth (inches)</Label>
+                                <Input 
+                                  type="number" 
+                                  step="0.25"
+                                  value={generatorParams.perimeterBeamDepth || ""} 
+                                  onChange={(e) => setGeneratorParams(prev => ({...prev, perimeterBeamDepth: parseFloat(e.target.value)}))}
+                                  placeholder="e.g., 4"
+                                />
+                              </div>
                             </div>
                           )}
                         </div>
@@ -1634,10 +1646,10 @@ export default function Cutlists() {
                                     Perimeter: {generatorParams.perimeterBeamType === "half" ? "Half" : 
                                               generatorParams.perimeterBeamType === "custom" ? "Custom" : "Full"} beam 
                                     ({generatorParams.perimeterBeamType === "half" ? 
-                                      (generatorParams.beamDepth || 4) / 2 : 
-                                      generatorParams.perimeterBeamType === "custom" && generatorParams.perimeterBeamDepth ? 
-                                        generatorParams.perimeterBeamDepth : 
-                                        (generatorParams.beamDepth || 4)}" depth)
+                                      `${(generatorParams.beamWidth || 6) / 2}" × ${generatorParams.beamDepth || 4}"` : 
+                                      generatorParams.perimeterBeamType === "custom" ? 
+                                        `${generatorParams.perimeterBeamWidth || generatorParams.beamWidth}" × ${generatorParams.perimeterBeamDepth || generatorParams.beamDepth}"` : 
+                                        `${generatorParams.beamWidth || 6}" × ${generatorParams.beamDepth || 4}"`})
                                   </div>
                                 )}
                               </div>
@@ -1710,11 +1722,14 @@ export default function Cutlists() {
                                     // Calculate perimeter beam details if included
                                     let perimeterBeamData = null;
                                     if (generatorParams.includePerimeterBeam) {
+                                      let perimBeamWidth = generatorParams.beamWidth || 6;
                                       let perimBeamDepth = generatorParams.beamDepth || 4;
+                                      
                                       if (generatorParams.perimeterBeamType === "half") {
-                                        perimBeamDepth = (generatorParams.beamDepth || 4) / 2;
-                                      } else if (generatorParams.perimeterBeamType === "custom" && generatorParams.perimeterBeamDepth) {
-                                        perimBeamDepth = generatorParams.perimeterBeamDepth;
+                                        perimBeamWidth = (generatorParams.beamWidth || 6) / 2;
+                                      } else if (generatorParams.perimeterBeamType === "custom") {
+                                        perimBeamWidth = generatorParams.perimeterBeamWidth || (generatorParams.beamWidth || 6);
+                                        perimBeamDepth = generatorParams.perimeterBeamDepth || (generatorParams.beamDepth || 4);
                                       }
                                       
                                       const perimeterLength = 2 * (roomLength + roomWidth);
@@ -1722,6 +1737,7 @@ export default function Cutlists() {
                                       
                                       perimeterBeamData = {
                                         type: generatorParams.perimeterBeamType,
+                                        width: perimBeamWidth,
                                         depth: perimBeamDepth,
                                         pieces: perimeterPieces,
                                         totalLength: perimeterLength
@@ -1792,8 +1808,8 @@ Main Beams: ${exportData.materialBreakdown.mainBeams.quantity} pcs @ ${exportDat
 Cross Beams: ${exportData.materialBreakdown.crossBeams.quantity} pcs @ ${exportData.materialBreakdown.crossBeams.length}"
 Intersection Blocks: ${exportData.materialBreakdown.intersectionBlocks.quantity} pcs @ ${exportData.materialBreakdown.intersectionBlocks.dimensions}
 Coffer Panels: ${exportData.materialBreakdown.panels.quantity} pcs @ ${exportData.materialBreakdown.panels.dimensions} (${exportData.materialBreakdown.panels.material})${perimeterBeamData ? `
-Perimeter Beam: ${perimeterBeamData.pieces} pcs @ 96" (${perimeterBeamData.type} beam, ${perimeterBeamData.depth}" depth)
-Perimeter Corner Blocks: 4 pcs @ ${generatorParams.beamWidth}" × ${generatorParams.beamWidth}" × ${perimeterBeamData.depth}"` : ''}
+Perimeter Beam: ${perimeterBeamData.pieces} pcs @ 96" (${perimeterBeamData.type} beam, ${perimeterBeamData.width}" × ${perimeterBeamData.depth}")
+Perimeter Corner Blocks: 4 pcs @ ${perimeterBeamData.width}" × ${perimeterBeamData.width}" × ${perimeterBeamData.depth}"` : ''}
 
 NOTES
 - All dimensions in inches unless noted
@@ -1869,11 +1885,14 @@ NOTES
 
                                     // Add perimeter beam if included
                                     if (generatorParams.includePerimeterBeam) {
+                                      let perimBeamWidth = generatorParams.beamWidth || 6;
                                       let perimBeamDepth = generatorParams.beamDepth || 4;
+                                      
                                       if (generatorParams.perimeterBeamType === "half") {
-                                        perimBeamDepth = (generatorParams.beamDepth || 4) / 2;
-                                      } else if (generatorParams.perimeterBeamType === "custom" && generatorParams.perimeterBeamDepth) {
-                                        perimBeamDepth = generatorParams.perimeterBeamDepth;
+                                        perimBeamWidth = (generatorParams.beamWidth || 6) / 2;
+                                      } else if (generatorParams.perimeterBeamType === "custom") {
+                                        perimBeamWidth = generatorParams.perimeterBeamWidth || (generatorParams.beamWidth || 6);
+                                        perimBeamDepth = generatorParams.perimeterBeamDepth || (generatorParams.beamDepth || 4);
                                       }
                                       
                                       const perimeterLength = 2 * (roomLength + roomWidth);
@@ -1883,7 +1902,7 @@ NOTES
                                         `Perimeter Beam (${generatorParams.perimeterBeamType})`,
                                         perimeterPieces,
                                         '96',
-                                        generatorParams.beamWidth,
+                                        perimBeamWidth,
                                         perimBeamDepth,
                                         generatorParams.beamMaterial || 'Pine',
                                         `${perimeterLength}" total perimeter, ${generatorParams.perimeterBeamType} beam`
@@ -1892,8 +1911,8 @@ NOTES
                                       csvData.push([
                                         'Perimeter Corner Blocks',
                                         4,
-                                        generatorParams.beamWidth,
-                                        generatorParams.beamWidth,
+                                        perimBeamWidth,
+                                        perimBeamWidth,
                                         perimBeamDepth,
                                         generatorParams.beamMaterial || 'Pine',
                                         'Corner connection blocks for perimeter'
@@ -2963,6 +2982,7 @@ NOTES
                             panelMaterial = "MDF",
                             includePerimeterBeam = false,
                             perimeterBeamType = "full",
+                            perimeterBeamWidth,
                             perimeterBeamDepth
                           } = params;
                           
@@ -3037,21 +3057,23 @@ NOTES
 
                           // Perimeter beam (optional)
                           if (includePerimeterBeam) {
+                            let perimBeamWidth = beamWidth;
                             let perimBeamDepth = beamDepth;
                             
                             if (perimeterBeamType === "half") {
-                              perimBeamDepth = beamDepth / 2;
-                            } else if (perimeterBeamType === "custom" && perimeterBeamDepth) {
-                              perimBeamDepth = perimeterBeamDepth;
+                              perimBeamWidth = beamWidth / 2;
+                            } else if (perimeterBeamType === "custom") {
+                              perimBeamWidth = perimeterBeamWidth || beamWidth;
+                              perimBeamDepth = perimeterBeamDepth || beamDepth;
                             }
                             
                             const perimeterLength = 2 * (roomLength + roomWidth);
                             const perimeterPieces = Math.ceil(perimeterLength / 96); // 8' pieces
                             
                             cutlist.push({
-                              description: `Perimeter Beam (${perimeterBeamType === "half" ? "Half Depth" : perimeterBeamType === "custom" ? "Custom" : "Full"})`,
+                              description: `Perimeter Beam (${perimeterBeamType === "half" ? "Half Width" : perimeterBeamType === "custom" ? "Custom" : "Full"})`,
                               length: 96,
-                              width: beamWidth,
+                              width: perimBeamWidth,
                               thickness: perimBeamDepth,
                               quantity: perimeterPieces,
                               material: beamMaterial,
@@ -3061,8 +3083,8 @@ NOTES
                             // Corner blocks for perimeter beam connections
                             cutlist.push({
                               description: "Perimeter Corner Blocks",
-                              length: beamWidth,
-                              width: beamWidth,
+                              length: perimBeamWidth,
+                              width: perimBeamWidth,
                               thickness: perimBeamDepth,
                               quantity: 4,
                               material: beamMaterial,
