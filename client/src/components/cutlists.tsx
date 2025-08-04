@@ -3379,20 +3379,35 @@ NOTES
                             const beamProfileType = params.beamProfile || "recessed_up";
                             
                             if (beamProfileType === "mitered") {
-                              // Optimize beam lengths for 16' material (192")
+                              // Main beam sides (mitered on one end) - optimize for 16' material
                               const beamLength = roomLength;
-                              const piecesFromStock = Math.floor(192 / beamLength);
-                              const stockPiecesNeeded = Math.ceil((actualNumberOfRows - 1) / piecesFromStock);
-                              const totalWaste = (stockPiecesNeeded * 192) - ((actualNumberOfRows - 1) * beamLength);
+                              const sidePiecesFromStock = Math.floor(192 / beamLength);
+                              const sideStockNeeded = Math.ceil(((actualNumberOfRows - 1) * 2) / sidePiecesFromStock);
+                              const sideWaste = (sideStockNeeded * 192) - (((actualNumberOfRows - 1) * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Main Beams (${roomLength}" length) - Mitered`,
+                                description: `Main Beam Sides (${roomLength}" length) - Mitered`,
+                                length: roomLength,
+                                width: beamWidth,
+                                thickness: beamDepth,
+                                quantity: (actualNumberOfRows - 1) * 2,
+                                material: beamMaterial,
+                                notes: `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                              });
+                              
+                              // Main beam bottoms (mitered both ends) - optimize for 16' material
+                              const bottomPiecesFromStock = Math.floor(192 / beamLength);
+                              const bottomStockNeeded = Math.ceil((actualNumberOfRows - 1) / bottomPiecesFromStock);
+                              const bottomWaste = (bottomStockNeeded * 192) - ((actualNumberOfRows - 1) * beamLength);
+                              
+                              cutlist.push({
+                                description: `Main Beam Bottoms (${roomLength}" length) - Mitered`,
                                 length: roomLength,
                                 width: beamWidth,
                                 thickness: beamDepth,
                                 quantity: actualNumberOfRows - 1,
                                 material: beamMaterial,
-                                notes: `Front-to-back beams, ${piecesFromStock} per 16' stock, need ${stockPiecesNeeded} sticks (${totalWaste}" waste)`
+                                notes: `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
@@ -3466,20 +3481,35 @@ NOTES
                             const beamProfileType = params.beamProfile || "recessed_up";
                             
                             if (beamProfileType === "mitered") {
-                              // Optimize beam lengths for 16' material (192")
+                              // Cross beam sides (mitered on one end) - optimize for 16' material
                               const beamLength = roomWidth;
-                              const piecesFromStock = Math.floor(192 / beamLength);
-                              const stockPiecesNeeded = Math.ceil((actualBoxesPerRow - 1) / piecesFromStock);
-                              const totalWaste = (stockPiecesNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
+                              const sidePiecesFromStock = Math.floor(192 / beamLength);
+                              const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
+                              const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beams (${roomWidth}" length) - Mitered`,
+                                description: `Cross Beam Sides (${roomWidth}" length) - Mitered`,
+                                length: roomWidth,
+                                width: beamWidth,
+                                thickness: beamDepth,
+                                quantity: (actualBoxesPerRow - 1) * 2,
+                                material: beamMaterial,
+                                notes: `Side-to-side sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                              });
+                              
+                              // Cross beam bottoms (mitered both ends) - optimize for 16' material
+                              const bottomPiecesFromStock = Math.floor(192 / beamLength);
+                              const bottomStockNeeded = Math.ceil((actualBoxesPerRow - 1) / bottomPiecesFromStock);
+                              const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
+                              
+                              cutlist.push({
+                                description: `Cross Beam Bottoms (${roomWidth}" length) - Mitered`,
                                 length: roomWidth,
                                 width: beamWidth,
                                 thickness: beamDepth,
                                 quantity: actualBoxesPerRow - 1,
                                 material: beamMaterial,
-                                notes: `Side-to-side beams, ${piecesFromStock} per 16' stock, need ${stockPiecesNeeded} sticks (${totalWaste}" waste)`
+                                notes: `Side-to-side bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
@@ -3555,14 +3585,25 @@ NOTES
                           // Only add intersection blocks if there are interior beam crossings
                           if (intersectionBlocks > 0) {
                             if (beamProfileType === "mitered") {
+                              // Mitered intersection blocks (4 sides + 1 bottom per intersection)
                               cutlist.push({
-                                description: "Beam Intersection Blocks",
+                                description: "Intersection Block Sides - Mitered",
+                                length: beamWidth,
+                                width: beamWidth,
+                                thickness: beamDepth,
+                                quantity: intersectionBlocks * 4,
+                                material: beamMaterial,
+                                notes: `${beamWidth}" × ${beamWidth}" × ${beamDepth}" side blocks, mitered one end (4 per intersection)`
+                              });
+                              
+                              cutlist.push({
+                                description: "Intersection Block Bottoms - Mitered",
                                 length: beamWidth,
                                 width: beamWidth,
                                 thickness: beamDepth,
                                 quantity: intersectionBlocks,
                                 material: beamMaterial,
-                                notes: `Blocks for mitered beam intersections`
+                                notes: `${beamWidth}" × ${beamWidth}" × ${beamDepth}" bottom blocks, mitered both ends`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Side intersection blocks (3/4" thick with rabbets)
