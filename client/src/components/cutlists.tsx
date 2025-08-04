@@ -3395,7 +3395,7 @@ NOTES
                                 notes: `Front-to-back beams, ${piecesFromStock} per 16' stock, need ${stockPiecesNeeded} sticks (${totalWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
-                              // Side pieces - optimize for 16' stock
+                              // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
                               const beamLength = roomLength;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
                               const sideStockNeeded = Math.ceil(((actualNumberOfRows - 1) * 2) / sidePiecesFromStock);
@@ -3405,13 +3405,15 @@ NOTES
                                 description: `Main Beam Sides (${roomLength}" length)`,
                                 length: roomLength,
                                 width: beamWidth,
-                                thickness: beamDepth - 0.25,
+                                thickness: 0.75,
                                 quantity: (actualNumberOfRows - 1) * 2,
                                 material: beamMaterial,
-                                notes: `Front-to-back side pieces, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                                notes: `Front-to-back 3/4" thick sides with 1/4" rabbet for bottom, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
                               });
                               
-                              // Bottom pieces (recessed up 1/4") - optimize for 16' stock
+                              // Bottom pieces (rabbeted into sides 1/4" each side) - optimize for 16' stock
+                              const exposedBottomWidth = beamWidth - 1.5; // 6" - (3/4" × 2) = 4.5"
+                              const bottomPieceWidth = exposedBottomWidth + 0.5; // 4.5" + (1/4" × 2) = 5"
                               const bottomPiecesFromStock = Math.floor(192 / beamLength);
                               const bottomStockNeeded = Math.ceil((actualNumberOfRows - 1) / bottomPiecesFromStock);
                               const bottomWaste = (bottomStockNeeded * 192) - ((actualNumberOfRows - 1) * beamLength);
@@ -3419,11 +3421,11 @@ NOTES
                               cutlist.push({
                                 description: `Main Beam Bottoms (${roomLength}" length)`,
                                 length: roomLength,
-                                width: beamWidth - 0.5,
+                                width: bottomPieceWidth,
                                 thickness: 0.75,
                                 quantity: actualNumberOfRows - 1,
                                 material: beamMaterial,
-                                notes: `Front-to-back bottom pieces recessed up 1/4", ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
+                                notes: `Front-to-back ${bottomPieceWidth}" wide (rabbeted 1/4" into 3/4" sides), ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_down") {
                               // Side pieces - optimize for 16' stock
@@ -3480,7 +3482,7 @@ NOTES
                                 notes: `Side-to-side beams, ${piecesFromStock} per 16' stock, need ${stockPiecesNeeded} sticks (${totalWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
-                              // Side pieces - optimize for 16' stock
+                              // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
                               const beamLength = roomWidth;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
                               const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
@@ -3490,13 +3492,15 @@ NOTES
                                 description: `Cross Beam Sides (${roomWidth}" length)`,
                                 length: roomWidth,
                                 width: beamWidth,
-                                thickness: beamDepth - 0.25,
+                                thickness: 0.75,
                                 quantity: (actualBoxesPerRow - 1) * 2,
                                 material: beamMaterial,
-                                notes: `Side-to-side side pieces, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                                notes: `Side-to-side 3/4" thick sides with 1/4" rabbet for bottom, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
                               });
                               
-                              // Bottom pieces (recessed up 1/4") - optimize for 16' stock
+                              // Bottom pieces (rabbeted into sides 1/4" each side) - optimize for 16' stock
+                              const exposedBottomWidth = beamWidth - 1.5; // 6" - (3/4" × 2) = 4.5"
+                              const bottomPieceWidth = exposedBottomWidth + 0.5; // 4.5" + (1/4" × 2) = 5"
                               const bottomPiecesFromStock = Math.floor(192 / beamLength);
                               const bottomStockNeeded = Math.ceil((actualBoxesPerRow - 1) / bottomPiecesFromStock);
                               const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
@@ -3504,11 +3508,11 @@ NOTES
                               cutlist.push({
                                 description: `Cross Beam Bottoms (${roomWidth}" length)`,
                                 length: roomWidth,
-                                width: beamWidth - 0.5,
+                                width: bottomPieceWidth,
                                 thickness: 0.75,
                                 quantity: actualBoxesPerRow - 1,
                                 material: beamMaterial,
-                                notes: `Side-to-side bottom pieces recessed up 1/4", ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
+                                notes: `Side-to-side ${bottomPieceWidth}" wide (rabbeted 1/4" into 3/4" sides), ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_down") {
                               // Side pieces - optimize for 16' stock
@@ -3561,25 +3565,27 @@ NOTES
                                 notes: `Blocks for mitered beam intersections`
                               });
                             } else if (beamProfileType === "recessed_up") {
-                              // Side intersection blocks (taller for recessed construction)
+                              // Side intersection blocks (3/4" thick with rabbets)
                               cutlist.push({
                                 description: "Intersection Blocks - Sides",
                                 length: beamWidth,
                                 width: beamWidth,
-                                thickness: beamDepth - 0.25,
-                                quantity: intersectionBlocks,
+                                thickness: 0.75,
+                                quantity: intersectionBlocks * 4,
                                 material: beamMaterial,
-                                notes: `Side height blocks for recessed bottom intersections`
+                                notes: `${beamWidth}" × ${beamWidth}" × 3/4" side blocks with 1/4" rabbets (4 per intersection)`
                               });
-                              // Bottom intersection pieces
+                              // Bottom intersection pieces (rabbeted)
+                              const exposedBottomWidth = beamWidth - 1.5; // 6" - (3/4" × 2) = 4.5"
+                              const bottomPieceWidth = exposedBottomWidth + 0.5; // 4.5" + (1/4" × 2) = 5"
                               cutlist.push({
                                 description: "Intersection Blocks - Bottoms",
-                                length: beamWidth - 0.5,
-                                width: beamWidth - 0.5,
+                                length: bottomPieceWidth,
+                                width: bottomPieceWidth,
                                 thickness: 0.75,
                                 quantity: intersectionBlocks,
                                 material: beamMaterial,
-                                notes: `Bottom pieces for recessed intersections`
+                                notes: `${bottomPieceWidth}" × ${bottomPieceWidth}" bottom pieces rabbeted 1/4" into sides`
                               });
                             } else if (beamProfileType === "recessed_down") {
                               // Side intersection blocks (shorter for extended bottom)
