@@ -1774,9 +1774,9 @@ export default function Cutlists() {
                             numberOfRows = generatorParams.numberOfRows || Math.ceil(totalBoxes / boxesPerRow);
                           }
 
-                          // Calculate coffer box dimensions
-                          const totalBeamWidthHorizontal = (boxesPerRow + 1) * beamWidth;
-                          const totalBeamWidthVertical = (numberOfRows + 1) * beamWidth;
+                          // Calculate coffer box dimensions (grid beams go to walls by default)
+                          const totalBeamWidthHorizontal = (boxesPerRow - 1) * beamWidth; // Interior beams only
+                          const totalBeamWidthVertical = (numberOfRows - 1) * beamWidth;   // Interior beams only
                           const availableWidth = roomWidth - totalBeamWidthHorizontal;
                           const availableHeight = roomLength - totalBeamWidthVertical;
                           const boxWidth = availableWidth / boxesPerRow;
@@ -1830,15 +1830,15 @@ export default function Cutlists() {
                                   })
                                 }}
                               >
-                                {/* Render grid */}
+                                {/* Render coffer boxes (grid goes to walls) */}
                                 {Array.from({ length: numberOfRows }, (_, row) =>
                                   Array.from({ length: boxesPerRow }, (_, col) => (
                                     <div
                                       key={`${row}-${col}`}
                                       className="absolute bg-blue-100 border border-blue-300"
                                       style={{
-                                        left: `${displayBeamWidth + col * (displayBoxWidth + displayBeamWidth)}px`,
-                                        top: `${displayBeamWidth + row * (displayBoxHeight + displayBeamWidth)}px`,
+                                        left: `${col * displayBoxWidth + col * displayBeamWidth}px`,
+                                        top: `${row * displayBoxHeight + row * displayBeamWidth}px`,
                                         width: `${displayBoxWidth}px`,
                                         height: `${displayBoxHeight}px`
                                       }}
@@ -1846,27 +1846,27 @@ export default function Cutlists() {
                                   ))
                                 )}
                                 
-                                {/* Render horizontal beams */}
-                                {Array.from({ length: numberOfRows + 1 }, (_, i) => (
+                                {/* Render interior horizontal beams only (not at walls) */}
+                                {Array.from({ length: numberOfRows - 1 }, (_, i) => (
                                   <div
                                     key={`h-beam-${i}`}
                                     className="absolute bg-amber-200 border border-amber-400"
                                     style={{
                                       left: '0px',
-                                      top: `${i * (displayBoxHeight + displayBeamWidth)}px`,
+                                      top: `${(i + 1) * displayBoxHeight + i * displayBeamWidth}px`,
                                       width: `${displayWidth}px`,
                                       height: `${displayBeamWidth}px`
                                     }}
                                   />
                                 ))}
                                 
-                                {/* Render vertical beams */}
-                                {Array.from({ length: boxesPerRow + 1 }, (_, i) => (
+                                {/* Render interior vertical beams only (not at walls) */}
+                                {Array.from({ length: boxesPerRow - 1 }, (_, i) => (
                                   <div
                                     key={`v-beam-${i}`}
                                     className="absolute bg-amber-200 border border-amber-400"
                                     style={{
-                                      left: `${i * (displayBoxWidth + displayBeamWidth)}px`,
+                                      left: `${(i + 1) * displayBoxWidth + i * displayBeamWidth}px`,
                                       top: '0px',
                                       width: `${displayBeamWidth}px`,
                                       height: `${displayHeight}px`
@@ -2080,44 +2080,59 @@ NOTES
                                   onClick={() => {
                                     // Generate CSV export for material list
                                     const csvData = [
-                                      ['Item', 'Quantity', 'Length (in)', 'Width (in)', 'Thickness (in)', 'Material', 'Notes'],
-                                      [
-                                        `Main Beams`,
-                                        numberOfRows + 1,
+                                      ['Item', 'Quantity', 'Length (in)', 'Width (in)', 'Thickness (in)', 'Material', 'Notes']
+                                    ];
+
+                                    // Main beams (interior only - beams go to walls)
+                                    if (numberOfRows > 1) {
+                                      csvData.push([
+                                        `Main Beams (Interior)`,
+                                        numberOfRows - 1,
                                         roomLength,
                                         generatorParams.beamWidth,
                                         generatorParams.beamDepth,
                                         generatorParams.beamMaterial || 'Pine',
-                                        `${roomLength}" length beams`
-                                      ],
-                                      [
-                                        `Cross Beams`,
-                                        boxesPerRow + 1,
+                                        `${roomLength}" interior beams`
+                                      ]);
+                                    }
+
+                                    // Cross beams (interior only - beams go to walls)
+                                    if (boxesPerRow > 1) {
+                                      csvData.push([
+                                        `Cross Beams (Interior)`,
+                                        boxesPerRow - 1,
                                         roomWidth,
                                         generatorParams.beamWidth,
                                         generatorParams.beamDepth,
                                         generatorParams.beamMaterial || 'Pine',
-                                        `${roomWidth}" length beams`
-                                      ],
-                                      [
+                                        `${roomWidth}" interior beams`
+                                      ]);
+                                    }
+
+                                    // Intersection blocks (interior crossings only)
+                                    const interiorIntersections = (boxesPerRow - 1) * (numberOfRows - 1);
+                                    if (interiorIntersections > 0) {
+                                      csvData.push([
                                         `Intersection Blocks`,
-                                        (boxesPerRow + 1) * (numberOfRows + 1),
+                                        interiorIntersections,
                                         generatorParams.beamWidth,
                                         generatorParams.beamWidth,
                                         generatorParams.beamDepth,
                                         generatorParams.beamMaterial || 'Pine',
-                                        'Beam intersection blocks'
-                                      ],
-                                      [
-                                        `Coffer Panels`,
-                                        totalBoxes,
-                                        boxHeight.toFixed(1),
-                                        boxWidth.toFixed(1),
-                                        '0.5',
-                                        generatorParams.panelMaterial || 'MDF',
-                                        `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}" panels`
-                                      ]
-                                    ];
+                                        'Interior beam intersection blocks'
+                                      ]);
+                                    }
+
+                                    // Coffer panels
+                                    csvData.push([
+                                      `Coffer Panels`,
+                                      totalBoxes,
+                                      boxHeight.toFixed(1),
+                                      boxWidth.toFixed(1),
+                                      '0.5',
+                                      generatorParams.panelMaterial || 'MDF',
+                                      `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}" panels`
+                                    ]);
 
                                     // Add perimeter beam if included
                                     if (generatorParams.includePerimeterBeam === true) {
@@ -2157,8 +2172,8 @@ NOTES
 
                                     // Add fascia trim if included
                                     if (generatorParams.includeFasciaTrim === true) {
-                                      const mainBeamLength = (numberOfRows + 1) * roomLength;
-                                      const crossBeamLength = (boxesPerRow + 1) * roomWidth;
+                                      const mainBeamLength = (numberOfRows - 1) * roomLength;  // Interior beams only
+                                      const crossBeamLength = (boxesPerRow - 1) * roomWidth;   // Interior beams only
                                       const totalBeamLength = mainBeamLength + crossBeamLength;
                                       const totalFasciaLength = totalBeamLength * 2;
                                       const fasciaPieces = Math.ceil(totalFasciaLength / 96);
@@ -3321,47 +3336,54 @@ NOTES
                             actualNumberOfRows = numberOfRows || Math.ceil(totalBoxes / actualBoxesPerRow);
                           }
 
-                          // Calculate coffer box dimensions
-                          const totalBeamWidthHorizontal = (actualBoxesPerRow + 1) * beamWidth;
-                          const totalBeamWidthVertical = (actualNumberOfRows + 1) * beamWidth;
+                          // Calculate coffer box dimensions (beams go to walls)
+                          const totalBeamWidthHorizontal = (actualBoxesPerRow - 1) * beamWidth; // Interior beams only
+                          const totalBeamWidthVertical = (actualNumberOfRows - 1) * beamWidth;   // Interior beams only
                           const availableWidth = roomWidth - totalBeamWidthHorizontal;
                           const availableHeight = roomLength - totalBeamWidthVertical;
                           const boxWidth = availableWidth / actualBoxesPerRow;
                           const boxHeight = availableHeight / actualNumberOfRows;
 
-                          // Main beams (running length-wise)
-                          cutlist.push({
-                            description: `Main Beams (${roomLength}" length)`,
-                            length: roomLength,
-                            width: beamWidth,
-                            thickness: beamDepth,
-                            quantity: actualNumberOfRows + 1,
-                            material: beamMaterial,
-                            notes: `Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxHeight + beamWidth).toFixed(1)}" o.c.`
-                          });
+                          // Main beams (running length-wise) - interior beams only
+                          if (actualNumberOfRows > 1) {
+                            cutlist.push({
+                              description: `Main Beams (${roomLength}" length)`,
+                              length: roomLength,
+                              width: beamWidth,
+                              thickness: beamDepth,
+                              quantity: actualNumberOfRows - 1,
+                              material: beamMaterial,
+                              notes: `Interior beams, Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxHeight + beamWidth).toFixed(1)}" o.c.`
+                            });
+                          }
 
-                          // Cross beams (running width-wise)
-                          cutlist.push({
-                            description: `Cross Beams (${roomWidth}" length)`,
-                            length: roomWidth,
-                            width: beamWidth,
-                            thickness: beamDepth,
-                            quantity: actualBoxesPerRow + 1,
-                            material: beamMaterial,
-                            notes: `Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxWidth + beamWidth).toFixed(1)}" o.c.`
-                          });
+                          // Cross beams (running width-wise) - interior beams only
+                          if (actualBoxesPerRow > 1) {
+                            cutlist.push({
+                              description: `Cross Beams (${roomWidth}" length)`,
+                              length: roomWidth,
+                              width: beamWidth,
+                              thickness: beamDepth,
+                              quantity: actualBoxesPerRow - 1,
+                              material: beamMaterial,
+                              notes: `Interior beams, Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxWidth + beamWidth).toFixed(1)}" o.c.`
+                            });
+                          }
 
-                          // Intersection blocks (where beams cross)
-                          const intersectionBlocks = (actualBoxesPerRow + 1) * (actualNumberOfRows + 1);
-                          cutlist.push({
-                            description: "Beam Intersection Blocks",
-                            length: beamWidth,
-                            width: beamWidth,
-                            thickness: beamDepth,
-                            quantity: intersectionBlocks,
-                            material: beamMaterial,
-                            notes: `Blocks for beam intersections`
-                          });
+                          // Intersection blocks (where interior beams cross)
+                          const intersectionBlocks = (actualBoxesPerRow - 1) * (actualNumberOfRows - 1);
+                          // Only add intersection blocks if there are interior beam crossings
+                          if (intersectionBlocks > 0) {
+                            cutlist.push({
+                              description: "Beam Intersection Blocks",
+                              length: beamWidth,
+                              width: beamWidth,
+                              thickness: beamDepth,
+                              quantity: intersectionBlocks,
+                              material: beamMaterial,
+                              notes: `Blocks for interior beam intersections`
+                            });
+                          }
 
                           // Coffer panels (recessed areas)
                           cutlist.push({
