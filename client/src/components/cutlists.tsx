@@ -1509,7 +1509,7 @@ export default function Cutlists() {
                     <div>
                       <Label>Beam Construction Profile</Label>
                       <Select 
-                        value={generatorParams.beamProfile || "mitered"} 
+                        value={generatorParams.beamProfile || "recessed_up"} 
                         onValueChange={(value) => setGeneratorParams(prev => ({...prev, beamProfile: value}))}
                       >
                         <SelectTrigger>
@@ -1522,8 +1522,8 @@ export default function Cutlists() {
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-gray-500 mt-1">
+                        {(generatorParams.beamProfile === "recessed_up" || !generatorParams.beamProfile) && "Bottom beam piece recessed up 1/4\" from side pieces for shadow lines"}
                         {generatorParams.beamProfile === "mitered" && "Traditional mitered beam joints at intersections"}
-                        {generatorParams.beamProfile === "recessed_up" && "Bottom beam piece recessed up 1/4\" from side pieces for shadow lines"}
                         {generatorParams.beamProfile === "recessed_down" && "Bottom beam piece extends down below side pieces for layered look"}
                       </p>
                     </div>
@@ -1823,9 +1823,9 @@ export default function Cutlists() {
                                 <div>Room: {roomLength}" × {roomWidth}"</div>
                                 <div>Beam Profile: {
                                   generatorParams.beamProfile === "mitered" ? "Mitered Joints" :
-                                  generatorParams.beamProfile === "recessed_up" ? "Bottom Recessed Up 1/4\"" :
+                                  generatorParams.beamProfile === "recessed_up" || !generatorParams.beamProfile ? "Bottom Recessed Up 1/4\"" :
                                   generatorParams.beamProfile === "recessed_down" ? "Bottom Recessed Down" :
-                                  "Mitered Joints"
+                                  "Bottom Recessed Up 1/4\""
                                 }</div>
                                 {generatorParams.includePerimeterBeam === true && (
                                   <div>
@@ -3376,7 +3376,7 @@ NOTES
 
                           // Main beams (running length-wise) - interior beams only
                           if (actualNumberOfRows > 1) {
-                            const beamProfileType = params.beamProfile || "mitered";
+                            const beamProfileType = params.beamProfile || "recessed_up";
                             
                             if (beamProfileType === "mitered") {
                               cutlist.push({
@@ -3435,7 +3435,7 @@ NOTES
 
                           // Cross beams (running width-wise) - interior beams only
                           if (actualBoxesPerRow > 1) {
-                            const beamProfileType = params.beamProfile || "mitered";
+                            const beamProfileType = params.beamProfile || "recessed_up";
                             
                             if (beamProfileType === "mitered") {
                               cutlist.push({
@@ -3494,7 +3494,7 @@ NOTES
 
                           // Intersection blocks (where interior beams cross)
                           const intersectionBlocks = (actualBoxesPerRow - 1) * (actualNumberOfRows - 1);
-                          const beamProfileType = params.beamProfile || "mitered";
+                          const beamProfileType = params.beamProfile || "recessed_up";
                           
                           // Only add intersection blocks if there are interior beam crossings
                           if (intersectionBlocks > 0) {
