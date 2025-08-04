@@ -3490,43 +3490,49 @@ NOTES
                               const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
                               const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
                               
+                              // Total cross beam assemblies needed: sections per beam × number of cross beams
+                              const totalCrossBeamAssemblies = actualBoxesPerRow * (actualBoxesPerRow - 1);
+                              
                               cutlist.push({
                                 description: `Cross Beam Sides (${crossBeamLength}" length) - Mitered`,
                                 length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: beamDepth,
-                                quantity: (actualBoxesPerRow - 1) * 2,
+                                quantity: totalCrossBeamAssemblies * 2,
                                 material: beamMaterial,
                                 notes: `Side-to-side sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
                               });
                               
                               // Cross beam bottoms (mitered both ends) - optimize for 16' material
                               const bottomPiecesFromStock = Math.floor(192 / beamLength);
-                              const bottomStockNeeded = Math.ceil((actualBoxesPerRow - 1) / bottomPiecesFromStock);
-                              const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
+                              const bottomStockNeeded = Math.ceil(totalCrossBeamAssemblies / bottomPiecesFromStock);
+                              const bottomWaste = (bottomStockNeeded * 192) - (totalCrossBeamAssemblies * beamLength);
                               
                               cutlist.push({
                                 description: `Cross Beam Bottoms (${crossBeamLength}" length) - Mitered`,
                                 length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: beamDepth,
-                                quantity: actualBoxesPerRow - 1,
+                                quantity: totalCrossBeamAssemblies,
                                 material: beamMaterial,
                                 notes: `Side-to-side bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
+                              // Total cross beam assemblies needed: sections per beam × number of cross beams
+                              const totalCrossBeamAssemblies = actualBoxesPerRow * (actualBoxesPerRow - 1);
+                              
                               // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
                               const beamLength = crossBeamLength;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
-                              const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
-                              const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
+                              const sideStockNeeded = Math.ceil((totalCrossBeamAssemblies * 2) / sidePiecesFromStock);
+                              const sideWaste = (sideStockNeeded * 192) - ((totalCrossBeamAssemblies * 2) * beamLength);
                               
                               cutlist.push({
                                 description: `Cross Beam Sides (${crossBeamLength}" length)`,
                                 length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: 0.75,
-                                quantity: (actualBoxesPerRow - 1) * 2,
+                                quantity: totalCrossBeamAssemblies * 2,
                                 material: beamMaterial,
                                 notes: `Side-to-side 3/4" thick sides with 1/4" rabbet for bottom, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
                               });
@@ -3535,46 +3541,49 @@ NOTES
                               const exposedBottomWidth = beamWidth - 1.5; // 6" - (3/4" × 2) = 4.5"
                               const bottomPieceWidth = exposedBottomWidth + 0.5; // 4.5" + (1/4" × 2) = 5"
                               const bottomPiecesFromStock = Math.floor(192 / beamLength);
-                              const bottomStockNeeded = Math.ceil((actualBoxesPerRow - 1) / bottomPiecesFromStock);
-                              const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
+                              const bottomStockNeeded = Math.ceil(totalCrossBeamAssemblies / bottomPiecesFromStock);
+                              const bottomWaste = (bottomStockNeeded * 192) - (totalCrossBeamAssemblies * beamLength);
                               
                               cutlist.push({
                                 description: `Cross Beam Bottoms (${crossBeamLength}" length)`,
                                 length: crossBeamLength,
                                 width: bottomPieceWidth,
                                 thickness: 0.75,
-                                quantity: actualBoxesPerRow - 1,
+                                quantity: totalCrossBeamAssemblies,
                                 material: beamMaterial,
                                 notes: `Side-to-side ${bottomPieceWidth}" wide (rabbeted 1/4" into 3/4" sides), ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
                               });
                             } else if (beamProfileType === "recessed_down") {
+                              // Total cross beam assemblies needed: sections per beam × number of cross beams
+                              const totalCrossBeamAssemblies = actualBoxesPerRow * (actualBoxesPerRow - 1);
+                              
                               // Side pieces - optimize for 16' stock
                               const beamLength = crossBeamLength;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
-                              const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
-                              const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
+                              const sideStockNeeded = Math.ceil((totalCrossBeamAssemblies * 2) / sidePiecesFromStock);
+                              const sideWaste = (sideStockNeeded * 192) - ((totalCrossBeamAssemblies * 2) * beamLength);
                               
                               cutlist.push({
                                 description: `Cross Beam Sides (${crossBeamLength}" length)`,
                                 length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: beamDepth - 0.75,
-                                quantity: (actualBoxesPerRow - 1) * 2,
+                                quantity: totalCrossBeamAssemblies * 2,
                                 material: beamMaterial,
                                 notes: `Side-to-side side pieces, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
                               });
                               
                               // Bottom pieces (extended down) - optimize for 16' stock
                               const bottomPiecesFromStock = Math.floor(192 / beamLength);
-                              const bottomStockNeeded = Math.ceil((actualBoxesPerRow - 1) / bottomPiecesFromStock);
-                              const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
+                              const bottomStockNeeded = Math.ceil(totalCrossBeamAssemblies / bottomPiecesFromStock);
+                              const bottomWaste = (bottomStockNeeded * 192) - (totalCrossBeamAssemblies * beamLength);
                               
                               cutlist.push({
                                 description: `Cross Beam Bottoms (${crossBeamLength}" length)`,
                                 length: crossBeamLength,
                                 width: beamWidth + 0.5,
                                 thickness: 0.75,
-                                quantity: actualBoxesPerRow - 1,
+                                quantity: totalCrossBeamAssemblies,
                                 material: beamMaterial,
                                 notes: `Side-to-side bottom pieces extending down, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
                               });
