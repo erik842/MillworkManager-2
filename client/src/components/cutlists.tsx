@@ -832,6 +832,57 @@ export default function Cutlists() {
                         }
                       }
                       
+                      // Extract parameters from cutlist items for coffered ceilings
+                      if (generatorType === 'coffered_ceilings' && items.length > 0) {
+                        // Parse cutlist name for room dimensions
+                        const nameMatch = cutlist.name.match(/(\d+)["']?\s*x\s*(\d+)["']?/);
+                        if (nameMatch) {
+                          presetParams.roomLength = parseInt(nameMatch[1]);
+                          presetParams.roomWidth = parseInt(nameMatch[2]);
+                        }
+                        
+                        // Extract beam dimensions from items
+                        const mainBeamItem = items.find(item => item.description.includes('Main Beam'));
+                        if (mainBeamItem) {
+                          presetParams.beamWidth = mainBeamItem.width;
+                          presetParams.beamDepth = mainBeamItem.thickness;
+                        }
+                        
+                        // Extract grid configuration from cross beam quantities
+                        const crossBeamItem = items.find(item => item.description.includes('Cross Beam'));
+                        if (crossBeamItem) {
+                          // Calculate boxes per row from cross beam quantity
+                          // Total assemblies = boxesPerRow * (boxesPerRow - 1)
+                          // For 3x3 grid: 3 * 2 = 6 assemblies
+                          const totalAssemblies = crossBeamItem.quantity / 2; // sides are quantity * 2
+                          const boxesPerRow = Math.round((1 + Math.sqrt(1 + 4 * totalAssemblies)) / 2);
+                          presetParams.boxesPerRow = boxesPerRow;
+                          presetParams.numberOfRows = boxesPerRow;
+                        }
+                        
+                        // Extract beam profile from item descriptions
+                        if (items.some(item => item.description.includes('Mitered'))) {
+                          presetParams.beamProfile = 'mitered';
+                        } else if (items.some(item => item.notes?.includes('rabbet'))) {
+                          presetParams.beamProfile = 'recessed_up';
+                        } else {
+                          presetParams.beamProfile = 'recessed_down';
+                        }
+                        
+                        // Extract material from first item
+                        const firstItem = items[0];
+                        if (firstItem.material) {
+                          presetParams.beamMaterial = firstItem.material;
+                        }
+                        
+                        // Check for perimeter beams
+                        const hasPerimeterBeam = items.some(item => 
+                          item.description.includes('Perimeter') || 
+                          item.description.includes('Corner Block')
+                        );
+                        presetParams.includePerimeterBeam = hasPerimeterBeam;
+                      }
+                      
                       setSelectedGenerator(generatorType);
                       setGeneratorParams(presetParams);
                       setShowGenerator(true);
