@@ -3480,8 +3480,8 @@ NOTES
                           if (actualBoxesPerRow > 1) {
                             const beamProfileType = params.beamProfile || "recessed_up";
                             
-                            // Calculate cross beam length: room width minus beam widths
-                            const crossBeamLength = roomWidth - (2 * beamWidth);
+                            // Calculate cross beam length: room width minus beam widths, divided by sections
+                            const crossBeamLength = (roomWidth - (2 * beamWidth)) / actualBoxesPerRow;
                             
                             if (beamProfileType === "mitered") {
                               // Cross beam sides (mitered on one end) - optimize for 16' material
@@ -3581,93 +3581,7 @@ NOTES
                             }
                           }
 
-                          // Intersection blocks (where interior beams cross)
-                          const intersectionBlocks = (actualBoxesPerRow - 1) * (actualNumberOfRows - 1);
-                          const beamProfileType = params.beamProfile || "recessed_up";
-                          
-                          // Only add intersection blocks if there are interior beam crossings
-                          if (intersectionBlocks > 0) {
-                            if (beamProfileType === "mitered") {
-                              // Mitered intersection blocks (4 sides + 1 bottom per intersection)
-                              cutlist.push({
-                                description: "Intersection Block Sides - Mitered",
-                                length: beamWidth,
-                                width: beamWidth,
-                                thickness: beamDepth,
-                                quantity: intersectionBlocks * 4,
-                                material: beamMaterial,
-                                notes: `${beamWidth}" × ${beamWidth}" × ${beamDepth}" side blocks, mitered one end (4 per intersection)`
-                              });
-                              
-                              cutlist.push({
-                                description: "Intersection Block Bottoms - Mitered",
-                                length: beamWidth,
-                                width: beamWidth,
-                                thickness: beamDepth,
-                                quantity: intersectionBlocks,
-                                material: beamMaterial,
-                                notes: `${beamWidth}" × ${beamWidth}" × ${beamDepth}" bottom blocks, mitered both ends`
-                              });
-                            } else if (beamProfileType === "recessed_up") {
-                              // Side intersection blocks (3/4" thick with rabbets)
-                              cutlist.push({
-                                description: "Intersection Blocks - Sides",
-                                length: beamWidth,
-                                width: beamWidth,
-                                thickness: 0.75,
-                                quantity: intersectionBlocks * 4,
-                                material: beamMaterial,
-                                notes: `${beamWidth}" × ${beamWidth}" × 3/4" side blocks with 1/4" rabbets (4 per intersection)`
-                              });
-                              // Bottom intersection pieces (rabbeted)
-                              const exposedBottomWidth = beamWidth - 1.5; // 6" - (3/4" × 2) = 4.5"
-                              const bottomPieceWidth = exposedBottomWidth + 0.5; // 4.5" + (1/4" × 2) = 5"
-                              cutlist.push({
-                                description: "Intersection Blocks - Bottoms",
-                                length: bottomPieceWidth,
-                                width: bottomPieceWidth,
-                                thickness: 0.75,
-                                quantity: intersectionBlocks,
-                                material: beamMaterial,
-                                notes: `${bottomPieceWidth}" × ${bottomPieceWidth}" bottom pieces rabbeted 1/4" into sides`
-                              });
-                            } else if (beamProfileType === "recessed_down") {
-                              // Side intersection blocks (shorter for extended bottom)
-                              cutlist.push({
-                                description: "Intersection Blocks - Sides",
-                                length: beamWidth,
-                                width: beamWidth,
-                                thickness: beamDepth - 0.75,
-                                quantity: intersectionBlocks,
-                                material: beamMaterial,
-                                notes: `Side height blocks for extended bottom intersections`
-                              });
-                              // Extended bottom intersection pieces
-                              cutlist.push({
-                                description: "Intersection Blocks - Bottoms",
-                                length: beamWidth + 0.5,
-                                width: beamWidth + 0.5,
-                                thickness: 0.75,
-                                quantity: intersectionBlocks,
-                                material: beamMaterial,
-                                notes: `Extended bottom pieces for intersections`
-                              });
-                            }
-                          }
 
-                          // Coffer panels (recessed areas) - optimized for material usage
-                          const cofferLength = boxHeight; // Front to back dimension
-                          const cofferWidth = boxWidth;   // Side to side dimension
-                          
-                          cutlist.push({
-                            description: `Coffer Bottom Panels`,
-                            length: cofferLength,
-                            width: cofferWidth,
-                            thickness: "1/2",
-                            quantity: totalBoxes,
-                            material: panelMaterial,
-                            notes: `${cofferWidth.toFixed(1)}" × ${cofferLength.toFixed(1)}" recessed panels - Front to Back: ${cofferLength.toFixed(1)}", Side to Side: ${cofferWidth.toFixed(1)}"`
-                          });
 
                           // Perimeter beam (optional)
                           if (includePerimeterBeam === true) {
