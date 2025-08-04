@@ -4281,6 +4281,10 @@ NOTES
                           await apiRequest("POST", `/api/cutlists/${cutlist.id}/items`, {
                             ...item,
                             cutlistId: cutlist.id,
+                            // Ensure all dimensions are strings for decimal schema validation
+                            length: typeof item.length === 'number' ? item.length.toString() : item.length || "0",
+                            width: typeof item.width === 'number' ? item.width.toString() : item.width || "0", 
+                            thickness: typeof item.thickness === 'number' ? item.thickness.toString() : item.thickness || "3/4",
                           });
                         }
 
