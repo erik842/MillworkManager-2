@@ -1504,6 +1504,30 @@ export default function Cutlists() {
                         />
                       </div>
                     </div>
+                    
+                    {/* Beam Construction Profile */}
+                    <div>
+                      <Label>Beam Construction Profile</Label>
+                      <Select 
+                        value={generatorParams.beamProfile || "mitered"} 
+                        onValueChange={(value) => setGeneratorParams(prev => ({...prev, beamProfile: value}))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select beam profile" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="mitered">Mitered Joints (traditional)</SelectItem>
+                          <SelectItem value="recessed_up">Bottom Recessed Up 1/4" from Sides</SelectItem>
+                          <SelectItem value="recessed_down">Bottom Recessed Down from Sides</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {generatorParams.beamProfile === "mitered" && "Traditional mitered beam joints at intersections"}
+                        {generatorParams.beamProfile === "recessed_up" && "Bottom beam piece recessed up 1/4\" from side pieces for shadow lines"}
+                        {generatorParams.beamProfile === "recessed_down" && "Bottom beam piece extends down below side pieces for layered look"}
+                      </p>
+                    </div>
+                    
                     <div className="space-y-3">
                       <div className="flex items-center space-x-2">
                         <Checkbox 
@@ -1797,6 +1821,12 @@ export default function Cutlists() {
                                 <div>Grid: {boxesPerRow} × {numberOfRows} = {boxesPerRow * numberOfRows} boxes</div>
                                 <div>Box Size: {boxWidth.toFixed(1)}" × {boxHeight.toFixed(1)}"</div>
                                 <div>Room: {roomLength}" × {roomWidth}"</div>
+                                <div>Beam Profile: {
+                                  generatorParams.beamProfile === "mitered" ? "Mitered Joints" :
+                                  generatorParams.beamProfile === "recessed_up" ? "Bottom Recessed Up 1/4\"" :
+                                  generatorParams.beamProfile === "recessed_down" ? "Bottom Recessed Down" :
+                                  "Mitered Joints"
+                                }</div>
                                 {generatorParams.includePerimeterBeam === true && (
                                   <div>
                                     Perimeter: {generatorParams.perimeterBeamType === "half" ? "Half Width" : 
@@ -3346,43 +3376,181 @@ NOTES
 
                           // Main beams (running length-wise) - interior beams only
                           if (actualNumberOfRows > 1) {
-                            cutlist.push({
-                              description: `Main Beams (${roomLength}" length)`,
-                              length: roomLength,
-                              width: beamWidth,
-                              thickness: beamDepth,
-                              quantity: actualNumberOfRows - 1,
-                              material: beamMaterial,
-                              notes: `Interior beams, Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxHeight + beamWidth).toFixed(1)}" o.c.`
-                            });
+                            const beamProfileType = params.beamProfile || "mitered";
+                            
+                            if (beamProfileType === "mitered") {
+                              cutlist.push({
+                                description: `Main Beams (${roomLength}" length) - Mitered`,
+                                length: roomLength,
+                                width: beamWidth,
+                                thickness: beamDepth,
+                                quantity: actualNumberOfRows - 1,
+                                material: beamMaterial,
+                                notes: `Interior beams with mitered joints, Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}`
+                              });
+                            } else if (beamProfileType === "recessed_up") {
+                              // Side pieces
+                              cutlist.push({
+                                description: `Main Beam Sides (${roomLength}" length)`,
+                                length: roomLength,
+                                width: beamWidth,
+                                thickness: beamDepth - 0.25,
+                                quantity: (actualNumberOfRows - 1) * 2,
+                                material: beamMaterial,
+                                notes: `Side pieces for recessed bottom construction`
+                              });
+                              // Bottom pieces (recessed up 1/4")
+                              cutlist.push({
+                                description: `Main Beam Bottoms (${roomLength}" length)`,
+                                length: roomLength,
+                                width: beamWidth - 0.5,
+                                thickness: 0.75,
+                                quantity: actualNumberOfRows - 1,
+                                material: beamMaterial,
+                                notes: `Bottom pieces recessed up 1/4" from sides`
+                              });
+                            } else if (beamProfileType === "recessed_down") {
+                              // Side pieces
+                              cutlist.push({
+                                description: `Main Beam Sides (${roomLength}" length)`,
+                                length: roomLength,
+                                width: beamWidth,
+                                thickness: beamDepth - 0.75,
+                                quantity: (actualNumberOfRows - 1) * 2,
+                                material: beamMaterial,
+                                notes: `Side pieces for extended bottom construction`
+                              });
+                              // Bottom pieces (extended down)
+                              cutlist.push({
+                                description: `Main Beam Bottoms (${roomLength}" length)`,
+                                length: roomLength,
+                                width: beamWidth + 0.5,
+                                thickness: 0.75,
+                                quantity: actualNumberOfRows - 1,
+                                material: beamMaterial,
+                                notes: `Bottom pieces extending down below sides`
+                              });
+                            }
                           }
 
                           // Cross beams (running width-wise) - interior beams only
                           if (actualBoxesPerRow > 1) {
-                            cutlist.push({
-                              description: `Cross Beams (${roomWidth}" length)`,
-                              length: roomWidth,
-                              width: beamWidth,
-                              thickness: beamDepth,
-                              quantity: actualBoxesPerRow - 1,
-                              material: beamMaterial,
-                              notes: `Interior beams, Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}, Beam spacing: ${(boxWidth + beamWidth).toFixed(1)}" o.c.`
-                            });
+                            const beamProfileType = params.beamProfile || "mitered";
+                            
+                            if (beamProfileType === "mitered") {
+                              cutlist.push({
+                                description: `Cross Beams (${roomWidth}" length) - Mitered`,
+                                length: roomWidth,
+                                width: beamWidth,
+                                thickness: beamDepth,
+                                quantity: actualBoxesPerRow - 1,
+                                material: beamMaterial,
+                                notes: `Interior beams with mitered joints, Grid: ${actualBoxesPerRow} × ${actualNumberOfRows}`
+                              });
+                            } else if (beamProfileType === "recessed_up") {
+                              // Side pieces
+                              cutlist.push({
+                                description: `Cross Beam Sides (${roomWidth}" length)`,
+                                length: roomWidth,
+                                width: beamWidth,
+                                thickness: beamDepth - 0.25,
+                                quantity: (actualBoxesPerRow - 1) * 2,
+                                material: beamMaterial,
+                                notes: `Side pieces for recessed bottom construction`
+                              });
+                              // Bottom pieces (recessed up 1/4")
+                              cutlist.push({
+                                description: `Cross Beam Bottoms (${roomWidth}" length)`,
+                                length: roomWidth,
+                                width: beamWidth - 0.5,
+                                thickness: 0.75,
+                                quantity: actualBoxesPerRow - 1,
+                                material: beamMaterial,
+                                notes: `Bottom pieces recessed up 1/4" from sides`
+                              });
+                            } else if (beamProfileType === "recessed_down") {
+                              // Side pieces
+                              cutlist.push({
+                                description: `Cross Beam Sides (${roomWidth}" length)`,
+                                length: roomWidth,
+                                width: beamWidth,
+                                thickness: beamDepth - 0.75,
+                                quantity: (actualBoxesPerRow - 1) * 2,
+                                material: beamMaterial,
+                                notes: `Side pieces for extended bottom construction`
+                              });
+                              // Bottom pieces (extended down)
+                              cutlist.push({
+                                description: `Cross Beam Bottoms (${roomWidth}" length)`,
+                                length: roomWidth,
+                                width: beamWidth + 0.5,
+                                thickness: 0.75,
+                                quantity: actualBoxesPerRow - 1,
+                                material: beamMaterial,
+                                notes: `Bottom pieces extending down below sides`
+                              });
+                            }
                           }
 
                           // Intersection blocks (where interior beams cross)
                           const intersectionBlocks = (actualBoxesPerRow - 1) * (actualNumberOfRows - 1);
+                          const beamProfileType = params.beamProfile || "mitered";
+                          
                           // Only add intersection blocks if there are interior beam crossings
                           if (intersectionBlocks > 0) {
-                            cutlist.push({
-                              description: "Beam Intersection Blocks",
-                              length: beamWidth,
-                              width: beamWidth,
-                              thickness: beamDepth,
-                              quantity: intersectionBlocks,
-                              material: beamMaterial,
-                              notes: `Blocks for interior beam intersections`
-                            });
+                            if (beamProfileType === "mitered") {
+                              cutlist.push({
+                                description: "Beam Intersection Blocks",
+                                length: beamWidth,
+                                width: beamWidth,
+                                thickness: beamDepth,
+                                quantity: intersectionBlocks,
+                                material: beamMaterial,
+                                notes: `Blocks for mitered beam intersections`
+                              });
+                            } else if (beamProfileType === "recessed_up") {
+                              // Side intersection blocks (taller for recessed construction)
+                              cutlist.push({
+                                description: "Intersection Blocks - Sides",
+                                length: beamWidth,
+                                width: beamWidth,
+                                thickness: beamDepth - 0.25,
+                                quantity: intersectionBlocks,
+                                material: beamMaterial,
+                                notes: `Side height blocks for recessed bottom intersections`
+                              });
+                              // Bottom intersection pieces
+                              cutlist.push({
+                                description: "Intersection Blocks - Bottoms",
+                                length: beamWidth - 0.5,
+                                width: beamWidth - 0.5,
+                                thickness: 0.75,
+                                quantity: intersectionBlocks,
+                                material: beamMaterial,
+                                notes: `Bottom pieces for recessed intersections`
+                              });
+                            } else if (beamProfileType === "recessed_down") {
+                              // Side intersection blocks (shorter for extended bottom)
+                              cutlist.push({
+                                description: "Intersection Blocks - Sides",
+                                length: beamWidth,
+                                width: beamWidth,
+                                thickness: beamDepth - 0.75,
+                                quantity: intersectionBlocks,
+                                material: beamMaterial,
+                                notes: `Side height blocks for extended bottom intersections`
+                              });
+                              // Extended bottom intersection pieces
+                              cutlist.push({
+                                description: "Intersection Blocks - Bottoms",
+                                length: beamWidth + 0.5,
+                                width: beamWidth + 0.5,
+                                thickness: 0.75,
+                                quantity: intersectionBlocks,
+                                material: beamMaterial,
+                                notes: `Extended bottom pieces for intersections`
+                              });
+                            }
                           }
 
                           // Coffer panels (recessed areas)
