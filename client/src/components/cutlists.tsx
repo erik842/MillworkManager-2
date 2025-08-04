@@ -3480,16 +3480,19 @@ NOTES
                           if (actualBoxesPerRow > 1) {
                             const beamProfileType = params.beamProfile || "recessed_up";
                             
+                            // Calculate cross beam length: room width minus beam widths
+                            const crossBeamLength = roomWidth - (2 * beamWidth);
+                            
                             if (beamProfileType === "mitered") {
                               // Cross beam sides (mitered on one end) - optimize for 16' material
-                              const beamLength = roomWidth;
+                              const beamLength = crossBeamLength;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
                               const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
                               const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Sides (${roomWidth}" length) - Mitered`,
-                                length: roomWidth,
+                                description: `Cross Beam Sides (${crossBeamLength}" length) - Mitered`,
+                                length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: beamDepth,
                                 quantity: (actualBoxesPerRow - 1) * 2,
@@ -3503,8 +3506,8 @@ NOTES
                               const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Bottoms (${roomWidth}" length) - Mitered`,
-                                length: roomWidth,
+                                description: `Cross Beam Bottoms (${crossBeamLength}" length) - Mitered`,
+                                length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: beamDepth,
                                 quantity: actualBoxesPerRow - 1,
@@ -3513,14 +3516,14 @@ NOTES
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
-                              const beamLength = roomWidth;
+                              const beamLength = crossBeamLength;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
                               const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
                               const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Sides (${roomWidth}" length)`,
-                                length: roomWidth,
+                                description: `Cross Beam Sides (${crossBeamLength}" length)`,
+                                length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: 0.75,
                                 quantity: (actualBoxesPerRow - 1) * 2,
@@ -3536,8 +3539,8 @@ NOTES
                               const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Bottoms (${roomWidth}" length)`,
-                                length: roomWidth,
+                                description: `Cross Beam Bottoms (${crossBeamLength}" length)`,
+                                length: crossBeamLength,
                                 width: bottomPieceWidth,
                                 thickness: 0.75,
                                 quantity: actualBoxesPerRow - 1,
@@ -3546,14 +3549,14 @@ NOTES
                               });
                             } else if (beamProfileType === "recessed_down") {
                               // Side pieces - optimize for 16' stock
-                              const beamLength = roomWidth;
+                              const beamLength = crossBeamLength;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
                               const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
                               const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Sides (${roomWidth}" length)`,
-                                length: roomWidth,
+                                description: `Cross Beam Sides (${crossBeamLength}" length)`,
+                                length: crossBeamLength,
                                 width: beamWidth,
                                 thickness: beamDepth - 0.75,
                                 quantity: (actualBoxesPerRow - 1) * 2,
@@ -3567,8 +3570,8 @@ NOTES
                               const bottomWaste = (bottomStockNeeded * 192) - ((actualBoxesPerRow - 1) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Bottoms (${roomWidth}" length)`,
-                                length: roomWidth,
+                                description: `Cross Beam Bottoms (${crossBeamLength}" length)`,
+                                length: crossBeamLength,
                                 width: beamWidth + 0.5,
                                 thickness: 0.75,
                                 quantity: actualBoxesPerRow - 1,
