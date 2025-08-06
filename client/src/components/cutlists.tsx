@@ -839,25 +839,31 @@ export default function Cutlists() {
                         if (nameMatch) {
                           presetParams.roomLength = parseInt(nameMatch[1]);
                           presetParams.roomWidth = parseInt(nameMatch[2]);
+                          presetParams.roomLengthInput = nameMatch[1];
+                          presetParams.roomWidthInput = nameMatch[2];
                         }
                         
                         // Extract beam dimensions from items
-                        const mainBeamItem = items.find(item => item.description.includes('Main Beam'));
+                        const mainBeamItem = items.find(item => item.description.includes('Main Beam') || item.description.includes('Beam -'));
                         if (mainBeamItem) {
-                          presetParams.beamWidth = mainBeamItem.width;
-                          presetParams.beamDepth = mainBeamItem.thickness;
+                          const width = typeof mainBeamItem.width === 'string' ? parseFractionalInput(mainBeamItem.width) : parseFloat(mainBeamItem.width) || 0;
+                          const depth = typeof mainBeamItem.thickness === 'string' ? parseFractionalInput(mainBeamItem.thickness) : parseFloat(mainBeamItem.thickness) || 0;
+                          presetParams.beamWidth = width;
+                          presetParams.beamDepth = depth;
+                          presetParams.beamWidthInput = formatDimensionDisplay(width);
+                          presetParams.beamDepthInput = formatDimensionDisplay(depth);
                         }
                         
                         // Extract grid configuration from cross beam quantities
                         const crossBeamItem = items.find(item => item.description.includes('Cross Beam'));
                         if (crossBeamItem) {
                           // Calculate boxes per row from cross beam quantity
-                          // Total assemblies = boxesPerRow * (boxesPerRow - 1)
-                          // For 3x3 grid: 3 * 2 = 6 assemblies
                           const totalAssemblies = crossBeamItem.quantity / 2; // sides are quantity * 2
                           const boxesPerRow = Math.round((1 + Math.sqrt(1 + 4 * totalAssemblies)) / 2);
                           presetParams.boxesPerRow = boxesPerRow;
                           presetParams.numberOfRows = boxesPerRow;
+                          presetParams.totalBoxes = boxesPerRow * boxesPerRow;
+                          presetParams.layoutType = "square";
                         }
                         
                         // Extract beam profile from item descriptions
@@ -869,13 +875,10 @@ export default function Cutlists() {
                           presetParams.beamProfile = 'recessed_down';
                         }
                         
-                        // Extract material from first item notes
+                        // Extract material from first item
                         const firstItem = items[0];
-                        if (firstItem.notes) {
-                          const materialMatch = firstItem.notes.match(/material[:\s]+([^\-,\n]+)/i);
-                          if (materialMatch) {
-                            presetParams.beamMaterial = materialMatch[1].trim();
-                          }
+                        if (firstItem?.material) {
+                          presetParams.beamMaterial = firstItem.material;
                         }
                         
                         // Check for perimeter beams
@@ -884,6 +887,63 @@ export default function Cutlists() {
                           item.description.includes('Corner Block')
                         );
                         presetParams.includePerimeterBeam = hasPerimeterBeam;
+                        
+                        // Extract perimeter beam dimensions if they exist
+                        const perimeterBeamItem = items.find(item => item.description.includes('Perimeter Beam'));
+                        if (perimeterBeamItem) {
+                          const perimWidth = typeof perimeterBeamItem.width === 'string' ? parseFractionalInput(perimeterBeamItem.width) : parseFloat(perimeterBeamItem.width) || presetParams.beamWidth;
+                          const perimDepth = typeof perimeterBeamItem.thickness === 'string' ? parseFractionalInput(perimeterBeamItem.thickness) : parseFloat(perimeterBeamItem.thickness) || presetParams.beamDepth;
+                          presetParams.perimeterBeamWidth = perimWidth;
+                          presetParams.perimeterBeamDepth = perimDepth;
+                          presetParams.perimeterBeamWidthInput = formatDimensionDisplay(perimWidth);
+                          presetParams.perimeterBeamDepthInput = formatDimensionDisplay(perimDepth);
+                        }
+                      }
+                      
+                      // Extract parameters from cutlist items for closets
+                      if (generatorType === 'closets' && items.length > 0) {
+                        // Extract closet parameters from items
+                        const sideItem = items.find(item => item.description.includes('Left/Right Sides'));
+                        if (sideItem) {
+                          const height = typeof sideItem.length === 'string' ? parseFractionalInput(sideItem.length) : parseFloat(sideItem.length) || 0;
+                          const depth = typeof sideItem.width === 'string' ? parseFractionalInput(sideItem.width) : parseFloat(sideItem.width) || 0;
+                          presetParams.closetHeight = height;
+                          presetParams.closetDepth = depth;
+                          presetParams.closetHeightInput = formatDimensionDisplay(height);
+                          presetParams.closetDepthInput = formatDimensionDisplay(depth);
+                        }
+                        
+                        const topBottomItem = items.find(item => item.description.includes('Top/Bottom'));
+                        if (topBottomItem) {
+                          const adjustedWidth = typeof topBottomItem.length === 'string' ? parseFractionalInput(topBottomItem.length) : parseFloat(topBottomItem.length) || 0;
+                          // Add back the side thickness to get original width
+                          const thickness = 0.75; // Default thickness
+                          const width = adjustedWidth + (2 * thickness);
+                          presetParams.closetWidth = width;
+                          presetParams.closetWidthInput = formatDimensionDisplay(width);
+                        }
+                        
+                        // Determine closet type
+                        const hasShelf = items.some(item => item.description.includes('Shelf'));
+                        const hasPole = items.some(item => item.description.includes('Pole'));
+                        presetParams.closetType = hasPole ? "shelf_and_pole" : "linen_closet";
+                        
+                        // Count shelves
+                        const shelfItems = items.filter(item => item.description.includes('Shelf') && !item.description.includes('Top Shelf'));
+                        presetParams.shelfCount = shelfItems.length;
+                        
+                        // Extract materials
+                        const firstItem = items[0];
+                        if (firstItem?.material) {
+                          presetParams.material = firstItem.material;
+                        }
+                        
+                        // Count closets
+                        const closetNumbers = items.map(item => {
+                          const match = item.description.match(/Closet (\d+)/);
+                          return match ? parseInt(match[1]) : 1;
+                        });
+                        presetParams.closetCount = Math.max(...closetNumbers, 1);
                       }
                       
                       setSelectedGenerator(generatorType);
@@ -910,7 +970,7 @@ export default function Cutlists() {
             <DialogTitle>Intelligent Cutlist Generator</DialogTitle>
           </DialogHeader>
 
-          <Tabs defaultValue="select" className="w-full">
+          <Tabs defaultValue={selectedGenerator ? "configure" : "select"} className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="select">Select Type</TabsTrigger>
               <TabsTrigger value="configure" disabled={!selectedGenerator}>Configure & Generate</TabsTrigger>
