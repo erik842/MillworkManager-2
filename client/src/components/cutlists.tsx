@@ -2224,21 +2224,24 @@ export default function Cutlists() {
                                       horizontalBeamCenters.push(crossBeamCenter);
                                     }
                                     
-                                    // Use cross beam center closest to display area center for joint
-                                    const displayCenter = displayHeight / 2;
+                                    // Force same selection as shop copy - choose cross beam closest to room center
+                                    // Convert display positions back to room coordinates for proper comparison
+                                    const roomBeamCenters = horizontalBeamCenters.map(displayPos => displayPos / scale);
+                                    const roomCenter = roomWidth / 2;
                                     let closestIndex = 0;
-                                    let closestDistance = Math.abs(horizontalBeamCenters[0] - displayCenter);
-                                    for (let k = 1; k < horizontalBeamCenters.length; k++) {
-                                      const distance = Math.abs(horizontalBeamCenters[k] - displayCenter);
+                                    let closestDistance = Math.abs(roomBeamCenters[0] - roomCenter);
+                                    for (let k = 1; k < roomBeamCenters.length; k++) {
+                                      const distance = Math.abs(roomBeamCenters[k] - roomCenter);
                                       if (distance < closestDistance) {
                                         closestDistance = distance;
                                         closestIndex = k;
                                       }
                                     }
                                     seamLocation = horizontalBeamCenters[closestIndex];
-                                    console.log('Config preview VERTICAL MAIN beam joint:', {
+                                    console.log('Config preview VERTICAL MAIN beam joint (FIXED TO MATCH SHOP):', {
                                       displayBoxHeight, displayBeamWidth, numberOfRows, beamWidth,
-                                      horizontalBeamCenters, displayCenter, seamLocation, closestIndex
+                                      horizontalBeamCenters, roomBeamCenters, roomCenter, seamLocation, closestIndex,
+                                      roomDistances: roomBeamCenters.map(center => Math.abs(center - roomCenter))
                                     });
                                   }
                                   
