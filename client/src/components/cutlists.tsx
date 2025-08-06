@@ -869,10 +869,13 @@ export default function Cutlists() {
                           presetParams.beamProfile = 'recessed_down';
                         }
                         
-                        // Extract material from first item
+                        // Extract material from first item notes
                         const firstItem = items[0];
-                        if (firstItem.material) {
-                          presetParams.beamMaterial = firstItem.material;
+                        if (firstItem.notes) {
+                          const materialMatch = firstItem.notes.match(/material[:\s]+([^\-,\n]+)/i);
+                          if (materialMatch) {
+                            presetParams.beamMaterial = materialMatch[1].trim();
+                          }
                         }
                         
                         // Check for perimeter beams
@@ -1410,21 +1413,33 @@ export default function Cutlists() {
                     <h4 className="font-medium">Room Dimensions</h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label>Room Length (inches) *</Label>
+                        <Label>Room Length (inches) * <span className="text-xs text-gray-500">(accepts fractions: 150, 12 6, 10 3/4)</span></Label>
                         <Input 
-                          type="number" 
-                          value={generatorParams.roomLength || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, roomLength: parseFloat(e.target.value)}))}
-                          placeholder="e.g., 180"
+                          value={generatorParams.roomLengthInput || formatDimensionDisplay(generatorParams.roomLength || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              roomLengthInput: e.target.value,
+                              roomLength: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 180, 15 0, 12 6"
                         />
                       </div>
                       <div>
-                        <Label>Room Width (inches) *</Label>
+                        <Label>Room Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 150, 12 6, 10 3/4)</span></Label>
                         <Input 
-                          type="number" 
-                          value={generatorParams.roomWidth || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, roomWidth: parseFloat(e.target.value)}))}
-                          placeholder="e.g., 180"
+                          value={generatorParams.roomWidthInput || formatDimensionDisplay(generatorParams.roomWidth || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              roomWidthInput: e.target.value,
+                              roomWidth: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 180, 15 0, 12 6"
                         />
                       </div>
                     </div>
@@ -1517,23 +1532,33 @@ export default function Cutlists() {
                     <h4 className="font-medium">Beam Specifications</h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label>Beam Width (inches) *</Label>
+                        <Label>Beam Width (inches) * <span className="text-xs text-gray-500">(accepts fractions: 6, 5 1/2, 4 3/4)</span></Label>
                         <Input 
-                          type="number" 
-                          step="0.25"
-                          value={generatorParams.beamWidth || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, beamWidth: parseFloat(e.target.value)}))}
-                          placeholder="e.g., 6"
+                          value={generatorParams.beamWidthInput || formatDimensionDisplay(generatorParams.beamWidth || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              beamWidthInput: e.target.value,
+                              beamWidth: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 6, 5 1/2, 4 3/4"
                         />
                       </div>
                       <div>
-                        <Label>Beam Depth (inches) *</Label>
+                        <Label>Beam Depth (inches) * <span className="text-xs text-gray-500">(accepts fractions: 4, 3 1/2, 2 1/4)</span></Label>
                         <Input 
-                          type="number" 
-                          step="0.25"
-                          value={generatorParams.beamDepth || ""} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, beamDepth: parseFloat(e.target.value)}))}
-                          placeholder="e.g., 4"
+                          value={generatorParams.beamDepthInput || formatDimensionDisplay(generatorParams.beamDepth || 0)} 
+                          onChange={(e) => {
+                            const parsed = parseFractionalInput(e.target.value);
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              beamDepthInput: e.target.value,
+                              beamDepth: parsed
+                            }));
+                          }}
+                          placeholder="e.g., 4, 3 1/2, 2 1/4"
                         />
                       </div>
                     </div>
@@ -1611,23 +1636,33 @@ export default function Cutlists() {
                           {generatorParams.perimeterBeamType === "custom" && (
                             <div className="grid grid-cols-2 gap-2">
                               <div>
-                                <Label>Perimeter Beam Width (inches)</Label>
+                                <Label>Perimeter Beam Width (inches) <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
                                 <Input 
-                                  type="number" 
-                                  step="0.25"
-                                  value={generatorParams.perimeterBeamWidth || ""} 
-                                  onChange={(e) => setGeneratorParams(prev => ({...prev, perimeterBeamWidth: parseFloat(e.target.value)}))}
-                                  placeholder="e.g., 3"
+                                  value={generatorParams.perimeterBeamWidthInput || formatDimensionDisplay(generatorParams.perimeterBeamWidth || 0)} 
+                                  onChange={(e) => {
+                                    const parsed = parseFractionalInput(e.target.value);
+                                    setGeneratorParams(prev => ({
+                                      ...prev, 
+                                      perimeterBeamWidthInput: e.target.value,
+                                      perimeterBeamWidth: parsed
+                                    }));
+                                  }}
+                                  placeholder="e.g., 3, 2 1/2, 3 3/4"
                                 />
                               </div>
                               <div>
-                                <Label>Perimeter Beam Depth (inches)</Label>
+                                <Label>Perimeter Beam Depth (inches) <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
                                 <Input 
-                                  type="number" 
-                                  step="0.25"
-                                  value={generatorParams.perimeterBeamDepth || ""} 
-                                  onChange={(e) => setGeneratorParams(prev => ({...prev, perimeterBeamDepth: parseFloat(e.target.value)}))}
-                                  placeholder="e.g., 4"
+                                  value={generatorParams.perimeterBeamDepthInput || formatDimensionDisplay(generatorParams.perimeterBeamDepth || 0)} 
+                                  onChange={(e) => {
+                                    const parsed = parseFractionalInput(e.target.value);
+                                    setGeneratorParams(prev => ({
+                                      ...prev, 
+                                      perimeterBeamDepthInput: e.target.value,
+                                      perimeterBeamDepth: parsed
+                                    }));
+                                  }}
+                                  placeholder="e.g., 4, 3 1/2, 2 3/4"
                                 />
                               </div>
                             </div>
@@ -3437,13 +3472,13 @@ NOTES
                               const sideWaste = (sideStockNeeded * 192) - (((actualNumberOfRows - 1) * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Main Beam Sides (${roomLength}" length) - Mitered`,
-                                length: roomLength,
-                                width: beamWidth,
-                                thickness: beamDepth,
+                                description: `Main Beam Sides (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(roomLength),
+                                width: formatDimensionDisplay(beamWidth),
+                                thickness: formatDimensionDisplay(beamDepth),
                                 quantity: (actualNumberOfRows - 1) * 2,
                                 material: beamMaterial,
-                                notes: `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                                notes: `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Main beam bottoms (mitered both ends) - optimize for 16' material
@@ -3452,13 +3487,13 @@ NOTES
                               const bottomWaste = (bottomStockNeeded * 192) - ((actualNumberOfRows - 1) * beamLength);
                               
                               cutlist.push({
-                                description: `Main Beam Bottoms (${roomLength}" length) - Mitered`,
-                                length: roomLength,
-                                width: beamWidth,
-                                thickness: beamDepth,
+                                description: `Main Beam Bottoms (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(roomLength),
+                                width: formatDimensionDisplay(beamWidth),
+                                thickness: formatDimensionDisplay(beamDepth),
                                 quantity: actualNumberOfRows - 1,
                                 material: beamMaterial,
-                                notes: `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
+                                notes: `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
@@ -3545,13 +3580,13 @@ NOTES
                               const totalCrossBeamAssemblies = actualBoxesPerRow * (actualBoxesPerRow - 1);
                               
                               cutlist.push({
-                                description: `Cross Beam Sides (${crossBeamLength}" length) - Mitered`,
-                                length: crossBeamLength,
-                                width: beamWidth,
-                                thickness: beamDepth,
+                                description: `Cross Beam Sides (${formatDimensionDisplay(crossBeamLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(crossBeamLength),
+                                width: formatDimensionDisplay(beamWidth),
+                                thickness: formatDimensionDisplay(beamDepth),
                                 quantity: totalCrossBeamAssemblies * 2,
                                 material: beamMaterial,
-                                notes: `Side-to-side sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                                notes: `Side-to-side sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Cross beam bottoms (mitered both ends) - optimize for 16' material
@@ -3560,13 +3595,13 @@ NOTES
                               const bottomWaste = (bottomStockNeeded * 192) - (totalCrossBeamAssemblies * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Bottoms (${crossBeamLength}" length) - Mitered`,
-                                length: crossBeamLength,
-                                width: beamWidth,
-                                thickness: beamDepth,
+                                description: `Cross Beam Bottoms (${formatDimensionDisplay(crossBeamLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(crossBeamLength),
+                                width: formatDimensionDisplay(beamWidth),
+                                thickness: formatDimensionDisplay(beamDepth),
                                 quantity: totalCrossBeamAssemblies,
                                 material: beamMaterial,
-                                notes: `Side-to-side bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
+                                notes: `Side-to-side bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Total cross beam assemblies needed: sections per beam × number of cross beams
