@@ -712,33 +712,46 @@ export default function Cutlists() {
                         
                         // If no stored config, try to infer from cutlist items
                         if (!config.roomLength && items.length > 0) {
+                          console.log('DEBUG - Analyzing cutlist items for parameter extraction:', 
+                            items.map(item => ({ description: item.description, length: item.length, width: item.width, quantity: item.quantity }))
+                          );
+                          
                           // Look for main beam items to determine room length
                           const mainBeamItems = items.filter(item => 
-                            item.description && item.description.toLowerCase().includes('main beam') || 
-                            item.description && item.description.toLowerCase().includes('vertical beam')
+                            item.description && (
+                              item.description.toLowerCase().includes('main beam') || 
+                              item.description.toLowerCase().includes('vertical beam')
+                            )
                           );
                           if (mainBeamItems.length > 0) {
                             const mainBeam = mainBeamItems[0];
                             roomLength = parseFractionalInput(mainBeam.length) || 200;
+                            console.log('DEBUG - Extracted room length from main beam:', mainBeam.description, mainBeam.length, '→', roomLength);
                           }
                           
                           // Look for cross beam items to determine room width
                           const crossBeamItems = items.filter(item => 
-                            item.description && item.description.toLowerCase().includes('cross beam') || 
-                            item.description && item.description.toLowerCase().includes('horizontal beam')
+                            item.description && (
+                              item.description.toLowerCase().includes('cross beam') || 
+                              item.description.toLowerCase().includes('horizontal beam')
+                            )
                           );
                           if (crossBeamItems.length > 0) {
                             const crossBeam = crossBeamItems[0];
                             roomWidth = parseFractionalInput(crossBeam.length) || 200;
+                            console.log('DEBUG - Extracted room width from cross beam:', crossBeam.description, crossBeam.length, '→', roomWidth);
                           }
                           
                           // Look for coffer box items to determine total boxes
                           const cofferBoxItems = items.filter(item => 
-                            item.description && item.description.toLowerCase().includes('coffer box') || 
-                            item.description && item.description.toLowerCase().includes('panel')
+                            item.description && (
+                              item.description.toLowerCase().includes('coffer box') || 
+                              item.description.toLowerCase().includes('panel')
+                            )
                           );
                           if (cofferBoxItems.length > 0) {
                             totalBoxes = cofferBoxItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
+                            console.log('DEBUG - Extracted total boxes from coffer items:', totalBoxes);
                           }
                         }
                         
