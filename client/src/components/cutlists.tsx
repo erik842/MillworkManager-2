@@ -710,39 +710,43 @@ export default function Cutlists() {
                         let beamWidth = config.beamWidth || 6;
                         let totalBoxes = config.totalBoxes || 9;
                         
-                        // If no stored config, try to infer from cutlist items
+                        // For existing cutlists, we can't reliably extract room dimensions from beam pieces
+                        // Instead, let's provide a manual input option or use reasonable defaults
                         if (!config.roomLength && items.length > 0) {
-                          console.log('DEBUG - Analyzing cutlist items for parameter extraction:', 
+                          console.log('DEBUG - No stored configuration found. Using reasonable defaults based on beam pieces.');
+                          console.log('DEBUG - Cutlist items found:', 
                             items.map(item => ({ description: item.description, length: item.length, width: item.width, quantity: item.quantity }))
                           );
                           
-                          // Look for main beam items to determine room length
-                          const mainBeamItems = items.filter(item => 
-                            item.description && (
-                              item.description.toLowerCase().includes('main beam') || 
-                              item.description.toLowerCase().includes('vertical beam')
-                            )
-                          );
-                          if (mainBeamItems.length > 0) {
-                            const mainBeam = mainBeamItems[0];
-                            roomLength = parseFractionalInput(mainBeam.length) || 200;
-                            console.log('DEBUG - Extracted room length from main beam:', mainBeam.description, mainBeam.length, '→', roomLength);
+                          // For coffered ceilings without stored config, we need to make educated guesses
+                          // Look for the longest beam pieces to estimate room size
+                          const allBeamLengths = items
+                            .filter(item => item.description && item.description.toLowerCase().includes('beam'))
+                            .map(item => parseFractionalInput(item.length))
+                            .filter(length => length > 0);
+                          
+                          if (allBeamLengths.length > 0) {
+                            // Estimate room dimensions based on beam pieces
+                            // Main beams typically span the room length, cross beams span between main beams
+                            const maxBeamLength = Math.max(...allBeamLengths);
+                            
+                            // If we find 100" pieces, likely for a ~200" room (seamed)
+                            // If we find 72" pieces, those are probably cross beams for coffer spacing
+                            if (maxBeamLength >= 100) {
+                              roomLength = maxBeamLength <= 120 ? maxBeamLength * 2 : maxBeamLength; // Double if likely seamed
+                              roomWidth = maxBeamLength <= 120 ? maxBeamLength * 2 : maxBeamLength;
+                            } else {
+                              roomLength = maxBeamLength + 50; // Add buffer for reasonable room size
+                              roomWidth = maxBeamLength + 50;
+                            }
+                            
+                            console.log('DEBUG - Estimated room dimensions from beam pieces:', {
+                              maxBeamLength,
+                              estimatedRoom: { roomLength, roomWidth }
+                            });
                           }
                           
-                          // Look for cross beam items to determine room width
-                          const crossBeamItems = items.filter(item => 
-                            item.description && (
-                              item.description.toLowerCase().includes('cross beam') || 
-                              item.description.toLowerCase().includes('horizontal beam')
-                            )
-                          );
-                          if (crossBeamItems.length > 0) {
-                            const crossBeam = crossBeamItems[0];
-                            roomWidth = parseFractionalInput(crossBeam.length) || 200;
-                            console.log('DEBUG - Extracted room width from cross beam:', crossBeam.description, crossBeam.length, '→', roomWidth);
-                          }
-                          
-                          // Look for coffer box items to determine total boxes
+                          // Count total coffer boxes if available
                           const cofferBoxItems = items.filter(item => 
                             item.description && (
                               item.description.toLowerCase().includes('coffer box') || 
@@ -751,7 +755,9 @@ export default function Cutlists() {
                           );
                           if (cofferBoxItems.length > 0) {
                             totalBoxes = cofferBoxItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
-                            console.log('DEBUG - Extracted total boxes from coffer items:', totalBoxes);
+                          } else {
+                            // Default to 9 boxes if no coffer items found
+                            totalBoxes = 9;
                           }
                         }
                         
