@@ -4277,7 +4277,19 @@ NOTES
                       }
                       
                       try {
-                        const items = generator.generator(generatorParams);
+                        // Ensure all numeric values are properly set for the generator
+                        const preparedParams = {
+                          ...generatorParams,
+                          // Make sure numeric values are available under the expected field names
+                          roomLength: generatorParams.roomLength || 0,
+                          roomWidth: generatorParams.roomWidth || 0,
+                          beamWidth: generatorParams.beamWidth || 0,
+                          beamDepth: generatorParams.beamDepth || 0,
+                          perimeterBeamWidth: generatorParams.perimeterBeamWidth || generatorParams.beamWidth || 0,
+                          perimeterBeamDepth: generatorParams.perimeterBeamDepth || generatorParams.beamDepth || 0,
+                        };
+                        
+                        const items = generator.generator(preparedParams);
                         
                         const cutlistData = {
                           name: `${generator.name} - ${new Date().toLocaleDateString()}`,
