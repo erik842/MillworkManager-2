@@ -760,54 +760,54 @@ export default function Cutlists() {
                             }
                           }
                           
-                          // Add horizontal beams with seam lines
+                          // Add cross beams (horizontal - shorter, no seams needed)
                           for (let i = 0; i < numberOfRows - 1; i++) {
                             const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
+                          }
+                          
+                          // Add main beams (vertical - 200" long, need seams)  
+                          for (let i = 0; i < boxesPerRow - 1; i++) {
+                            const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
+                            svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#22c55e" stroke="#16a34a" stroke-width="0.5"/>`;
                             
-                            // COPY EXACT PREVIEW LOGIC - Use roomLength like preview does
-                            const needsSeam = roomLength > 192;
-                            console.log('Shop copy seam check (EXACT PREVIEW):', { roomLength, threshold: 192, needsSeam });
+                            // VERTICAL BEAM SEAMING LOGIC
+                            const needsSeam = roomLength > 192; // roomLength = 200" main beam length
+                            console.log('Shop copy VERTICAL beam seam check:', { roomLength, threshold: 192, needsSeam });
                             if (needsSeam) {
-                              // EXACT SAME CALCULATION AS PREVIEW
-                              const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
-                              const boxLength = availableSpace / boxesPerRow;
-                              const crossBeamCenters = [];
+                              // Calculate horizontal cross beam locations for joint placement
+                              const availableSpace = roomWidth - ((numberOfRows - 1) * beamWidth);
+                              const boxWidthCalc = availableSpace / numberOfRows;
+                              const horizontalBeamCenters = [];
                               
-                              for (let j = 0; j < boxesPerRow - 1; j++) {
-                                const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
-                                crossBeamCenters.push(crossBeamCenter);
+                              for (let j = 0; j < numberOfRows - 1; j++) {
+                                const horizontalBeamCenter = boxWidthCalc + (j * (boxWidthCalc + beamWidth)) + (beamWidth / 2);
+                                horizontalBeamCenters.push(horizontalBeamCenter);
                               }
                               
-                              const roomCenter = roomLength / 2;
+                              const roomCenter = roomWidth / 2;
                               let closestIndex = 0;
-                              let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
-                              for (let k = 1; k < crossBeamCenters.length; k++) {
-                                const distance = Math.abs(crossBeamCenters[k] - roomCenter);
+                              let closestDistance = Math.abs(horizontalBeamCenters[0] - roomCenter);
+                              for (let k = 1; k < horizontalBeamCenters.length; k++) {
+                                const distance = Math.abs(horizontalBeamCenters[k] - roomCenter);
                                 if (distance < closestDistance) {
                                   closestDistance = distance;
                                   closestIndex = k;
                                 }
                               }
-                              const seamLocation = crossBeamCenters[closestIndex];
+                              const seamLocation = horizontalBeamCenters[closestIndex];
                               
-                              // EXACT SAME SCALING AS PREVIEW: seamLocation * scale
-                              const seamXPosition = seamLocation * scale;
+                              // Scale for vertical seam position
+                              const seamYPosition = seamLocation * scale;
                               
-                              console.log('Shop copy seam (EXACT PREVIEW LOGIC):', {
-                                availableSpace, boxLength, boxesPerRow, beamWidth,
-                                crossBeamCenters, roomCenter, seamLocation, closestIndex,
-                                scale, seamXPosition, svgWidth
+                              console.log('Shop copy VERTICAL beam seam:', {
+                                availableSpace, boxWidthCalc, numberOfRows, beamWidth,
+                                horizontalBeamCenters, roomCenter, seamLocation, closestIndex,
+                                scale, seamYPosition, svgHeight
                               });
                               
-                              svgElements += `<line x1="${seamXPosition}" y1="${y}" x2="${seamXPosition}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
+                              svgElements += `<line x1="${x}" y1="${seamYPosition}" x2="${x + beamWidth * scale}" y2="${seamYPosition}" stroke="#ef4444" stroke-width="3"/>`;
                             }
-                          }
-                          
-                          // Add vertical beams  
-                          for (let i = 0; i < boxesPerRow - 1; i++) {
-                            const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
-                            svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                           }
                           
                           layoutPreviewSvg = `
@@ -2196,51 +2196,65 @@ export default function Cutlists() {
                                   ))
                                 )}
                                 
-                                {/* Render interior horizontal beams only (not at walls) */}
-                                {Array.from({ length: numberOfRows - 1 }, (_, i) => {
-                                  // Calculate if this beam needs seaming (over 16')
-                                  const needsSeam = roomLength > 192;
+                                {/* Render cross beams (horizontal - shorter, no seams needed) */}
+                                {Array.from({ length: numberOfRows - 1 }, (_, i) => (
+                                  <div
+                                    key={`cross-beam-${i}`}
+                                    className="absolute bg-amber-200 border border-amber-400"
+                                    style={{
+                                      left: '0px',
+                                      top: `${(i + 1) * displayBoxHeight + i * displayBeamWidth}px`,
+                                      width: `${displayWidth}px`,
+                                      height: `${displayBeamWidth}px`
+                                    }}
+                                  />
+                                ))}
+                                
+                                {/* Render main beams (vertical - 200" long, need seams) */}
+                                {Array.from({ length: boxesPerRow - 1 }, (_, i) => {
+                                  // Calculate if this beam needs seaming (over 16')  
+                                  const needsSeam = roomLength > 192; // roomLength = 200" main beam length
                                   let seamLocation = null;
                                   
                                   if (needsSeam) {
-                                    // Calculate cross beam locations for joint placement
-                                    const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
-                                    const boxLength = availableSpace / boxesPerRow;
-                                    const crossBeamCenters = [];
+                                    // Calculate horizontal cross beam locations for joint placement
+                                    const availableSpace = roomWidth - ((numberOfRows - 1) * beamWidth);
+                                    const boxWidth = availableSpace / numberOfRows;
+                                    const horizontalBeamCenters = [];
                                     
-                                    for (let j = 0; j < boxesPerRow - 1; j++) {
-                                      const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
-                                      crossBeamCenters.push(crossBeamCenter);
+                                    for (let j = 0; j < numberOfRows - 1; j++) {
+                                      const horizontalBeamCenter = boxWidth + (j * (boxWidth + beamWidth)) + (beamWidth / 2);
+                                      horizontalBeamCenters.push(horizontalBeamCenter);
                                     }
                                     
                                     // Use cross beam center closest to room center for joint
-                                    const roomCenter = roomLength / 2;
+                                    const roomCenter = roomWidth / 2;
                                     let closestIndex = 0;
-                                    let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
-                                    for (let k = 1; k < crossBeamCenters.length; k++) {
-                                      const distance = Math.abs(crossBeamCenters[k] - roomCenter);
+                                    let closestDistance = Math.abs(horizontalBeamCenters[0] - roomCenter);
+                                    for (let k = 1; k < horizontalBeamCenters.length; k++) {
+                                      const distance = Math.abs(horizontalBeamCenters[k] - roomCenter);
                                       if (distance < closestDistance) {
                                         closestDistance = distance;
                                         closestIndex = k;
                                       }
                                     }
-                                    seamLocation = crossBeamCenters[closestIndex];
-                                    console.log('Config preview horizontal joint:', {
-                                      availableSpace, boxLength, boxesPerRow, beamWidth,
-                                      crossBeamCenters, roomCenter, seamLocation, closestIndex
+                                    seamLocation = horizontalBeamCenters[closestIndex];
+                                    console.log('Config preview VERTICAL MAIN beam joint:', {
+                                      availableSpace, boxWidth, numberOfRows, beamWidth,
+                                      horizontalBeamCenters, roomCenter, seamLocation, closestIndex
                                     });
                                   }
                                   
                                   return (
-                                    <div key={`h-beam-${i}`} className="absolute">
-                                      {/* Main beam */}
+                                    <div key={`main-beam-${i}`} className="absolute">
+                                      {/* Main vertical beam */}
                                       <div
-                                        className="absolute bg-amber-200 border border-amber-400"
+                                        className="absolute bg-green-200 border border-green-400"
                                         style={{
-                                          left: '0px',
-                                          top: `${(i + 1) * displayBoxHeight + i * displayBeamWidth}px`,
-                                          width: `${displayWidth}px`,
-                                          height: `${displayBeamWidth}px`
+                                          left: `${(i + 1) * displayBoxWidth + i * displayBeamWidth}px`,
+                                          top: '0px',
+                                          width: `${displayBeamWidth}px`,
+                                          height: `${displayHeight}px`
                                         }}
                                       />
                                       {/* Joint line if seamed */}
@@ -2248,10 +2262,10 @@ export default function Cutlists() {
                                         <div
                                           className="absolute bg-red-500"
                                           style={{
-                                            left: `${seamLocation * scale}px`,
-                                            top: `${(i + 1) * displayBoxHeight + i * displayBeamWidth}px`,
-                                            width: '2px',
-                                            height: `${displayBeamWidth}px`,
+                                            left: `${(i + 1) * displayBoxWidth + i * displayBeamWidth}px`,
+                                            top: `${seamLocation * scale}px`,
+                                            width: `${displayBeamWidth}px`,
+                                            height: '2px',
                                             zIndex: 10
                                           }}
                                           title={`Seam at ${formatDimensionDisplay(roundToSixteenths(seamLocation))}" from wall`}
@@ -2260,20 +2274,6 @@ export default function Cutlists() {
                                     </div>
                                   );
                                 })}
-                                
-                                {/* Render interior vertical beams only (not at walls) */}
-                                {Array.from({ length: boxesPerRow - 1 }, (_, i) => (
-                                  <div
-                                    key={`v-beam-${i}`}
-                                    className="absolute bg-amber-200 border border-amber-400"
-                                    style={{
-                                      left: `${(i + 1) * displayBoxWidth + i * displayBeamWidth}px`,
-                                      top: '0px',
-                                      width: `${displayBeamWidth}px`,
-                                      height: `${displayHeight}px`
-                                    }}
-                                  />
-                                ))}
                                 
                                 {/* Render perimeter beam if included */}
                                 {generatorParams.includePerimeterBeam === true && (() => {
