@@ -3734,12 +3734,15 @@ NOTES
                             console.log('Beam profile type:', beamProfileType);
                             
                             if (beamProfileType === "mitered") {
+                              console.log('Processing mitered main beams');
                               // Main beam sides (mitered on one end) - optimize for 16' material
                               const beamLength = roomLength;
                               const sidePiecesFromStock = Math.floor(192 / beamLength);
                               const sideStockNeeded = Math.ceil(((actualNumberOfRows - 1) * 2) / sidePiecesFromStock);
                               const sideWaste = (sideStockNeeded * 192) - (((actualNumberOfRows - 1) * 2) * beamLength);
+                              console.log('Main beam calculations:', { beamLength, sidePiecesFromStock, sideStockNeeded, sideWaste });
                               
+                              console.log('About to push main beam sides to cutlist');
                               cutlist.push({
                                 description: `Main Beam Sides (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
                                 length: formatDimensionDisplay(roomLength),
