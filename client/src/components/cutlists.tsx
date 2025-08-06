@@ -1644,6 +1644,11 @@ export default function Cutlists() {
                           value={generatorParams.roomLengthInput || formatDimensionDisplay(generatorParams.roomLength || 0)} 
                           onChange={(e) => {
                             const parsed = parseFractionalInput(e.target.value);
+                            console.log('Room length input parsing:', {
+                              input: e.target.value,
+                              parsed: parsed,
+                              parsedType: typeof parsed
+                            });
                             setGeneratorParams(prev => ({
                               ...prev, 
                               roomLengthInput: e.target.value,
@@ -1659,6 +1664,11 @@ export default function Cutlists() {
                           value={generatorParams.roomWidthInput || formatDimensionDisplay(generatorParams.roomWidth || 0)} 
                           onChange={(e) => {
                             const parsed = parseFractionalInput(e.target.value);
+                            console.log('Room width input parsing:', {
+                              input: e.target.value,
+                              parsed: parsed,
+                              parsedType: typeof parsed
+                            });
                             setGeneratorParams(prev => ({
                               ...prev, 
                               roomWidthInput: e.target.value,
