@@ -3733,7 +3733,24 @@ NOTES
                               // Main beam sides (mitered on one end) - optimize for 16' material
                               const beamLength = roomLength;
                               const needsSeam = beamLength > 192;
-                              const actualPieceLength = needsSeam ? beamLength / 2 : beamLength; // Split at center if over 16'
+                              
+                              let actualPieceLength, seamLocation;
+                              if (needsSeam) {
+                                // Calculate cross beam spacing to place joints at cross beam centers
+                                const crossBeamSpacing = (roomLength - ((actualNumberOfRows - 1) * beamWidth)) / actualNumberOfRows;
+                                const crossBeamCenters = [];
+                                for (let i = 0; i < actualNumberOfRows - 1; i++) {
+                                  crossBeamCenters.push(crossBeamSpacing + (i * (crossBeamSpacing + beamWidth)) + (crossBeamSpacing / 2));
+                                }
+                                // Use the middle cross beam location for the seam (if odd number of cross beams, use center one)
+                                const middleIndex = Math.floor((actualNumberOfRows - 2) / 2);
+                                seamLocation = crossBeamCenters[middleIndex];
+                                actualPieceLength = Math.max(seamLocation, beamLength - seamLocation); // Longer of the two pieces
+                              } else {
+                                actualPieceLength = beamLength;
+                                seamLocation = null;
+                              }
+                              
                               const sidePiecesFromStock = Math.floor(192 / actualPieceLength);
                               const totalSidePieces = (actualNumberOfRows - 1) * 2 * (needsSeam ? 2 : 1); // Double pieces if seamed
                               const sideStockNeeded = Math.ceil(totalSidePieces / sidePiecesFromStock);
@@ -3748,12 +3765,12 @@ NOTES
                                 quantity: totalSidePieces,
                                 material: beamMaterial,
                                 notes: needsSeam 
-                                  ? `Front-to-back sides with center seam (${formatDimensionDisplay(beamLength)}" total), ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)` 
+                                  ? `Front-to-back sides with joint at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), pieces: ${formatDimensionDisplay(seamLocation)}" + ${formatDimensionDisplay(beamLength - seamLocation)}", ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)` 
                                   : `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Main beam bottoms (mitered both ends) - optimize for 16' material
-                              const actualBottomLength = needsSeam ? beamLength / 2 : beamLength; // Split at center if over 16'
+                              const actualBottomLength = needsSeam ? Math.max(seamLocation, beamLength - seamLocation) : beamLength; // Use same seam location
                               const bottomPiecesFromStock = Math.floor(192 / actualBottomLength);
                               const totalBottomPieces = (actualNumberOfRows - 1) * (needsSeam ? 2 : 1); // Double pieces if seamed
                               const bottomStockNeeded = Math.ceil(totalBottomPieces / bottomPiecesFromStock);
@@ -3769,7 +3786,7 @@ NOTES
                                 quantity: totalBottomPieces,
                                 material: beamMaterial,
                                 notes: needsSeam 
-                                  ? `Front-to-back bottoms with center seam (${formatDimensionDisplay(beamLength)}" total), ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)` 
+                                  ? `Front-to-back bottoms with joint at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), pieces: ${formatDimensionDisplay(seamLocation)}" + ${formatDimensionDisplay(beamLength - seamLocation)}", ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)` 
                                   : `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
