@@ -701,47 +701,71 @@ export default function Cutlists() {
                       let partsDetailSvg = '';
                       
                       if (cutlist.type === 'coffered_ceilings' && items.length > 0) {
-                        // For existing cutlists without stored config, try to extract from current generator params
-                        // For new cutlists, use stored configuration 
+                        // Extract configuration from stored config or try to infer from cutlist items
                         const config = cutlist.configuration ? JSON.parse(cutlist.configuration) : {};
                         
-                        // Use stored config first, but if user has current generator params configured, use those instead
-                        // This allows updating shop copy display for existing cutlists
-                        const hasCurrentParams = generatorParams.roomLength > 0 && generatorParams.roomWidth > 0;
-                        const roomLength = hasCurrentParams ? generatorParams.roomLength : (config.roomLength || 200);
-                        const roomWidth = hasCurrentParams ? generatorParams.roomWidth : (config.roomWidth || 200); 
-                        const beamWidth = hasCurrentParams ? generatorParams.beamWidth : (config.beamWidth || 6);
-                        const totalBoxes = hasCurrentParams ? generatorParams.totalBoxes : (config.totalBoxes || 9);
+                        // For existing cutlists without stored config, try to extract from cutlist items
+                        let roomLength = config.roomLength || 200;
+                        let roomWidth = config.roomWidth || 200; 
+                        let beamWidth = config.beamWidth || 6;
+                        let totalBoxes = config.totalBoxes || 9;
+                        
+                        // If no stored config, try to infer from cutlist items
+                        if (!config.roomLength && items.length > 0) {
+                          // Look for main beam items to determine room length
+                          const mainBeamItems = items.filter(item => 
+                            item.description && item.description.toLowerCase().includes('main beam') || 
+                            item.description && item.description.toLowerCase().includes('vertical beam')
+                          );
+                          if (mainBeamItems.length > 0) {
+                            const mainBeam = mainBeamItems[0];
+                            roomLength = parseFractionalInput(mainBeam.length) || 200;
+                          }
+                          
+                          // Look for cross beam items to determine room width
+                          const crossBeamItems = items.filter(item => 
+                            item.description && item.description.toLowerCase().includes('cross beam') || 
+                            item.description && item.description.toLowerCase().includes('horizontal beam')
+                          );
+                          if (crossBeamItems.length > 0) {
+                            const crossBeam = crossBeamItems[0];
+                            roomWidth = parseFractionalInput(crossBeam.length) || 200;
+                          }
+                          
+                          // Look for coffer box items to determine total boxes
+                          const cofferBoxItems = items.filter(item => 
+                            item.description && item.description.toLowerCase().includes('coffer box') || 
+                            item.description && item.description.toLowerCase().includes('panel')
+                          );
+                          if (cofferBoxItems.length > 0) {
+                            totalBoxes = cofferBoxItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
+                          }
+                        }
                         
 
                         
-                        // Calculate grid dimensions from total boxes - prioritize current params when available
-                        const layoutType = hasCurrentParams ? generatorParams.layoutType : (config.layoutType || generatorParams.layoutType);
+                        // Calculate grid dimensions from total boxes
+                        const layoutType = config.layoutType || "square"; // Default to square for inference
                         let boxesPerRow, numberOfRows;
                         if (layoutType === "square") {
                           const sqrtBoxes = Math.sqrt(totalBoxes);
                           boxesPerRow = numberOfRows = Math.round(sqrtBoxes);
                         } else if (layoutType === "rectangular") {
-                          boxesPerRow = hasCurrentParams ? generatorParams.boxesPerRow : (config.boxesPerRow || generatorParams.boxesPerRow || 3);
+                          boxesPerRow = config.boxesPerRow || 3;
                           numberOfRows = Math.ceil(totalBoxes / boxesPerRow);
                         } else {
                           // Custom grid
-                          boxesPerRow = hasCurrentParams ? generatorParams.boxesPerRow : (config.boxesPerRow || generatorParams.boxesPerRow || 3);
-                          numberOfRows = hasCurrentParams ? generatorParams.numberOfRows : (config.numberOfRows || generatorParams.numberOfRows || 3);
+                          boxesPerRow = config.boxesPerRow || 3;
+                          numberOfRows = config.numberOfRows || 3;
                         }
                         
-                        console.log('Shop copy using parameters from:', {
-                          roomLength, roomWidth, beamWidth, boxesPerRow, numberOfRows,
-                          source: config.roomLength ? 'stored configuration' : 'fallback generator params',
-                          storedConfig: config,
-                          currentGeneratorParams: {
-                            roomLength: generatorParams.roomLength,
-                            roomWidth: generatorParams.roomWidth,
-                            beamWidth: generatorParams.beamWidth,
-                            totalBoxes: generatorParams.totalBoxes,
-                            boxesPerRow: generatorParams.boxesPerRow,
-                            numberOfRows: generatorParams.numberOfRows
-                          }
+                        console.log('DEBUG - Shop copy parameter extraction:', {
+                          hasStoredConfig: !!cutlist.configuration,
+                          configObject: config,
+                          extractedFromItems: !config.roomLength,
+                          inferredValues: { roomLength, roomWidth, beamWidth, totalBoxes },
+                          calculatedGrid: { boxesPerRow, numberOfRows, layoutType },
+                          itemsAnalyzed: items.length
                         });
                         
                         // Debug the parsed values vs expected
