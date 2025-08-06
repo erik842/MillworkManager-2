@@ -701,32 +701,34 @@ export default function Cutlists() {
                       let partsDetailSvg = '';
                       
                       if (cutlist.type === 'coffered_ceilings' && items.length > 0) {
-                        // Use the exact same parameters as the configuration preview
-                        // This ensures perfect match between preview and shop copy
-                        const roomLength = generatorParams.roomLength || 200;
-                        const roomWidth = generatorParams.roomWidth || 200; // Fixed: use same default as length
-                        const beamWidth = generatorParams.beamWidth || 6;
-                        const totalBoxes = generatorParams.totalBoxes || 9;
+                        // Extract parameters from cutlist configuration stored when it was generated
+                        const config = cutlist.configuration ? JSON.parse(cutlist.configuration) : {};
+                        const roomLength = config.roomLength || generatorParams.roomLength || 200;
+                        const roomWidth = config.roomWidth || generatorParams.roomWidth || 200;
+                        const beamWidth = config.beamWidth || generatorParams.beamWidth || 6;
+                        const totalBoxes = config.totalBoxes || generatorParams.totalBoxes || 9;
                         
 
                         
-                        // Calculate grid dimensions from total boxes - same logic as preview
+                        // Calculate grid dimensions from total boxes - use stored configuration first
+                        const layoutType = config.layoutType || generatorParams.layoutType;
                         let boxesPerRow, numberOfRows;
-                        if (generatorParams.layoutType === "square") {
+                        if (layoutType === "square") {
                           const sqrtBoxes = Math.sqrt(totalBoxes);
                           boxesPerRow = numberOfRows = Math.round(sqrtBoxes);
-                        } else if (generatorParams.layoutType === "rectangular") {
-                          boxesPerRow = generatorParams.boxesPerRow || 3;
+                        } else if (layoutType === "rectangular") {
+                          boxesPerRow = config.boxesPerRow || generatorParams.boxesPerRow || 3;
                           numberOfRows = Math.ceil(totalBoxes / boxesPerRow);
                         } else {
                           // Custom grid
-                          boxesPerRow = generatorParams.boxesPerRow || 3;
-                          numberOfRows = generatorParams.numberOfRows || 3;
+                          boxesPerRow = config.boxesPerRow || generatorParams.boxesPerRow || 3;
+                          numberOfRows = config.numberOfRows || generatorParams.numberOfRows || 3;
                         }
                         
-                        console.log('Shop copy using EXACT generator parameters:', {
+                        console.log('Shop copy using parameters from:', {
                           roomLength, roomWidth, beamWidth, boxesPerRow, numberOfRows,
-                          source: 'live generator params'
+                          source: config.roomLength ? 'stored configuration' : 'fallback generator params',
+                          storedConfig: config
                         });
                         
                         // Debug the parsed values vs expected
@@ -5010,6 +5012,7 @@ NOTES
                           jobId: generatorParams.jobId || "",
                           type: selectedGenerator,
                           status: "active",
+                          configuration: JSON.stringify(preparedParams),
                         };
 
                         const response = await apiRequest("POST", "/api/cutlists", cutlistData);
