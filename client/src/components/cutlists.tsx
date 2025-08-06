@@ -3715,6 +3715,8 @@ NOTES
                             actualBoxesPerRow = boxesPerRow || Math.ceil(Math.sqrt(totalBoxes));
                             actualNumberOfRows = numberOfRows || Math.ceil(totalBoxes / actualBoxesPerRow);
                           }
+                          
+                          console.log('Grid calculated:', { actualBoxesPerRow, actualNumberOfRows, layoutType });
 
                           // Calculate coffer box dimensions (beams go to walls)
                           const totalBeamWidthHorizontal = (actualBoxesPerRow - 1) * beamWidth; // Interior beams only
@@ -3725,8 +3727,11 @@ NOTES
                           const boxHeight = roundToSixteenths(availableHeight / actualNumberOfRows);
 
                           // Main beams (running length-wise) - interior beams only
+                          console.log('Checking main beams:', { actualNumberOfRows, condition: actualNumberOfRows > 1 });
                           if (actualNumberOfRows > 1) {
+                            console.log('Entering main beams section');
                             const beamProfileType = params.beamProfile || "recessed_up";
+                            console.log('Beam profile type:', beamProfileType);
                             
                             if (beamProfileType === "mitered") {
                               // Main beam sides (mitered on one end) - optimize for 16' material
