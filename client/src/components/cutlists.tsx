@@ -795,9 +795,29 @@ export default function Cutlists() {
                             const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam lines if room is over 16'
+                            // Add seam lines if room is over 16' - use same logic as configuration preview
                             if (roomLength > 192) {
-                              const seamLocation = roomLength / 2; // Simplified seam location
+                              const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
+                              const boxLength = availableSpace / boxesPerRow;
+                              const crossBeamCenters = [];
+                              
+                              for (let j = 0; j < boxesPerRow - 1; j++) {
+                                const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
+                                crossBeamCenters.push(crossBeamCenter);
+                              }
+                              
+                              // Use cross beam center closest to room center for joint
+                              const roomCenter = roomLength / 2;
+                              let closestIndex = 0;
+                              let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
+                              for (let k = 1; k < crossBeamCenters.length; k++) {
+                                const distance = Math.abs(crossBeamCenters[k] - roomCenter);
+                                if (distance < closestDistance) {
+                                  closestDistance = distance;
+                                  closestIndex = k;
+                                }
+                              }
+                              const seamLocation = crossBeamCenters[closestIndex];
                               svgElements += `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="2"/>`;
                             }
                           }
@@ -807,9 +827,29 @@ export default function Cutlists() {
                             const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
                             svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam lines if room is over 16'
+                            // Add seam lines if room is over 16' - use same logic as configuration preview
                             if (roomWidth > 192) {
-                              const seamLocation = roomWidth / 2; // Simplified seam location
+                              const availableSpace = roomWidth - ((numberOfRows - 1) * beamWidth);
+                              const boxLength = availableSpace / numberOfRows;
+                              const crossBeamCenters = [];
+                              
+                              for (let j = 0; j < numberOfRows - 1; j++) {
+                                const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
+                                crossBeamCenters.push(crossBeamCenter);
+                              }
+                              
+                              // Use cross beam center closest to room center for joint
+                              const roomCenter = roomWidth / 2;
+                              let closestIndex = 0;
+                              let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
+                              for (let k = 1; k < crossBeamCenters.length; k++) {
+                                const distance = Math.abs(crossBeamCenters[k] - roomCenter);
+                                if (distance < closestDistance) {
+                                  closestDistance = distance;
+                                  closestIndex = k;
+                                }
+                              }
+                              const seamLocation = crossBeamCenters[closestIndex];
                               svgElements += `<line x1="${x}" y1="${seamLocation * scale}" x2="${x + beamWidth * scale}" y2="${seamLocation * scale}" stroke="#ef4444" stroke-width="2"/>`;
                             }
                           }
