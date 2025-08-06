@@ -3699,6 +3699,7 @@ NOTES
                             customPanelMoulding
                           } = params;
                           
+                          console.log('Coffered ceiling generator called with:', params);
                           const cutlist = [];
 
                           // Calculate grid dimensions
@@ -4068,6 +4069,7 @@ NOTES
                             });
                           }
 
+                          console.log('Coffered ceiling cutlist final:', cutlist, 'length:', cutlist.length);
                           return cutlist;
                         }
                       },
