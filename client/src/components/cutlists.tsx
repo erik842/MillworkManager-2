@@ -704,9 +704,16 @@ export default function Cutlists() {
                         // Use the exact same parameters as the configuration preview
                         // This ensures perfect match between preview and shop copy
                         const roomLength = generatorParams.roomLength || 200;
-                        const roomWidth = generatorParams.roomWidth || 216; 
+                        const roomWidth = generatorParams.roomWidth || 200; // Fixed: use same default as length
                         const beamWidth = generatorParams.beamWidth || 6;
                         const totalBoxes = generatorParams.totalBoxes || 9;
+                        
+                        console.log('Generator params before shop copy:', {
+                          roomLengthRaw: generatorParams.roomLength,
+                          roomWidthRaw: generatorParams.roomWidth,
+                          roomLengthFinal: roomLength,
+                          roomWidthFinal: roomWidth
+                        });
                         
                         // Calculate grid dimensions from total boxes - same logic as preview
                         let boxesPerRow, numberOfRows;
