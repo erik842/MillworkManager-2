@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail } from "lucide-react";
+import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical } from "lucide-react";
 import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee } from "@shared/schema";
 
 export default function JobFolders() {
@@ -784,128 +784,238 @@ export default function JobFolders() {
                 </Table>
               </TabsContent>
 
-              <TabsContent value="communication" className="space-y-4">
-                <div className="flex flex-col h-96">
-                  {/* Message List */}
-                  <div className="flex-1 overflow-y-auto border rounded-lg p-4 space-y-4 bg-gray-50">
-                    {jobCommunications.length === 0 ? (
-                      <div className="text-center text-gray-500 py-8">
-                        No messages yet. Start the conversation!
-                      </div>
-                    ) : (
-                      jobCommunications.map((comm) => {
-                        const author = employees.find(emp => emp.id === comm.authorId);
-                        const getPriorityColor = (priority: string) => {
-                          switch (priority) {
-                            case "urgent": return "bg-red-100 border-red-200";
-                            case "high": return "bg-orange-100 border-orange-200";
-                            case "normal": return "bg-white border-gray-200";
-                            case "low": return "bg-gray-100 border-gray-200";
-                            default: return "bg-white border-gray-200";
-                          }
-                        };
-                        
-                        const getMessageTypeIcon = (type: string) => {
-                          switch (type) {
-                            case "update": return "📢";
-                            case "issue": return "⚠️";
-                            case "question": return "❓";
-                            case "note": return "📝";
-                            default: return "💬";
-                          }
-                        };
+              <TabsContent value="communication" className="h-[600px] flex flex-col">
+                {/* Slack-style header */}
+                <div className="flex items-center justify-between p-4 border-b bg-white">
+                  <div className="flex items-center space-x-2">
+                    <h3 className="font-semibold text-lg">#{selectedJob.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}</h3>
+                    <Badge variant="outline" className="text-xs">
+                      {jobCommunications.length} messages
+                    </Badge>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Button variant="ghost" size="sm">
+                      <Users size={16} className="mr-1" />
+                      {employees.length}
+                    </Button>
+                    <Button variant="ghost" size="sm">
+                      <MoreVertical size={16} />
+                    </Button>
+                  </div>
+                </div>
 
-                        return (
-                          <div key={comm.id} className={`p-3 rounded-lg border ${getPriorityColor(comm.priority)}`}>
-                            <div className="flex items-start justify-between">
-                              <div className="flex items-center space-x-2">
-                                <span className="text-lg">{getMessageTypeIcon(comm.messageType)}</span>
-                                <div>
-                                  <div className="font-medium text-sm">
-                                    {author?.name || "Unknown"}
-                                  </div>
-                                  <div className="text-xs text-gray-500">
-                                    {new Date(comm.createdAt).toLocaleString()}
-                                  </div>
+                {/* Slack-style message list */}
+                <div className="flex-1 overflow-y-auto p-4 space-y-1 bg-white">
+                  {jobCommunications.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-full text-center py-12">
+                      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                        <Users size={24} className="text-gray-400" />
+                      </div>
+                      <h4 className="font-medium text-gray-900 mb-2">This is the beginning of your conversation</h4>
+                      <p className="text-gray-500 text-sm max-w-md">
+                        This channel is for discussing everything related to {selectedJob.name}. Send your first message to get started!
+                      </p>
+                    </div>
+                  ) : (
+                    jobCommunications.map((comm, index) => {
+                      const author = employees.find(emp => emp.id === comm.authorId);
+                      const prevMessage = index > 0 ? jobCommunications[index - 1] : null;
+                      const sameAuthor = prevMessage?.authorId === comm.authorId;
+                      const timeDiff = prevMessage ? new Date(comm.createdAt).getTime() - new Date(prevMessage.createdAt).getTime() : null;
+                      const showHeader = !sameAuthor || !timeDiff || timeDiff > 5 * 60 * 1000; // 5 minutes
+
+                      const formatTime = (date: string | Date) => {
+                        const d = new Date(date);
+                        const now = new Date();
+                        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                        const messageDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                        
+                        if (messageDate.getTime() === today.getTime()) {
+                          return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        } else {
+                          return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' at ' + 
+                                 d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        }
+                      };
+
+                      const getInitials = (name: string) => {
+                        return name.split(' ').map(n => n[0]).join('').toUpperCase();
+                      };
+
+                      const getPriorityIndicator = (priority: string) => {
+                        switch (priority) {
+                          case "urgent": return "🔴";
+                          case "high": return "🟡";
+                          case "low": return "🔵";
+                          default: return null;
+                        }
+                      };
+
+                      const getTypeIcon = (type: string) => {
+                        switch (type) {
+                          case "update": return "📢";
+                          case "issue": return "⚠️";
+                          case "question": return "❓";
+                          case "note": return "📝";
+                          default: return null;
+                        }
+                      };
+
+                      return (
+                        <div key={comm.id} className="group hover:bg-gray-50 -mx-4 px-4 py-2 relative">
+                          <div className="flex items-start space-x-3">
+                            {/* Avatar */}
+                            <div className={`flex-shrink-0 ${showHeader ? 'mt-1' : 'mt-0'}`}>
+                              {showHeader ? (
+                                <div className="w-9 h-9 bg-blue-500 rounded-lg flex items-center justify-center text-white text-sm font-medium">
+                                  {getInitials(author?.name || "U")}
                                 </div>
-                              </div>
-                              <div className="flex space-x-1">
-                                <Badge 
-                                  variant="outline" 
-                                  className="text-xs"
-                                >
-                                  {comm.messageType}
-                                </Badge>
-                                {comm.priority !== "normal" && (
-                                  <Badge 
-                                    variant="outline" 
-                                    className={`text-xs ${
-                                      comm.priority === "urgent" ? "border-red-500 text-red-700" :
-                                      comm.priority === "high" ? "border-orange-500 text-orange-700" :
-                                      "border-gray-500 text-gray-700"
-                                    }`}
-                                  >
-                                    {comm.priority}
-                                  </Badge>
-                                )}
+                              ) : (
+                                <div className="w-9 h-9 flex items-center justify-center text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                  {formatTime(comm.createdAt).split(' ')[0]}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Message content */}
+                            <div className="flex-1 min-w-0">
+                              {showHeader && (
+                                <div className="flex items-center space-x-2 mb-1">
+                                  <span className="font-semibold text-gray-900 text-sm">
+                                    {author?.name || "Unknown User"}
+                                  </span>
+                                  <span className="text-xs text-gray-500">
+                                    {formatTime(comm.createdAt)}
+                                  </span>
+                                  {getTypeIcon(comm.messageType) && (
+                                    <span className="text-xs" title={comm.messageType}>
+                                      {getTypeIcon(comm.messageType)}
+                                    </span>
+                                  )}
+                                  {getPriorityIndicator(comm.priority) && (
+                                    <span className="text-xs" title={`${comm.priority} priority`}>
+                                      {getPriorityIndicator(comm.priority)}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                              <div className="text-sm text-gray-900 leading-relaxed whitespace-pre-wrap break-words">
+                                {comm.message}
                               </div>
                             </div>
-                            <div className="mt-2 text-sm text-gray-800">
-                              {comm.message}
+
+                            {/* Message actions */}
+                            <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center space-x-1">
+                              <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                <Smile size={14} />
+                              </Button>
+                              <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                <MoreVertical size={14} />
+                              </Button>
                             </div>
                           </div>
-                        );
-                      })
-                    )}
-                  </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
 
-                  {/* Message Input Form */}
-                  <form onSubmit={handleSendMessage} className="space-y-3 pt-4 border-t">
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <Label htmlFor="messageType" className="text-xs font-medium">Type</Label>
-                        <Select value={messageType} onValueChange={setMessageType}>
-                          <SelectTrigger className="h-8">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="general">💬 General</SelectItem>
-                            <SelectItem value="update">📢 Update</SelectItem>
-                            <SelectItem value="issue">⚠️ Issue</SelectItem>
-                            <SelectItem value="question">❓ Question</SelectItem>
-                            <SelectItem value="note">📝 Note</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div>
-                        <Label htmlFor="messagePriority" className="text-xs font-medium">Priority</Label>
+                {/* Slack-style message input */}
+                <div className="border-t bg-white p-4">
+                  <form onSubmit={handleSendMessage} className="space-y-2">
+                    {/* Type and priority selectors - minimal */}
+                    <div className="flex items-center space-x-2 text-xs">
+                      <Select value={messageType} onValueChange={setMessageType}>
+                        <SelectTrigger className="w-auto h-6 text-xs border-none shadow-none">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="general">💬 General</SelectItem>
+                          <SelectItem value="update">📢 Update</SelectItem>
+                          <SelectItem value="issue">⚠️ Issue</SelectItem>
+                          <SelectItem value="question">❓ Question</SelectItem>
+                          <SelectItem value="note">📝 Note</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {messagePriority !== "normal" && (
                         <Select value={messagePriority} onValueChange={setMessagePriority}>
-                          <SelectTrigger className="h-8">
+                          <SelectTrigger className="w-auto h-6 text-xs border-none shadow-none">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="low">Low</SelectItem>
-                            <SelectItem value="normal">Normal</SelectItem>
-                            <SelectItem value="high">High</SelectItem>
-                            <SelectItem value="urgent">Urgent</SelectItem>
+                            <SelectItem value="low">🔵 Low</SelectItem>
+                            <SelectItem value="normal">⚪ Normal</SelectItem>
+                            <SelectItem value="high">🟡 High</SelectItem>
+                            <SelectItem value="urgent">🔴 Urgent</SelectItem>
                           </SelectContent>
                         </Select>
-                      </div>
+                      )}
                     </div>
-                    <div className="flex space-x-2">
+                    
+                    {/* Message input */}
+                    <div className="relative border rounded-lg">
                       <Textarea
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
-                        placeholder="Type your message..."
-                        className="flex-1 min-h-[80px] resize-none"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSendMessage(e);
+                          }
+                        }}
+                        placeholder={`Message #${selectedJob.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                        className="border-none resize-none min-h-[44px] max-h-32 pr-16 shadow-none focus-visible:ring-0"
+                        rows={1}
                       />
-                      <Button 
-                        type="submit" 
-                        disabled={!newMessage.trim() || createCommunicationMutation.isPending}
-                        className="bg-primary hover:bg-primary-dark self-end"
-                      >
-                        {createCommunicationMutation.isPending ? "Sending..." : "Send"}
-                      </Button>
+                      
+                      {/* Bottom toolbar */}
+                      <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-6 w-6 p-0 text-gray-500 hover:text-gray-700"
+                          >
+                            <Paperclip size={14} />
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-6 w-6 p-0 text-gray-500 hover:text-gray-700"
+                          >
+                            <Smile size={14} />
+                          </Button>
+                          {messagePriority === "normal" && (
+                            <Button 
+                              type="button" 
+                              variant="ghost" 
+                              size="sm" 
+                              className="h-6 text-xs text-gray-500 hover:text-gray-700"
+                              onClick={() => setMessagePriority("high")}
+                            >
+                              Priority
+                            </Button>
+                          )}
+                        </div>
+                        
+                        <Button 
+                          type="submit" 
+                          disabled={!newMessage.trim() || createCommunicationMutation.isPending}
+                          size="sm"
+                          className="h-6 w-6 p-0 bg-green-600 hover:bg-green-700"
+                        >
+                          <Send size={12} />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <span>Press ⏎ to send, Shift+⏎ for new line</span>
+                      {newMessage.length > 0 && (
+                        <span>{newMessage.length} characters</span>
+                      )}
                     </div>
                   </form>
                 </div>

@@ -6,6 +6,18 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 
 ## Recent Changes
 
+- **August 6, 2025**: Added Slack-like job communication system:
+  - ✅ **Slack-style Interface**: Modern chat UI with channel-style header showing job name as #channel
+  - ✅ **Smart Message Grouping**: Messages from same author within 5 minutes are grouped without repeating header
+  - ✅ **Avatar System**: Circular avatars with user initials and color coding
+  - ✅ **Enhanced Time Display**: Smart formatting showing time for today, date+time for older messages
+  - ✅ **Hover Actions**: Message reactions and actions appear on hover like Slack
+  - ✅ **Keyboard Shortcuts**: Enter to send, Shift+Enter for new line
+  - ✅ **Priority & Type Indicators**: Visual emoji indicators for message types and priorities
+  - ✅ **Empty State**: Welcoming empty state encouraging first message
+  - ✅ **Message Threading**: Foundation laid for future reply threading support
+  - ✅ **Responsive Design**: Fixed height layout optimized for team conversations
+
 - **August 6, 2025**: Completed coffered ceiling visualization with synchronized joint displays:
   - ✅ Fixed fractional dimension calculations with proper 16th precision rounding
   - ✅ Resolved division by zero errors for oversized beam calculations 
