@@ -765,7 +765,7 @@ export default function Cutlists() {
                             const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam lines if room is over 16' - horizontal beams span room width
+                            // Add seam lines only if horizontal beams span over 16' (roomWidth > 192)
                             if (roomWidth > 192) {
                               const availableSpace = roomWidth - ((boxesPerRow - 1) * beamWidth);
                               const boxLength = availableSpace / boxesPerRow;
@@ -806,7 +806,7 @@ export default function Cutlists() {
                             const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
                             svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam lines if room length is over 16' - vertical beams span room length
+                            // Add seam lines only if vertical beams span over 16' (roomLength > 192)
                             if (roomLength > 192) {
                               const availableSpace = roomLength - ((numberOfRows - 1) * beamWidth);
                               const boxLength = availableSpace / numberOfRows;
