@@ -3772,19 +3772,43 @@ NOTES
                               const totalSidePieces = (actualNumberOfRows - 1) * 2 * (needsSeam ? 2 : 1); // Double pieces if seamed
                               const sideStockNeeded = Math.ceil(totalSidePieces / sidePiecesFromStock);
                               const sideWaste = (sideStockNeeded * 192) - (totalSidePieces * actualPieceLength);
-                              cutlist.push({
-                                description: needsSeam 
-                                  ? `Main Beam Sides (${formatDimensionDisplay(actualPieceLength)}" length, 2 per beam) - Mitered` 
-                                  : `Main Beam Sides (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
-                                length: formatDimensionDisplay(actualPieceLength),
-                                width: formatDimensionDisplay(beamWidth),
-                                thickness: formatDimensionDisplay(beamDepth),
-                                quantity: totalSidePieces,
-                                material: beamMaterial,
-                                notes: needsSeam 
-                                  ? `Front-to-back sides with joint at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), pieces: ${formatDimensionDisplay(seamLocation)}" + ${formatDimensionDisplay(beamLength - seamLocation)}", ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)` 
-                                  : `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
-                              });
+                              if (needsSeam) {
+                                // Add both pieces separately for seamed beams
+                                const piece1Length = seamLocation;
+                                const piece2Length = beamLength - seamLocation;
+                                const piece1Quantity = (actualNumberOfRows - 1) * 2; // 4 pieces for 3x3 grid
+                                const piece2Quantity = (actualNumberOfRows - 1) * 2; // 4 pieces for 3x3 grid
+                                
+                                cutlist.push({
+                                  description: `Main Beam Sides (${formatDimensionDisplay(piece1Length)}" length) - Mitered`,
+                                  length: formatDimensionDisplay(piece1Length),
+                                  width: formatDimensionDisplay(beamWidth),
+                                  thickness: formatDimensionDisplay(beamDepth),
+                                  quantity: piece1Quantity,
+                                  material: beamMaterial,
+                                  notes: `Front-to-back sides, longer pieces with seam at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), combines with ${formatDimensionDisplay(piece2Length)}" pieces to make ${formatDimensionDisplay(beamLength)}" total`
+                                });
+                                
+                                cutlist.push({
+                                  description: `Main Beam Sides (${formatDimensionDisplay(piece2Length)}" length) - Mitered`,
+                                  length: formatDimensionDisplay(piece2Length),
+                                  width: formatDimensionDisplay(beamWidth),
+                                  thickness: formatDimensionDisplay(beamDepth),
+                                  quantity: piece2Quantity,
+                                  material: beamMaterial,
+                                  notes: `Front-to-back sides, shorter pieces with seam at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), combines with ${formatDimensionDisplay(piece1Length)}" pieces to make ${formatDimensionDisplay(beamLength)}" total`
+                                });
+                              } else {
+                                cutlist.push({
+                                  description: `Main Beam Sides (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
+                                  length: formatDimensionDisplay(roomLength),
+                                  width: formatDimensionDisplay(beamWidth),
+                                  thickness: formatDimensionDisplay(beamDepth),
+                                  quantity: (actualNumberOfRows - 1) * 2,
+                                  material: beamMaterial,
+                                  notes: `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
+                                });
+                              }
                               
                               // Main beam bottoms (mitered both ends) - optimize for 16' material
                               const actualBottomLength = needsSeam ? Math.max(seamLocation, beamLength - seamLocation) : beamLength; // Use same seam location
@@ -3793,19 +3817,43 @@ NOTES
                               const bottomStockNeeded = Math.ceil(totalBottomPieces / bottomPiecesFromStock);
                               const bottomWaste = (bottomStockNeeded * 192) - (totalBottomPieces * actualBottomLength);
                               
-                              cutlist.push({
-                                description: needsSeam 
-                                  ? `Main Beam Bottoms (${formatDimensionDisplay(actualBottomLength)}" length, 2 per beam) - Mitered` 
-                                  : `Main Beam Bottoms (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
-                                length: formatDimensionDisplay(actualBottomLength),
-                                width: formatDimensionDisplay(beamWidth),
-                                thickness: formatDimensionDisplay(beamDepth),
-                                quantity: totalBottomPieces,
-                                material: beamMaterial,
-                                notes: needsSeam 
-                                  ? `Front-to-back bottoms with joint at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), pieces: ${formatDimensionDisplay(seamLocation)}" + ${formatDimensionDisplay(beamLength - seamLocation)}", ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)` 
-                                  : `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
-                              });
+                              if (needsSeam) {
+                                // Add both pieces separately for seamed bottoms
+                                const bottomPiece1Length = seamLocation;
+                                const bottomPiece2Length = beamLength - seamLocation;
+                                const bottomPiece1Quantity = (actualNumberOfRows - 1); // 2 pieces for 3x3 grid
+                                const bottomPiece2Quantity = (actualNumberOfRows - 1); // 2 pieces for 3x3 grid
+                                
+                                cutlist.push({
+                                  description: `Main Beam Bottoms (${formatDimensionDisplay(bottomPiece1Length)}" length) - Mitered`,
+                                  length: formatDimensionDisplay(bottomPiece1Length),
+                                  width: formatDimensionDisplay(beamWidth),
+                                  thickness: formatDimensionDisplay(beamDepth),
+                                  quantity: bottomPiece1Quantity,
+                                  material: beamMaterial,
+                                  notes: `Front-to-back bottoms, longer pieces with seam at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), combines with ${formatDimensionDisplay(bottomPiece2Length)}" pieces to make ${formatDimensionDisplay(beamLength)}" total`
+                                });
+                                
+                                cutlist.push({
+                                  description: `Main Beam Bottoms (${formatDimensionDisplay(bottomPiece2Length)}" length) - Mitered`,
+                                  length: formatDimensionDisplay(bottomPiece2Length),
+                                  width: formatDimensionDisplay(beamWidth),
+                                  thickness: formatDimensionDisplay(beamDepth),
+                                  quantity: bottomPiece2Quantity,
+                                  material: beamMaterial,
+                                  notes: `Front-to-back bottoms, shorter pieces with seam at cross beam (${formatDimensionDisplay(seamLocation)}" from wall), combines with ${formatDimensionDisplay(bottomPiece1Length)}" pieces to make ${formatDimensionDisplay(beamLength)}" total`
+                                });
+                              } else {
+                                cutlist.push({
+                                  description: `Main Beam Bottoms (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
+                                  length: formatDimensionDisplay(roomLength),
+                                  width: formatDimensionDisplay(beamWidth),
+                                  thickness: formatDimensionDisplay(beamDepth),
+                                  quantity: actualNumberOfRows - 1,
+                                  material: beamMaterial,
+                                  notes: `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
+                                });
+                              }
                             } else if (beamProfileType === "recessed_up") {
                               // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
                               const beamLength = roomLength;
