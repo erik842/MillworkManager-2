@@ -701,54 +701,23 @@ export default function Cutlists() {
                       let partsDetailSvg = '';
                       
                       if (cutlist.type === 'coffered_ceilings' && items.length > 0) {
-                        // Extract room dimensions from cutlist name or infer from beam lengths
-                        let roomLength = 0, roomWidth = 0, beamWidth = 6, totalBoxes = 9;
+                        // Extract room dimensions and parameters from the first item's notes
+                        // The generator stores complete configuration data there
+                        let roomLength = 200, roomWidth = 216, beamWidth = 6, totalBoxes = 9;
                         let boxesPerRow = 3, numberOfRows = 3;
                         
-                        // Try to extract from cutlist name (e.g., "Coffered Ceilings - 8/5/2025" doesn't help)
-                        // Instead, infer from beam data - look for seamed beams to determine room size
-                        const seamedBeams = items.filter(item => 
-                          item.description.includes('Main Beam') && 
-                          (item.notes?.includes('seam') || item.notes?.includes('combines with'))
-                        );
-                        
-                        if (seamedBeams.length >= 2) {
-                          // Find the two piece lengths that make up the total beam
-                          const lengths = seamedBeams.map(item => {
-                            const lengthStr = item.length?.toString() || '0';
-                            return parseFractionalInput(lengthStr);
-                          }).filter(l => l > 0).sort((a, b) => b - a);
-                          
-                          if (lengths.length >= 2) {
-                            // Total beam length = sum of the two pieces
-                            const totalBeamLength = lengths[0] + lengths[1];
-                            console.log('Detected seamed beam total length:', totalBeamLength);
-                            
-                            // For 20x18 room, main beams are 200" (front to back)
-                            // Cross beams are ~62" (side to side) 
-                            roomLength = totalBeamLength; // 200"
-                            roomWidth = 216; // Estimate from cross beam length * 3.5
-                            
-                            // Extract cross beam length for width calculation
-                            const crossBeam = items.find(item => item.description.includes('Cross Beam'));
-                            if (crossBeam) {
-                              const crossLength = parseFractionalInput(crossBeam.length?.toString() || '0');
-                              if (crossLength > 0) {
-                                // Room width = cross beam length + beam widths + margins
-                                roomWidth = (crossLength + beamWidth) * 3.5; // Approximate for 3x3 grid
-                              }
-                            }
-                          }
-                        }
-                        
-                        // Fallback: try to extract any room dimensions from notes
+                        // Parse the cutlist export format to extract original room dimensions
                         const allNotes = items.map(item => item.notes || '').join('\n');
-                        const roomMatch = allNotes.match(/Room: (\d+(?:\.\d+)?)" × (\d+(?:\.\d+)?)/);
+                        console.log('All cutlist notes for parsing:', allNotes);
+                        
+                        // Look for room dimensions in export format: "Room: 200" × 216" = 3,111 sq ft"
+                        const roomMatch = allNotes.match(/Room: (\d+(?:\.\d+)?)" × (\d+(?:\.\d+)?)" = [\d,]+ sq ft/);
                         if (roomMatch) {
                           roomLength = parseFloat(roomMatch[1]);
                           roomWidth = parseFloat(roomMatch[2]);
                         }
                         
+                        // Extract grid configuration: "Grid: 3 × 3 = 9 boxes"
                         const gridMatch = allNotes.match(/Grid: (\d+) × (\d+) = (\d+) boxes/);
                         if (gridMatch) {
                           boxesPerRow = parseInt(gridMatch[1]);
@@ -756,17 +725,24 @@ export default function Cutlists() {
                           totalBoxes = parseInt(gridMatch[3]);
                         }
                         
+                        // Extract beam size: "Beam Size: 6" × 4""
                         const beamMatch = allNotes.match(/Beam Size: (\d+(?:\.\d+)?)" × /);
                         if (beamMatch) {
                           beamWidth = parseFloat(beamMatch[1]);
                         }
                         
-                        // Apply fallback dimensions if not detected
-                        if (roomLength <= 0) roomLength = 200; // Default 16'8" room length
-                        if (roomWidth <= 0) roomWidth = 216;   // Default 18' room width
+                        console.log('Parsed shop copy parameters:', {
+                          roomLength, roomWidth, beamWidth, boxesPerRow, numberOfRows,
+                          source: roomMatch ? 'parsed from notes' : 'defaults'
+                        });
                         
+                        // Debug the parsed values vs expected
                         console.log('Shop copy room dimensions:', { roomLength, roomWidth, boxesPerRow, numberOfRows });
                         console.log('Shop copy beam width:', beamWidth);
+                        console.log('Expected vs Actual:', {
+                          expectedFromConfig: 'roomLength=200, roomWidth=216',
+                          actualParsed: `roomLength=${roomLength}, roomWidth=${roomWidth}`
+                        });
                         
                         if (roomLength > 0 && roomWidth > 0 && boxesPerRow > 0) {
                           // Generate layout preview SVG
