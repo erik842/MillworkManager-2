@@ -738,12 +738,12 @@ export default function Cutlists() {
                         if (roomLength > 0 && roomWidth > 0 && boxesPerRow > 0) {
                           // Generate layout preview SVG
                           const scale = 300 / Math.max(roomLength, roomWidth);
-                          const svgWidth = roomWidth * scale;
-                          const svgHeight = roomLength * scale;
+                          const svgWidth = roomLength * scale;   // Room length goes horizontally (width)
+                          const svgHeight = roomWidth * scale;   // Room width goes vertically (height)
                           const beamStroke = Math.max(1, beamWidth * scale * 0.5);
                           
-                          const availableWidth = roomWidth - ((boxesPerRow - 1) * beamWidth);
-                          const availableHeight = roomLength - ((numberOfRows - 1) * beamWidth);
+                          const availableWidth = roomLength - ((boxesPerRow - 1) * beamWidth);  // Length goes horizontal  
+                          const availableHeight = roomWidth - ((numberOfRows - 1) * beamWidth);   // Width goes vertical
                           const boxWidth = availableWidth / boxesPerRow;
                           const boxHeight = availableHeight / numberOfRows;
                           
