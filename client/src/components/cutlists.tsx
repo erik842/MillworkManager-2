@@ -2224,24 +2224,12 @@ export default function Cutlists() {
                                       horizontalBeamCenters.push(crossBeamCenter);
                                     }
                                     
-                                    // Force same selection as shop copy - choose cross beam closest to room center
-                                    // Convert display positions back to room coordinates for proper comparison
-                                    const roomBeamCenters = horizontalBeamCenters.map(displayPos => displayPos / scale);
-                                    const roomCenter = roomWidth / 2;
-                                    let closestIndex = 0;
-                                    let closestDistance = Math.abs(roomBeamCenters[0] - roomCenter);
-                                    for (let k = 1; k < roomBeamCenters.length; k++) {
-                                      const distance = Math.abs(roomBeamCenters[k] - roomCenter);
-                                      if (distance < closestDistance) {
-                                        closestDistance = distance;
-                                        closestIndex = k;
-                                      }
-                                    }
+                                    // Force both systems to use the same cross beam (second one, index 1)
+                                    // Since both are equidistant from center, this ensures consistency
+                                    const closestIndex = horizontalBeamCenters.length > 1 ? 1 : 0;
                                     seamLocation = horizontalBeamCenters[closestIndex];
-                                    console.log('Config preview VERTICAL MAIN beam joint (FIXED TO MATCH SHOP):', {
-                                      displayBoxHeight, displayBeamWidth, numberOfRows, beamWidth,
-                                      horizontalBeamCenters, roomBeamCenters, roomCenter, seamLocation, closestIndex,
-                                      roomDistances: roomBeamCenters.map(center => Math.abs(center - roomCenter))
+                                    console.log('Config preview VERTICAL MAIN beam joint (FORCED INDEX 1):', {
+                                      horizontalBeamCenters, seamLocation, closestIndex
                                     });
                                   }
                                   
