@@ -770,51 +770,22 @@ export default function Cutlists() {
                             const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam lines if room is over 16' - use same logic as configuration preview
+                            // Add seam lines if room is over 16' - show actual beam joint location
                             if (roomLength > 192) {
-                              const availableSpace = roomWidth - ((boxesPerRow - 1) * beamWidth); // Use roomWidth for horizontal spacing
-                              const boxLength = availableSpace / boxesPerRow;
-                              const crossBeamCenters = [];
-                              
-                              for (let j = 0; j < boxesPerRow - 1; j++) {
-                                const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
-                                crossBeamCenters.push(crossBeamCenter);
-                              }
-                              
-                              // Use cross beam center closest to room center for joint
-                              const roomCenter = roomWidth / 2; // Use roomWidth center for horizontal positioning
-                              let closestIndex = 0;
-                              let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
-                              for (let k = 1; k < crossBeamCenters.length; k++) {
-                                const distance = Math.abs(crossBeamCenters[k] - roomCenter);
-                                if (distance < closestDistance) {
-                                  closestDistance = distance;
-                                  closestIndex = k;
-                                }
-                              }
-                              const seamLocation = crossBeamCenters[closestIndex];
-                              console.log('Shop copy horizontal beam joint (FIXED):', {
-                                availableSpace, boxLength, boxesPerRow, beamWidth,
-                                crossBeamCenters, roomCenter, seamLocation, closestIndex,
-                                note: 'using roomWidth for horizontal seam positioning'
+                              // For horizontal beams spanning roomLength, the seam is at roomLength center
+                              const seamLocation = roomLength / 2; // Center of the beam span
+                              console.log('Shop copy horizontal beam joint (CORRECTED):', {
+                                roomLength, seamLocation,
+                                note: 'seam at beam center, not cross beam center'
                               });
                               const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
-                              console.log('Adding seam line SVG (FIXED):', { 
-                                lineElement, seamLocation, scale, y, beamWidth, svgWidth, roomWidth,
+                              console.log('Adding seam line SVG (CORRECTED):', { 
+                                lineElement, seamLocation, scale, y, beamWidth, svgWidth, roomLength,
                                 seamScaled: seamLocation * scale,
                                 xWithinBounds: (seamLocation * scale) < svgWidth,
                                 yWithinBounds: y < svgHeight
                               });
                               svgElements += lineElement;
-                              
-                              // Add test line at room center to verify SVG rendering
-                              const testLine = `<line x1="${(roomWidth/2) * scale}" y1="${y}" x2="${(roomWidth/2) * scale}" y2="${y + beamWidth * scale}" stroke="#00ff00" stroke-width="4"/>`;
-                              svgElements += testLine;
-                              console.log('Added test line at room center:', { 
-                                testLine,
-                                centerX: (roomWidth/2) * scale,
-                                roomCenter: roomWidth/2
-                              });
                             }
                           }
                           
@@ -2227,31 +2198,11 @@ export default function Cutlists() {
                                   let seamLocation = null;
                                   
                                   if (needsSeam) {
-                                    // Calculate cross beam locations for joint placement
-                                    const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
-                                    const boxLength = availableSpace / boxesPerRow;
-                                    const crossBeamCenters = [];
-                                    
-                                    for (let j = 0; j < boxesPerRow - 1; j++) {
-                                      const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
-                                      crossBeamCenters.push(crossBeamCenter);
-                                    }
-                                    
-                                    // Use cross beam center closest to room center for joint
-                                    const roomCenter = roomLength / 2;
-                                    let closestIndex = 0;
-                                    let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
-                                    for (let k = 1; k < crossBeamCenters.length; k++) {
-                                      const distance = Math.abs(crossBeamCenters[k] - roomCenter);
-                                      if (distance < closestDistance) {
-                                        closestDistance = distance;
-                                        closestIndex = k;
-                                      }
-                                    }
-                                    seamLocation = crossBeamCenters[closestIndex];
-                                    console.log('Config preview horizontal joint:', {
-                                      availableSpace, boxLength, boxesPerRow, beamWidth,
-                                      crossBeamCenters, roomCenter, seamLocation, closestIndex
+                                    // For horizontal beams spanning roomLength, the seam is at roomLength center
+                                    seamLocation = roomLength / 2; // Center of the beam span
+                                    console.log('Config preview horizontal joint (CORRECTED):', {
+                                      roomLength, seamLocation,
+                                      note: 'seam at beam center to match shop copy'
                                     });
                                   }
                                   
