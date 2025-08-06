@@ -765,10 +765,12 @@ export default function Cutlists() {
                             const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam line - FIXED TO MATCH PREVIEW EXACTLY
-                            console.log('Shop copy seam check:', { roomWidth, threshold: 192, willCreateSeam: roomWidth > 192 });
-                            if (roomWidth > 192) {  // Use roomWidth for horizontal beam check
-                              const availableSpace = roomWidth - ((boxesPerRow - 1) * beamWidth);  // Use roomWidth
+                            // COPY EXACT PREVIEW LOGIC - Use roomLength like preview does
+                            const needsSeam = roomLength > 192;
+                            console.log('Shop copy seam check (EXACT PREVIEW):', { roomLength, threshold: 192, needsSeam });
+                            if (needsSeam) {
+                              // EXACT SAME CALCULATION AS PREVIEW
+                              const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
                               const boxLength = availableSpace / boxesPerRow;
                               const crossBeamCenters = [];
                               
@@ -777,7 +779,7 @@ export default function Cutlists() {
                                 crossBeamCenters.push(crossBeamCenter);
                               }
                               
-                              const roomCenter = roomWidth / 2;  // Use roomWidth for horizontal center
+                              const roomCenter = roomLength / 2;
                               let closestIndex = 0;
                               let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
                               for (let k = 1; k < crossBeamCenters.length; k++) {
@@ -789,12 +791,13 @@ export default function Cutlists() {
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
                               
-                              // Scale seamLocation properly for SVG coordinates - use roomWidth for horizontal position
-                              const seamXPosition = (seamLocation / roomWidth) * svgWidth;
+                              // EXACT SAME SCALING AS PREVIEW: seamLocation * scale
+                              const seamXPosition = seamLocation * scale;
                               
-                              console.log('Shop copy seam (FINAL FIX):', {
-                                seamLocation, scale, roomWidth, svgWidth, 
-                                seamXPosition, shouldBe: (seamLocation / roomWidth) * svgWidth
+                              console.log('Shop copy seam (EXACT PREVIEW LOGIC):', {
+                                availableSpace, boxLength, boxesPerRow, beamWidth,
+                                crossBeamCenters, roomCenter, seamLocation, closestIndex,
+                                scale, seamXPosition, svgWidth
                               });
                               
                               svgElements += `<line x1="${seamXPosition}" y1="${y}" x2="${seamXPosition}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
