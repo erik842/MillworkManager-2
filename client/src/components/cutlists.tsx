@@ -772,7 +772,7 @@ export default function Cutlists() {
                             
                             // Add seam lines if room is over 16' - use same logic as configuration preview
                             if (roomLength > 192) {
-                              const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
+                              const availableSpace = roomWidth - ((boxesPerRow - 1) * beamWidth); // Use roomWidth for horizontal spacing
                               const boxLength = availableSpace / boxesPerRow;
                               const crossBeamCenters = [];
                               
@@ -782,7 +782,7 @@ export default function Cutlists() {
                               }
                               
                               // Use cross beam center closest to room center for joint
-                              const roomCenter = roomLength / 2;
+                              const roomCenter = roomWidth / 2; // Use roomWidth center for horizontal positioning
                               let closestIndex = 0;
                               let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
                               for (let k = 1; k < crossBeamCenters.length; k++) {
@@ -793,12 +793,13 @@ export default function Cutlists() {
                                 }
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
-                              console.log('Shop copy horizontal beam joint:', {
+                              console.log('Shop copy horizontal beam joint (FIXED):', {
                                 availableSpace, boxLength, boxesPerRow, beamWidth,
-                                crossBeamCenters, roomCenter, seamLocation, closestIndex
+                                crossBeamCenters, roomCenter, seamLocation, closestIndex,
+                                note: 'using roomWidth for horizontal seam positioning'
                               });
                               const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="2"/>`;
-                              console.log('Adding seam line SVG:', { lineElement, seamLocation, scale, y, beamWidth });
+                              console.log('Adding seam line SVG (FIXED):', { lineElement, seamLocation, scale, y, beamWidth, svgWidth, roomWidth });
                               svgElements += lineElement;
                             }
                           }
