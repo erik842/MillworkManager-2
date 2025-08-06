@@ -701,39 +701,30 @@ export default function Cutlists() {
                       let partsDetailSvg = '';
                       
                       if (cutlist.type === 'coffered_ceilings' && items.length > 0) {
-                        // Extract room dimensions and parameters from the first item's notes
-                        // The generator stores complete configuration data there
-                        let roomLength = 200, roomWidth = 216, beamWidth = 6, totalBoxes = 9;
-                        let boxesPerRow = 3, numberOfRows = 3;
+                        // Use the exact same parameters as the configuration preview
+                        // This ensures perfect match between preview and shop copy
+                        const roomLength = generatorParams.roomLength || 200;
+                        const roomWidth = generatorParams.roomWidth || 216; 
+                        const beamWidth = generatorParams.beamWidth || 6;
+                        const totalBoxes = generatorParams.totalBoxes || 9;
                         
-                        // Parse the cutlist export format to extract original room dimensions
-                        const allNotes = items.map(item => item.notes || '').join('\n');
-                        console.log('All cutlist notes for parsing:', allNotes);
-                        
-                        // Look for room dimensions in export format: "Room: 200" × 216" = 3,111 sq ft"
-                        const roomMatch = allNotes.match(/Room: (\d+(?:\.\d+)?)" × (\d+(?:\.\d+)?)" = [\d,]+ sq ft/);
-                        if (roomMatch) {
-                          roomLength = parseFloat(roomMatch[1]);
-                          roomWidth = parseFloat(roomMatch[2]);
+                        // Calculate grid dimensions from total boxes - same logic as preview
+                        let boxesPerRow, numberOfRows;
+                        if (generatorParams.layoutType === "square") {
+                          const sqrtBoxes = Math.sqrt(totalBoxes);
+                          boxesPerRow = numberOfRows = Math.round(sqrtBoxes);
+                        } else if (generatorParams.layoutType === "rectangular") {
+                          boxesPerRow = generatorParams.boxesPerRow || 3;
+                          numberOfRows = Math.ceil(totalBoxes / boxesPerRow);
+                        } else {
+                          // Custom grid
+                          boxesPerRow = generatorParams.boxesPerRow || 3;
+                          numberOfRows = generatorParams.numberOfRows || 3;
                         }
                         
-                        // Extract grid configuration: "Grid: 3 × 3 = 9 boxes"
-                        const gridMatch = allNotes.match(/Grid: (\d+) × (\d+) = (\d+) boxes/);
-                        if (gridMatch) {
-                          boxesPerRow = parseInt(gridMatch[1]);
-                          numberOfRows = parseInt(gridMatch[2]);
-                          totalBoxes = parseInt(gridMatch[3]);
-                        }
-                        
-                        // Extract beam size: "Beam Size: 6" × 4""
-                        const beamMatch = allNotes.match(/Beam Size: (\d+(?:\.\d+)?)" × /);
-                        if (beamMatch) {
-                          beamWidth = parseFloat(beamMatch[1]);
-                        }
-                        
-                        console.log('Parsed shop copy parameters:', {
+                        console.log('Shop copy using EXACT generator parameters:', {
                           roomLength, roomWidth, beamWidth, boxesPerRow, numberOfRows,
-                          source: roomMatch ? 'parsed from notes' : 'defaults'
+                          source: 'live generator params'
                         });
                         
                         // Debug the parsed values vs expected
