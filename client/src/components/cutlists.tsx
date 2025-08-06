@@ -696,6 +696,134 @@ export default function Cutlists() {
                       {t("optimizeCuts", displayLang)}
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => {
+                      // Extract generator parameters from cutlist items for coffered ceilings
+                      let layoutPreviewSvg = '';
+                      let partsDetailSvg = '';
+                      
+                      if (cutlist.type === 'coffered_ceilings' && items.length > 0) {
+                        // Extract room dimensions and parameters from items
+                        const firstItem = items[0];
+                        const noteLines = (firstItem.notes || '').split('\n');
+                        let roomLength = 0, roomWidth = 0, beamWidth = 6, totalBoxes = 0;
+                        let boxesPerRow = 0, numberOfRows = 0;
+                        
+                        noteLines.forEach(line => {
+                          const roomMatch = line.match(/Room: (\d+(?:\.\d+)?)" × (\d+(?:\.\d+)?)" = ([\d,]+) sq ft/);
+                          if (roomMatch) {
+                            roomLength = parseFloat(roomMatch[1]);
+                            roomWidth = parseFloat(roomMatch[2]);
+                          }
+                          
+                          const gridMatch = line.match(/Grid: (\d+) × (\d+) = (\d+) boxes/);
+                          if (gridMatch) {
+                            boxesPerRow = parseInt(gridMatch[1]);
+                            numberOfRows = parseInt(gridMatch[2]);
+                            totalBoxes = parseInt(gridMatch[3]);
+                          }
+                          
+                          const beamMatch = line.match(/Beam Size: (\d+(?:\.\d+)?)" × /);
+                          if (beamMatch) {
+                            beamWidth = parseFloat(beamMatch[1]);
+                          }
+                        });
+                        
+                        if (roomLength > 0 && roomWidth > 0 && boxesPerRow > 0) {
+                          // Generate layout preview SVG
+                          const scale = 300 / Math.max(roomLength, roomWidth);
+                          const svgWidth = roomWidth * scale;
+                          const svgHeight = roomLength * scale;
+                          const beamStroke = Math.max(1, beamWidth * scale * 0.5);
+                          
+                          const availableWidth = roomWidth - ((boxesPerRow - 1) * beamWidth);
+                          const availableHeight = roomLength - ((numberOfRows - 1) * beamWidth);
+                          const boxWidth = availableWidth / boxesPerRow;
+                          const boxHeight = availableHeight / numberOfRows;
+                          
+                          let svgElements = '';
+                          
+                          // Add coffer boxes
+                          for (let row = 0; row < numberOfRows; row++) {
+                            for (let col = 0; col < boxesPerRow; col++) {
+                              const x = col * (boxWidth + beamWidth) * scale;
+                              const y = row * (boxHeight + beamWidth) * scale;
+                              svgElements += `<rect x="${x}" y="${y}" width="${boxWidth * scale}" height="${boxHeight * scale}" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.5"/>`;
+                            }
+                          }
+                          
+                          // Add horizontal beams
+                          for (let i = 0; i < numberOfRows - 1; i++) {
+                            const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
+                            svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
+                            
+                            // Add seam lines if room is over 16'
+                            if (roomLength > 192) {
+                              const seamLocation = roomLength / 2; // Simplified seam location
+                              svgElements += `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="2"/>`;
+                            }
+                          }
+                          
+                          // Add vertical beams
+                          for (let i = 0; i < boxesPerRow - 1; i++) {
+                            const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
+                            svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
+                            
+                            // Add seam lines if room is over 16'
+                            if (roomWidth > 192) {
+                              const seamLocation = roomWidth / 2; // Simplified seam location
+                              svgElements += `<line x1="${x}" y1="${seamLocation * scale}" x2="${x + beamWidth * scale}" y2="${seamLocation * scale}" stroke="#ef4444" stroke-width="2"/>`;
+                            }
+                          }
+                          
+                          layoutPreviewSvg = `
+                            <div style="page-break-before: always;">
+                              <h2>Layout Preview</h2>
+                              <div style="margin: 20px 0; text-align: center;">
+                                <svg width="${svgWidth + 40}" height="${svgHeight + 40}" style="border: 2px solid #000; background: white;">
+                                  <g transform="translate(20, 20)">
+                                    ${svgElements}
+                                  </g>
+                                  <text x="20" y="15" font-family="Arial" font-size="10" font-weight="bold">Room: ${roomLength}" × ${roomWidth}"</text>
+                                  <text x="20" y="${svgHeight + 35}" font-family="Arial" font-size="8">Grid: ${boxesPerRow} × ${numberOfRows} boxes | Red lines = Seams</text>
+                                </svg>
+                              </div>
+                            </div>
+                          `;
+                          
+                          // Generate parts detail diagram
+                          partsDetailSvg = `
+                            <div style="page-break-before: always;">
+                              <h2>Parts Detail</h2>
+                              <div style="margin: 20px 0;">
+                                <h3>Beam Components</h3>
+                                <svg width="400" height="200" style="border: 1px solid #ccc; margin: 10px 0;">
+                                  <!-- Main beam cross-section -->
+                                  <rect x="50" y="50" width="${beamWidth * 8}" height="40" fill="#fbbf24" stroke="#000"/>
+                                  <text x="50" y="45" font-size="10">${beamWidth}"</text>
+                                  <text x="20" y="75" font-size="10">4"</text>
+                                  
+                                  <!-- Seamed beam if applicable -->
+                                  ${roomLength > 192 || roomWidth > 192 ? `
+                                    <text x="50" y="120" font-size="12" font-weight="bold">Seamed Beams (2 pieces per beam):</text>
+                                    <rect x="50" y="130" width="60" height="20" fill="#fbbf24" stroke="#000"/>
+                                    <rect x="120" y="130" width="60" height="20" fill="#fbbf24" stroke="#000"/>
+                                    <line x1="110" y1="125" x2="110" y2="155" stroke="#ef4444" stroke-width="2"/>
+                                    <text x="50" y="175" font-size="10">Piece 1 + Piece 2 = Total Length</text>
+                                  ` : ''}
+                                </svg>
+                                
+                                <h3>Coffer Box Detail</h3>
+                                <svg width="300" height="150" style="border: 1px solid #ccc; margin: 10px 0;">
+                                  <rect x="50" y="50" width="80" height="60" fill="#dbeafe" stroke="#3b82f6"/>
+                                  <text x="50" y="45" font-size="10">${Math.round(boxWidth * 100) / 100}"</text>
+                                  <text x="20" y="85" font-size="10">${Math.round(boxHeight * 100) / 100}"</text>
+                                  <text x="50" y="130" font-size="10">Panel fits inside beam frame</text>
+                                </svg>
+                              </div>
+                            </div>
+                          `;
+                        }
+                      }
+                      
                       // Generate shop copy for printing
                       const printContent = `
                         <html>
@@ -704,6 +832,7 @@ export default function Cutlists() {
                             <style>
                               body { font-family: Arial, sans-serif; margin: 20px; }
                               h1 { border-bottom: 2px solid #000; padding-bottom: 10px; }
+                              h2 { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
                               .header { display: flex; justify-content: space-between; margin-bottom: 20px; }
                               .info { margin-bottom: 10px; }
                               table { width: 100%; border-collapse: collapse; margin-top: 20px; }
@@ -725,6 +854,8 @@ export default function Cutlists() {
                                 <div class="info"><strong>Total Pieces:</strong> ${totalItems}</div>
                               </div>
                             </div>
+                            ${layoutPreviewSvg}
+                            ${partsDetailSvg}
                             <table>
                               <thead>
                                 <tr>
@@ -2030,18 +2161,65 @@ export default function Cutlists() {
                                 )}
                                 
                                 {/* Render interior horizontal beams only (not at walls) */}
-                                {Array.from({ length: numberOfRows - 1 }, (_, i) => (
-                                  <div
-                                    key={`h-beam-${i}`}
-                                    className="absolute bg-amber-200 border border-amber-400"
-                                    style={{
-                                      left: '0px',
-                                      top: `${(i + 1) * displayBoxHeight + i * displayBeamWidth}px`,
-                                      width: `${displayWidth}px`,
-                                      height: `${displayBeamWidth}px`
-                                    }}
-                                  />
-                                ))}
+                                {Array.from({ length: numberOfRows - 1 }, (_, i) => {
+                                  // Calculate if this beam needs seaming (over 16')
+                                  const needsSeam = roomLength > 192;
+                                  let seamLocation = null;
+                                  
+                                  if (needsSeam) {
+                                    // Calculate cross beam locations for joint placement
+                                    const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
+                                    const boxLength = availableSpace / boxesPerRow;
+                                    const crossBeamCenters = [];
+                                    
+                                    for (let j = 0; j < boxesPerRow - 1; j++) {
+                                      const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
+                                      crossBeamCenters.push(crossBeamCenter);
+                                    }
+                                    
+                                    // Use cross beam center closest to room center for joint
+                                    const roomCenter = roomLength / 2;
+                                    let closestIndex = 0;
+                                    let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
+                                    for (let k = 1; k < crossBeamCenters.length; k++) {
+                                      const distance = Math.abs(crossBeamCenters[k] - roomCenter);
+                                      if (distance < closestDistance) {
+                                        closestDistance = distance;
+                                        closestIndex = k;
+                                      }
+                                    }
+                                    seamLocation = crossBeamCenters[closestIndex];
+                                  }
+                                  
+                                  return (
+                                    <div key={`h-beam-${i}`} className="absolute">
+                                      {/* Main beam */}
+                                      <div
+                                        className="absolute bg-amber-200 border border-amber-400"
+                                        style={{
+                                          left: '0px',
+                                          top: `${(i + 1) * displayBoxHeight + i * displayBeamWidth}px`,
+                                          width: `${displayWidth}px`,
+                                          height: `${displayBeamWidth}px`
+                                        }}
+                                      />
+                                      {/* Joint line if seamed */}
+                                      {needsSeam && seamLocation && (
+                                        <div
+                                          className="absolute bg-red-500"
+                                          style={{
+                                            left: `${seamLocation * scale}px`,
+                                            top: `${(i + 1) * displayBoxHeight + i * displayBeamWidth}px`,
+                                            width: '2px',
+                                            height: `${displayBeamWidth}px`,
+                                            zIndex: 10
+                                          }}
+                                          title={`Seam at ${formatDimensionDisplay(roundToSixteenths(seamLocation))}" from wall`}
+                                        />
+                                      )}
+                                    </div>
+                                  );
+                                })}
                                 
                                 {/* Render interior vertical beams only (not at walls) */}
                                 {Array.from({ length: boxesPerRow - 1 }, (_, i) => (
