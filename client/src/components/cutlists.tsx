@@ -766,6 +766,7 @@ export default function Cutlists() {
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
                             // Add seam line - FIXED TO MATCH PREVIEW EXACTLY
+                            console.log('Shop copy seam check:', { roomWidth, threshold: 192, willCreateSeam: roomWidth > 192 });
                             if (roomWidth > 192) {  // Use roomWidth for horizontal beam check
                               const availableSpace = roomWidth - ((boxesPerRow - 1) * beamWidth);  // Use roomWidth
                               const boxLength = availableSpace / boxesPerRow;
