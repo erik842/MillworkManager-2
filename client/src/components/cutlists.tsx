@@ -765,9 +765,9 @@ export default function Cutlists() {
                             const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam line - EXACT SAME LOGIC AS PREVIEW
-                            if (roomLength > 192) {
-                              const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
+                            // Add seam line - FIXED TO MATCH PREVIEW EXACTLY
+                            if (roomWidth > 192) {  // Use roomWidth for horizontal beam check
+                              const availableSpace = roomWidth - ((boxesPerRow - 1) * beamWidth);  // Use roomWidth
                               const boxLength = availableSpace / boxesPerRow;
                               const crossBeamCenters = [];
                               
@@ -776,7 +776,7 @@ export default function Cutlists() {
                                 crossBeamCenters.push(crossBeamCenter);
                               }
                               
-                              const roomCenter = roomLength / 2;
+                              const roomCenter = roomWidth / 2;  // Use roomWidth for horizontal center
                               let closestIndex = 0;
                               let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
                               for (let k = 1; k < crossBeamCenters.length; k++) {
@@ -788,12 +788,12 @@ export default function Cutlists() {
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
                               
-                              // Scale seamLocation properly for SVG coordinates  
-                              const seamXPosition = (seamLocation / roomLength) * svgWidth;
+                              // Scale seamLocation properly for SVG coordinates - use roomWidth for horizontal position
+                              const seamXPosition = (seamLocation / roomWidth) * svgWidth;
                               
-                              console.log('Shop copy seam (FIXED SCALING):', {
-                                seamLocation, scale, roomLength, svgWidth, 
-                                seamXPosition, oldWrongX: seamLocation * scale
+                              console.log('Shop copy seam (FINAL FIX):', {
+                                seamLocation, scale, roomWidth, svgWidth, 
+                                seamXPosition, shouldBe: (seamLocation / roomWidth) * svgWidth
                               });
                               
                               svgElements += `<line x1="${seamXPosition}" y1="${y}" x2="${seamXPosition}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
