@@ -701,34 +701,47 @@ export default function Cutlists() {
                       let partsDetailSvg = '';
                       
                       if (cutlist.type === 'coffered_ceilings' && items.length > 0) {
-                        // Extract parameters from cutlist configuration stored when it was generated
+                        // For existing cutlists without stored config, try to extract from current generator params
+                        // For new cutlists, use stored configuration 
                         const config = cutlist.configuration ? JSON.parse(cutlist.configuration) : {};
-                        const roomLength = config.roomLength || generatorParams.roomLength || 200;
-                        const roomWidth = config.roomWidth || generatorParams.roomWidth || 200;
-                        const beamWidth = config.beamWidth || generatorParams.beamWidth || 6;
-                        const totalBoxes = config.totalBoxes || generatorParams.totalBoxes || 9;
+                        
+                        // Use stored config first, but if user has current generator params configured, use those instead
+                        // This allows updating shop copy display for existing cutlists
+                        const hasCurrentParams = generatorParams.roomLength > 0 && generatorParams.roomWidth > 0;
+                        const roomLength = hasCurrentParams ? generatorParams.roomLength : (config.roomLength || 200);
+                        const roomWidth = hasCurrentParams ? generatorParams.roomWidth : (config.roomWidth || 200); 
+                        const beamWidth = hasCurrentParams ? generatorParams.beamWidth : (config.beamWidth || 6);
+                        const totalBoxes = hasCurrentParams ? generatorParams.totalBoxes : (config.totalBoxes || 9);
                         
 
                         
-                        // Calculate grid dimensions from total boxes - use stored configuration first
-                        const layoutType = config.layoutType || generatorParams.layoutType;
+                        // Calculate grid dimensions from total boxes - prioritize current params when available
+                        const layoutType = hasCurrentParams ? generatorParams.layoutType : (config.layoutType || generatorParams.layoutType);
                         let boxesPerRow, numberOfRows;
                         if (layoutType === "square") {
                           const sqrtBoxes = Math.sqrt(totalBoxes);
                           boxesPerRow = numberOfRows = Math.round(sqrtBoxes);
                         } else if (layoutType === "rectangular") {
-                          boxesPerRow = config.boxesPerRow || generatorParams.boxesPerRow || 3;
+                          boxesPerRow = hasCurrentParams ? generatorParams.boxesPerRow : (config.boxesPerRow || generatorParams.boxesPerRow || 3);
                           numberOfRows = Math.ceil(totalBoxes / boxesPerRow);
                         } else {
                           // Custom grid
-                          boxesPerRow = config.boxesPerRow || generatorParams.boxesPerRow || 3;
-                          numberOfRows = config.numberOfRows || generatorParams.numberOfRows || 3;
+                          boxesPerRow = hasCurrentParams ? generatorParams.boxesPerRow : (config.boxesPerRow || generatorParams.boxesPerRow || 3);
+                          numberOfRows = hasCurrentParams ? generatorParams.numberOfRows : (config.numberOfRows || generatorParams.numberOfRows || 3);
                         }
                         
                         console.log('Shop copy using parameters from:', {
                           roomLength, roomWidth, beamWidth, boxesPerRow, numberOfRows,
                           source: config.roomLength ? 'stored configuration' : 'fallback generator params',
-                          storedConfig: config
+                          storedConfig: config,
+                          currentGeneratorParams: {
+                            roomLength: generatorParams.roomLength,
+                            roomWidth: generatorParams.roomWidth,
+                            beamWidth: generatorParams.beamWidth,
+                            totalBoxes: generatorParams.totalBoxes,
+                            boxesPerRow: generatorParams.boxesPerRow,
+                            numberOfRows: generatorParams.numberOfRows
+                          }
                         });
                         
                         // Debug the parsed values vs expected
