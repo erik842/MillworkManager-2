@@ -20,7 +20,9 @@ import {
   type CommunicationTemplate,
   type InsertCommunicationTemplate,
   type ClientPreferences,
-  type InsertClientPreferences
+  type InsertClientPreferences,
+  type JobCommunication,
+  type InsertJobCommunication
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -99,6 +101,14 @@ export interface IStorage {
   createClientPreferences(preferences: InsertClientPreferences): Promise<ClientPreferences>;
   updateClientPreferences(jobId: string, preferences: Partial<ClientPreferences>): Promise<ClientPreferences | undefined>;
   deleteClientPreferences(jobId: string): Promise<boolean>;
+
+  // Job communication methods
+  getJobCommunications(jobId: string): Promise<JobCommunication[]>;
+  getJobCommunication(id: string): Promise<JobCommunication | undefined>;
+  createJobCommunication(communication: InsertJobCommunication): Promise<JobCommunication>;
+  updateJobCommunication(id: string, communication: Partial<JobCommunication>): Promise<JobCommunication | undefined>;
+  deleteJobCommunication(id: string): Promise<boolean>;
+  markCommunicationAsRead(id: string, employeeId: string): Promise<JobCommunication | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -113,6 +123,7 @@ export class MemStorage implements IStorage {
   private projectStatusUpdates: Map<string, ProjectStatusUpdate>;
   private communicationTemplates: Map<string, CommunicationTemplate>;
   private clientPreferences: Map<string, ClientPreferences>;
+  private jobCommunications: Map<string, JobCommunication>;
   private jobCounter: number;
 
   constructor() {
@@ -127,6 +138,7 @@ export class MemStorage implements IStorage {
     this.projectStatusUpdates = new Map();
     this.communicationTemplates = new Map();
     this.clientPreferences = new Map();
+    this.jobCommunications = new Map();
     this.jobCounter = 1;
 
     // Initialize with some default employees
@@ -789,6 +801,72 @@ export class MemStorage implements IStorage {
     const preferences = await this.getClientPreferences(jobId);
     if (!preferences) return false;
     return this.clientPreferences.delete(preferences.id);
+  }
+
+  // Job communication methods
+  async getJobCommunications(jobId: string): Promise<JobCommunication[]> {
+    const communications = Array.from(this.jobCommunications.values())
+      .filter(comm => comm.jobId === jobId)
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    return communications;
+  }
+
+  async getJobCommunication(id: string): Promise<JobCommunication | undefined> {
+    return this.jobCommunications.get(id);
+  }
+
+  async createJobCommunication(insertCommunication: InsertJobCommunication): Promise<JobCommunication> {
+    const id = randomUUID();
+    const communication: JobCommunication = {
+      id,
+      jobId: insertCommunication.jobId,
+      authorId: insertCommunication.authorId,
+      message: insertCommunication.message,
+      messageType: insertCommunication.messageType || "general",
+      priority: insertCommunication.priority || "normal",
+      attachments: insertCommunication.attachments || [],
+      isRead: false,
+      readBy: [],
+      replyToId: insertCommunication.replyToId || null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.jobCommunications.set(id, communication);
+    return communication;
+  }
+
+  async updateJobCommunication(id: string, updates: Partial<JobCommunication>): Promise<JobCommunication | undefined> {
+    const existing = this.jobCommunications.get(id);
+    if (!existing) return undefined;
+
+    const updated = { 
+      ...existing, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.jobCommunications.set(id, updated);
+    return updated;
+  }
+
+  async deleteJobCommunication(id: string): Promise<boolean> {
+    return this.jobCommunications.delete(id);
+  }
+
+  async markCommunicationAsRead(id: string, employeeId: string): Promise<JobCommunication | undefined> {
+    const communication = this.jobCommunications.get(id);
+    if (!communication) return undefined;
+
+    const readBy = communication.readBy || [];
+    if (!readBy.includes(employeeId)) {
+      const updated = {
+        ...communication,
+        readBy: [...readBy, employeeId],
+        updatedAt: new Date()
+      };
+      this.jobCommunications.set(id, updated);
+      return updated;
+    }
+    return communication;
   }
 }
 

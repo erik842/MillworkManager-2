@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail } from "lucide-react";
-import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask } from "@shared/schema";
+import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee } from "@shared/schema";
 
 export default function JobFolders() {
   const { toast } = useToast();
@@ -64,6 +64,69 @@ export default function JobFolders() {
     queryKey: ["/api/jobs", selectedJob?.id, "tasks"],
     enabled: !!selectedJob?.id,
   });
+
+  const { data: jobCommunications = [] } = useQuery<JobCommunication[]>({
+    queryKey: ["/api/jobs", selectedJob?.id, "communications"],
+    enabled: !!selectedJob?.id,
+  });
+
+  const { data: employees = [] } = useQuery<Employee[]>({
+    queryKey: ["/api/employees"],
+  });
+
+  // Communication state
+  const [newMessage, setNewMessage] = useState("");
+  const [messageType, setMessageType] = useState("general");
+  const [messagePriority, setMessagePriority] = useState("normal");
+
+  // Create job communication mutation
+  const createCommunicationMutation = useMutation({
+    mutationFn: async (communication: { message: string; messageType: string; priority: string; authorId: string }) => {
+      const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/communications`, communication);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "communications"] });
+      setNewMessage("");
+      setMessageType("general");
+      setMessagePriority("normal");
+      toast({
+        title: "Message Sent",
+        description: "Your message has been added to the conversation.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Send Message",
+        description: "Could not send the message. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSendMessage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMessage.trim() || !selectedJob) return;
+    
+    // For demo purposes, using the first employee as the author
+    // In a real app, this would be the logged-in user
+    const authorId = employees[0]?.id;
+    if (!authorId) {
+      toast({
+        title: "Error",
+        description: "No employee found. Please ensure employees are loaded.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createCommunicationMutation.mutate({
+      message: newMessage,
+      messageType,
+      priority: messagePriority,
+      authorId
+    });
+  };
 
   // Create job mutation
   const createJobMutation = useMutation({
@@ -401,13 +464,14 @@ export default function JobFolders() {
             </DialogHeader>
 
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="grid w-full grid-cols-6">
+              <TabsList className="grid w-full grid-cols-7">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="schedule">Schedule</TabsTrigger>
                 <TabsTrigger value="contacts">Contacts</TabsTrigger>
                 <TabsTrigger value="plans">Plans</TabsTrigger>
                 <TabsTrigger value="costs">Costs</TabsTrigger>
                 <TabsTrigger value="tasks">Tasks</TabsTrigger>
+                <TabsTrigger value="communication">Communication</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="space-y-4">
@@ -718,6 +782,133 @@ export default function JobFolders() {
                     )}
                   </TableBody>
                 </Table>
+              </TabsContent>
+
+              <TabsContent value="communication" className="space-y-4">
+                <div className="flex flex-col h-96">
+                  {/* Message List */}
+                  <div className="flex-1 overflow-y-auto border rounded-lg p-4 space-y-4 bg-gray-50">
+                    {jobCommunications.length === 0 ? (
+                      <div className="text-center text-gray-500 py-8">
+                        No messages yet. Start the conversation!
+                      </div>
+                    ) : (
+                      jobCommunications.map((comm) => {
+                        const author = employees.find(emp => emp.id === comm.authorId);
+                        const getPriorityColor = (priority: string) => {
+                          switch (priority) {
+                            case "urgent": return "bg-red-100 border-red-200";
+                            case "high": return "bg-orange-100 border-orange-200";
+                            case "normal": return "bg-white border-gray-200";
+                            case "low": return "bg-gray-100 border-gray-200";
+                            default: return "bg-white border-gray-200";
+                          }
+                        };
+                        
+                        const getMessageTypeIcon = (type: string) => {
+                          switch (type) {
+                            case "update": return "📢";
+                            case "issue": return "⚠️";
+                            case "question": return "❓";
+                            case "note": return "📝";
+                            default: return "💬";
+                          }
+                        };
+
+                        return (
+                          <div key={comm.id} className={`p-3 rounded-lg border ${getPriorityColor(comm.priority)}`}>
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-center space-x-2">
+                                <span className="text-lg">{getMessageTypeIcon(comm.messageType)}</span>
+                                <div>
+                                  <div className="font-medium text-sm">
+                                    {author?.name || "Unknown"}
+                                  </div>
+                                  <div className="text-xs text-gray-500">
+                                    {new Date(comm.createdAt).toLocaleString()}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex space-x-1">
+                                <Badge 
+                                  variant="outline" 
+                                  className="text-xs"
+                                >
+                                  {comm.messageType}
+                                </Badge>
+                                {comm.priority !== "normal" && (
+                                  <Badge 
+                                    variant="outline" 
+                                    className={`text-xs ${
+                                      comm.priority === "urgent" ? "border-red-500 text-red-700" :
+                                      comm.priority === "high" ? "border-orange-500 text-orange-700" :
+                                      "border-gray-500 text-gray-700"
+                                    }`}
+                                  >
+                                    {comm.priority}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                            <div className="mt-2 text-sm text-gray-800">
+                              {comm.message}
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Message Input Form */}
+                  <form onSubmit={handleSendMessage} className="space-y-3 pt-4 border-t">
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <Label htmlFor="messageType" className="text-xs font-medium">Type</Label>
+                        <Select value={messageType} onValueChange={setMessageType}>
+                          <SelectTrigger className="h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="general">💬 General</SelectItem>
+                            <SelectItem value="update">📢 Update</SelectItem>
+                            <SelectItem value="issue">⚠️ Issue</SelectItem>
+                            <SelectItem value="question">❓ Question</SelectItem>
+                            <SelectItem value="note">📝 Note</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label htmlFor="messagePriority" className="text-xs font-medium">Priority</Label>
+                        <Select value={messagePriority} onValueChange={setMessagePriority}>
+                          <SelectTrigger className="h-8">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="low">Low</SelectItem>
+                            <SelectItem value="normal">Normal</SelectItem>
+                            <SelectItem value="high">High</SelectItem>
+                            <SelectItem value="urgent">Urgent</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="flex space-x-2">
+                      <Textarea
+                        value={newMessage}
+                        onChange={(e) => setNewMessage(e.target.value)}
+                        placeholder="Type your message..."
+                        className="flex-1 min-h-[80px] resize-none"
+                      />
+                      <Button 
+                        type="submit" 
+                        disabled={!newMessage.trim() || createCommunicationMutation.isPending}
+                        className="bg-primary hover:bg-primary-dark self-end"
+                      >
+                        {createCommunicationMutation.isPending ? "Sending..." : "Send"}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
               </TabsContent>
             </Tabs>
           </DialogContent>

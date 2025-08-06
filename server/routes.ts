@@ -12,7 +12,8 @@ import {
   insertClientMessageSchema,
   insertProjectStatusUpdateSchema,
   insertCommunicationTemplateSchema,
-  insertClientPreferencesSchema
+  insertClientPreferencesSchema,
+  insertJobCommunicationSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -738,6 +739,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating client preferences:", error);
       res.status(500).json({ error: "Failed to update client preferences" });
+    }
+  });
+
+  // Job communication routes
+  app.get("/api/jobs/:jobId/communications", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const communications = await storage.getJobCommunications(jobId);
+      res.json(communications);
+    } catch (error) {
+      console.error("Error fetching job communications:", error);
+      res.status(500).json({ error: "Failed to fetch job communications" });
+    }
+  });
+
+  app.post("/api/jobs/:jobId/communications", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const result = insertJobCommunicationSchema.safeParse({
+        ...req.body,
+        jobId
+      });
+      
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.message });
+      }
+
+      const communication = await storage.createJobCommunication(result.data);
+      res.status(201).json(communication);
+    } catch (error) {
+      console.error("Error creating job communication:", error);
+      res.status(500).json({ error: "Failed to create job communication" });
+    }
+  });
+
+  app.patch("/api/communications/:id/read", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { employeeId } = req.body;
+      
+      if (!employeeId) {
+        return res.status(400).json({ error: "Employee ID is required" });
+      }
+
+      const communication = await storage.markCommunicationAsRead(id, employeeId);
+      
+      if (!communication) {
+        return res.status(404).json({ error: "Communication not found" });
+      }
+      
+      res.json(communication);
+    } catch (error) {
+      console.error("Error marking communication as read:", error);
+      res.status(500).json({ error: "Failed to mark communication as read" });
+    }
+  });
+
+  app.delete("/api/communications/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteJobCommunication(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Communication not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting communication:", error);
+      res.status(500).json({ error: "Failed to delete communication" });
     }
   });
 

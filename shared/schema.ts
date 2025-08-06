@@ -290,6 +290,28 @@ export const insertTimesheetExportSchema = createInsertSchema(timesheetExports).
   exportDate: true,
 });
 
+// Job Communication Table for internal team collaboration  
+export const jobCommunications = pgTable("job_communications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  authorId: varchar("author_id").notNull().references(() => employees.id),
+  message: text("message").notNull(),
+  messageType: text("message_type").notNull().default("general"), // general, update, issue, question, note
+  priority: text("priority").notNull().default("normal"), // low, normal, high, urgent
+  attachments: text("attachments").array().default([]), // file paths/URLs for photos, documents
+  isRead: boolean("is_read").notNull().default(false),
+  readBy: text("read_by").array().default([]), // array of employee IDs who have read this message
+  replyToId: varchar("reply_to_id"), // for threaded conversations - removed self-reference
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertJobCommunicationSchema = createInsertSchema(jobCommunications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type Employee = typeof employees.$inferSelect;
 export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
@@ -332,6 +354,9 @@ export type InsertShopSchedule = z.infer<typeof insertShopScheduleSchema>;
 
 export type TimesheetExport = typeof timesheetExports.$inferSelect;
 export type InsertTimesheetExport = z.infer<typeof insertTimesheetExportSchema>;
+
+export type JobCommunication = typeof jobCommunications.$inferSelect;
+export type InsertJobCommunication = z.infer<typeof insertJobCommunicationSchema>;
 
 // Client Communication Tables
 export const clientMessages = pgTable("client_messages", {
