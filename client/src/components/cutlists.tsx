@@ -736,14 +736,14 @@ export default function Cutlists() {
                         });
                         
                         if (roomLength > 0 && roomWidth > 0 && boxesPerRow > 0) {
-                          // Generate layout preview SVG
+                          // Generate layout preview SVG (match config preview orientation)
                           const scale = 300 / Math.max(roomLength, roomWidth);
-                          const svgWidth = roomLength * scale;   // Room length goes horizontally (width)
-                          const svgHeight = roomWidth * scale;   // Room width goes vertically (height)
+                          const svgWidth = roomWidth * scale;    // Room width goes horizontally (SVG width)
+                          const svgHeight = roomLength * scale;  // Room length goes vertically (SVG height)  
                           const beamStroke = Math.max(1, beamWidth * scale * 0.5);
                           
-                          const availableWidth = roomLength - ((boxesPerRow - 1) * beamWidth);  // Length goes horizontal  
-                          const availableHeight = roomWidth - ((numberOfRows - 1) * beamWidth);   // Width goes vertical
+                          const availableWidth = roomWidth - ((boxesPerRow - 1) * beamWidth);   // Width goes horizontal
+                          const availableHeight = roomLength - ((numberOfRows - 1) * beamWidth); // Length goes vertical
                           const boxWidth = availableWidth / boxesPerRow;
                           const boxHeight = availableHeight / numberOfRows;
                           
@@ -790,7 +790,9 @@ export default function Cutlists() {
                                 availableSpace, boxLength, boxesPerRow, beamWidth,
                                 crossBeamCenters, roomCenter, seamLocation, closestIndex
                               });
-                              svgElements += `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="2"/>`;
+                              const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="2"/>`;
+                              console.log('Adding seam line SVG:', { lineElement, seamLocation, scale, y, beamWidth });
+                              svgElements += lineElement;
                             }
                           }
                           
