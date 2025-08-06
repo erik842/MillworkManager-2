@@ -3736,16 +3736,16 @@ NOTES
                               
                               let actualPieceLength, seamLocation;
                               if (needsSeam) {
-                                // Calculate cross beam locations properly
-                                // Cross beams are positioned to create equal coffer boxes
-                                const availableSpace = roomLength - ((actualBoxesPerRow - 1) * beamWidth); // Space after accounting for cross beam widths
+                                // Calculate cross beam locations using correct formula
+                                // Available space for coffer boxes (subtract interior beam widths)
+                                const availableSpace = roomLength - ((actualBoxesPerRow - 1) * beamWidth);
                                 const boxLength = availableSpace / actualBoxesPerRow; // Equal coffer box length
                                 const crossBeamCenters = [];
                                 
                                 // Calculate center of each cross beam position
                                 for (let i = 0; i < actualBoxesPerRow - 1; i++) {
-                                  const crossBeamStart = boxLength + (i * (boxLength + beamWidth)); // Start of cross beam
-                                  const crossBeamCenter = crossBeamStart + (beamWidth / 2); // Center of cross beam
+                                  // Cross beam center = first box + (i × (box + beam width)) + half beam width
+                                  const crossBeamCenter = boxLength + (i * (boxLength + beamWidth)) + (beamWidth / 2);
                                   crossBeamCenters.push(roundToSixteenths(crossBeamCenter));
                                 }
                                 
