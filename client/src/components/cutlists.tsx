@@ -3736,15 +3736,32 @@ NOTES
                               
                               let actualPieceLength, seamLocation;
                               if (needsSeam) {
-                                // Calculate cross beam spacing to place joints at cross beam centers
-                                const crossBeamSpacing = (roomLength - ((actualNumberOfRows - 1) * beamWidth)) / actualNumberOfRows;
+                                // Calculate cross beam locations properly
+                                // Cross beams are positioned to create equal coffer boxes
+                                const availableSpace = roomLength - ((actualBoxesPerRow - 1) * beamWidth); // Space after accounting for cross beam widths
+                                const boxLength = availableSpace / actualBoxesPerRow; // Equal coffer box length
                                 const crossBeamCenters = [];
-                                for (let i = 0; i < actualNumberOfRows - 1; i++) {
-                                  crossBeamCenters.push(crossBeamSpacing + (i * (crossBeamSpacing + beamWidth)) + (crossBeamSpacing / 2));
+                                
+                                // Calculate center of each cross beam position
+                                for (let i = 0; i < actualBoxesPerRow - 1; i++) {
+                                  const crossBeamStart = boxLength + (i * (boxLength + beamWidth)); // Start of cross beam
+                                  const crossBeamCenter = crossBeamStart + (beamWidth / 2); // Center of cross beam
+                                  crossBeamCenters.push(roundToSixteenths(crossBeamCenter));
                                 }
-                                // Use the middle cross beam location for the seam (if odd number of cross beams, use center one)
-                                const middleIndex = Math.floor((actualNumberOfRows - 2) / 2);
-                                seamLocation = crossBeamCenters[middleIndex];
+                                
+                                // Use the cross beam center closest to the middle of the room for the joint
+                                const roomCenter = roomLength / 2;
+                                let closestIndex = 0;
+                                let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
+                                for (let i = 1; i < crossBeamCenters.length; i++) {
+                                  const distance = Math.abs(crossBeamCenters[i] - roomCenter);
+                                  if (distance < closestDistance) {
+                                    closestDistance = distance;
+                                    closestIndex = i;
+                                  }
+                                }
+                                
+                                seamLocation = crossBeamCenters[closestIndex];
                                 actualPieceLength = Math.max(seamLocation, beamLength - seamLocation); // Longer of the two pieces
                               } else {
                                 actualPieceLength = beamLength;
