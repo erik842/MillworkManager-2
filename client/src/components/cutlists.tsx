@@ -3732,37 +3732,44 @@ NOTES
                             if (beamProfileType === "mitered") {
                               // Main beam sides (mitered on one end) - optimize for 16' material
                               const beamLength = roomLength;
-                              const sidePiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
-                              const totalSidePieces = (actualNumberOfRows - 1) * 2;
+                              const needsSeam = beamLength > 192;
+                              const actualPieceLength = needsSeam ? beamLength / 2 : beamLength; // Split at center if over 16'
+                              const sidePiecesFromStock = Math.floor(192 / actualPieceLength);
+                              const totalSidePieces = (actualNumberOfRows - 1) * 2 * (needsSeam ? 2 : 1); // Double pieces if seamed
                               const sideStockNeeded = Math.ceil(totalSidePieces / sidePiecesFromStock);
-                              const sideWaste = (sideStockNeeded * Math.max(192, beamLength)) - (totalSidePieces * beamLength);
+                              const sideWaste = (sideStockNeeded * 192) - (totalSidePieces * actualPieceLength);
                               cutlist.push({
-                                description: `Main Beam Sides (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
-                                length: formatDimensionDisplay(roomLength),
+                                description: needsSeam 
+                                  ? `Main Beam Sides (${formatDimensionDisplay(actualPieceLength)}" length, 2 per beam) - Mitered` 
+                                  : `Main Beam Sides (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(actualPieceLength),
                                 width: formatDimensionDisplay(beamWidth),
                                 thickness: formatDimensionDisplay(beamDepth),
-                                quantity: (actualNumberOfRows - 1) * 2,
+                                quantity: totalSidePieces,
                                 material: beamMaterial,
-                                notes: beamLength > 192 
-                                  ? `Front-to-back sides, mitered one end, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
+                                notes: needsSeam 
+                                  ? `Front-to-back sides with center seam (${formatDimensionDisplay(beamLength)}" total), ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)` 
                                   : `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Main beam bottoms (mitered both ends) - optimize for 16' material
-                              const bottomPiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
-                              const totalBottomPieces = actualNumberOfRows - 1;
+                              const actualBottomLength = needsSeam ? beamLength / 2 : beamLength; // Split at center if over 16'
+                              const bottomPiecesFromStock = Math.floor(192 / actualBottomLength);
+                              const totalBottomPieces = (actualNumberOfRows - 1) * (needsSeam ? 2 : 1); // Double pieces if seamed
                               const bottomStockNeeded = Math.ceil(totalBottomPieces / bottomPiecesFromStock);
-                              const bottomWaste = (bottomStockNeeded * Math.max(192, beamLength)) - (totalBottomPieces * beamLength);
+                              const bottomWaste = (bottomStockNeeded * 192) - (totalBottomPieces * actualBottomLength);
                               
                               cutlist.push({
-                                description: `Main Beam Bottoms (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
-                                length: formatDimensionDisplay(roomLength),
+                                description: needsSeam 
+                                  ? `Main Beam Bottoms (${formatDimensionDisplay(actualBottomLength)}" length, 2 per beam) - Mitered` 
+                                  : `Main Beam Bottoms (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(actualBottomLength),
                                 width: formatDimensionDisplay(beamWidth),
                                 thickness: formatDimensionDisplay(beamDepth),
-                                quantity: actualNumberOfRows - 1,
+                                quantity: totalBottomPieces,
                                 material: beamMaterial,
-                                notes: beamLength > 192 
-                                  ? `Front-to-back bottoms, mitered both ends, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
+                                notes: needsSeam 
+                                  ? `Front-to-back bottoms with center seam (${formatDimensionDisplay(beamLength)}" total), ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)` 
                                   : `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
@@ -3842,42 +3849,49 @@ NOTES
                             
                             if (beamProfileType === "mitered") {
                               // Cross beam sides (mitered on one end) - optimize for 16' material
-                              const beamLength = crossBeamLength;
-                              const sidePiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
-                              const totalSidePieces = (actualBoxesPerRow - 1) * 2;
-                              const sideStockNeeded = Math.ceil(totalSidePieces / sidePiecesFromStock);
-                              const sideWaste = (sideStockNeeded * Math.max(192, beamLength)) - (totalSidePieces * beamLength);
+                              const crossBeamNeedsSeam = crossBeamLength > 192;
+                              const actualCrossPieceLength = crossBeamNeedsSeam ? crossBeamLength / 2 : crossBeamLength;
+                              const crossSidePiecesFromStock = Math.floor(192 / actualCrossPieceLength);
+                              const totalCrossSidePieces = (actualBoxesPerRow - 1) * 2 * (crossBeamNeedsSeam ? 2 : 1);
+                              const crossSideStockNeeded = Math.ceil(totalCrossSidePieces / crossSidePiecesFromStock);
+                              const crossSideWaste = (crossSideStockNeeded * 192) - (totalCrossSidePieces * actualCrossPieceLength);
                               
                               // Total cross beam assemblies needed: sections per beam × number of cross beams
                               const totalCrossBeamAssemblies = actualBoxesPerRow * (actualBoxesPerRow - 1);
                               
                               cutlist.push({
-                                description: `Cross Beam Sides (${formatDimensionDisplay(crossBeamLength)}" length) - Mitered`,
-                                length: formatDimensionDisplay(crossBeamLength),
+                                description: crossBeamNeedsSeam 
+                                  ? `Cross Beam Sides (${formatDimensionDisplay(actualCrossPieceLength)}" length, 2 per beam) - Mitered` 
+                                  : `Cross Beam Sides (${formatDimensionDisplay(crossBeamLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(actualCrossPieceLength),
                                 width: formatDimensionDisplay(beamWidth),
                                 thickness: formatDimensionDisplay(beamDepth),
-                                quantity: totalCrossBeamAssemblies * 2,
+                                quantity: totalCrossBeamAssemblies * 2 * (crossBeamNeedsSeam ? 2 : 1),
                                 material: beamMaterial,
-                                notes: beamLength > 192 
-                                  ? `Side-to-side sides, mitered one end, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
-                                  : `Side-to-side sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
+                                notes: crossBeamNeedsSeam 
+                                  ? `Side-to-side sides with center seam (${formatDimensionDisplay(crossBeamLength)}" total), ${crossSidePiecesFromStock} per 16' stock, need ${crossSideStockNeeded} sticks (${formatDimensionDisplay(crossSideWaste)}" waste)` 
+                                  : `Side-to-side sides, mitered one end, ${crossSidePiecesFromStock} per 16' stock, need ${crossSideStockNeeded} sticks (${formatDimensionDisplay(crossSideWaste)}" waste)`
                               });
                               
                               // Cross beam bottoms (mitered both ends) - optimize for 16' material
-                              const bottomPiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
-                              const bottomStockNeeded = Math.ceil(totalCrossBeamAssemblies / bottomPiecesFromStock);
-                              const bottomWaste = (bottomStockNeeded * Math.max(192, beamLength)) - (totalCrossBeamAssemblies * beamLength);
+                              const actualCrossBottomLength = crossBeamNeedsSeam ? crossBeamLength / 2 : crossBeamLength;
+                              const crossBottomPiecesFromStock = Math.floor(192 / actualCrossBottomLength);
+                              const totalCrossBottomPieces = totalCrossBeamAssemblies * (crossBeamNeedsSeam ? 2 : 1);
+                              const crossBottomStockNeeded = Math.ceil(totalCrossBottomPieces / crossBottomPiecesFromStock);
+                              const crossBottomWaste = (crossBottomStockNeeded * 192) - (totalCrossBottomPieces * actualCrossBottomLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Bottoms (${formatDimensionDisplay(crossBeamLength)}" length) - Mitered`,
-                                length: formatDimensionDisplay(crossBeamLength),
+                                description: crossBeamNeedsSeam 
+                                  ? `Cross Beam Bottoms (${formatDimensionDisplay(actualCrossBottomLength)}" length, 2 per beam) - Mitered` 
+                                  : `Cross Beam Bottoms (${formatDimensionDisplay(crossBeamLength)}" length) - Mitered`,
+                                length: formatDimensionDisplay(actualCrossBottomLength),
                                 width: formatDimensionDisplay(beamWidth),
                                 thickness: formatDimensionDisplay(beamDepth),
-                                quantity: totalCrossBeamAssemblies,
+                                quantity: totalCrossBottomPieces,
                                 material: beamMaterial,
-                                notes: beamLength > 192 
-                                  ? `Side-to-side bottoms, mitered both ends, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
-                                  : `Side-to-side bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
+                                notes: crossBeamNeedsSeam 
+                                  ? `Side-to-side bottoms with center seam (${formatDimensionDisplay(crossBeamLength)}" total), ${crossBottomPiecesFromStock} per 16' stock, need ${crossBottomStockNeeded} sticks (${formatDimensionDisplay(crossBottomWaste)}" waste)` 
+                                  : `Side-to-side bottoms, mitered both ends, ${crossBottomPiecesFromStock} per 16' stock, need ${crossBottomStockNeeded} sticks (${formatDimensionDisplay(crossBottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Total cross beam assemblies needed: sections per beam × number of cross beams

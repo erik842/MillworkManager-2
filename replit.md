@@ -6,6 +6,14 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 
 ## Recent Changes
 
+- **August 6, 2025**: Resolved coffered ceiling generation issues and enhanced large dimension support:
+  - ✅ Fixed fractional dimension calculations with proper 16th precision rounding
+  - ✅ Resolved division by zero errors for oversized beam calculations 
+  - ✅ Implemented intelligent seaming for beams over 16' - splits at center with 2 pieces per beam
+  - ✅ All dimension displays now show proper fractions (e.g., "62 11/16") instead of decimals (62.7)
+  - ✅ Enhanced material optimization notes for seamed beams vs standard stock
+  - ✅ Complete functionality restored for rooms with large dimensions like 200x200
+
 - **August 3, 2025**: Enhanced cutlist generation with comprehensive coffered ceiling generator:
   - ✅ Room dimensions input in inches (e.g., 180x180)
   - ✅ Configurable coffer box layouts (square, rectangular, custom grid)
