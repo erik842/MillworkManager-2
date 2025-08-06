@@ -788,11 +788,15 @@ export default function Cutlists() {
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
                               
-                              console.log('Shop copy seam (REVERTED TO SIMPLE):', {
-                                seamLocation, scale, seamX: seamLocation * scale, svgWidth
+                              // Scale seamLocation properly for SVG coordinates  
+                              const seamXPosition = (seamLocation / roomLength) * svgWidth;
+                              
+                              console.log('Shop copy seam (FIXED SCALING):', {
+                                seamLocation, scale, roomLength, svgWidth, 
+                                seamXPosition, oldWrongX: seamLocation * scale
                               });
                               
-                              svgElements += `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
+                              svgElements += `<line x1="${seamXPosition}" y1="${y}" x2="${seamXPosition}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
                             }
                           }
                           
