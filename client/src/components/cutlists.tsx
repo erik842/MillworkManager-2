@@ -765,13 +765,54 @@ export default function Cutlists() {
                             const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
                             svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam lines if room is over 16' - use cross beam center logic
-                            if (roomLength > 192) {
-                              const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
+                            // Add seam lines if room is over 16' - horizontal beams span room width
+                            if (roomWidth > 192) {
+                              const availableSpace = roomWidth - ((boxesPerRow - 1) * beamWidth);
                               const boxLength = availableSpace / boxesPerRow;
                               const crossBeamCenters = [];
                               
                               for (let j = 0; j < boxesPerRow - 1; j++) {
+                                const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
+                                crossBeamCenters.push(crossBeamCenter);
+                              }
+                              
+                              // Use cross beam center closest to room center for joint
+                              const roomCenter = roomWidth / 2;
+                              let closestIndex = 0;
+                              let closestDistance = Math.abs(crossBeamCenters[0] - roomCenter);
+                              for (let k = 1; k < crossBeamCenters.length; k++) {
+                                const distance = Math.abs(crossBeamCenters[k] - roomCenter);
+                                if (distance < closestDistance) {
+                                  closestDistance = distance;
+                                  closestIndex = k;
+                                }
+                              }
+                              const seamLocation = crossBeamCenters[closestIndex];
+                              console.log('Shop copy horizontal beam joint (FIXED COORDINATES):', {
+                                availableSpace, boxLength, boxesPerRow, beamWidth,
+                                crossBeamCenters, roomCenter, seamLocation, closestIndex,
+                                note: 'horizontal beams span roomWidth, not roomLength'
+                              });
+                              const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
+                              console.log('Adding seam line to shop SVG:', {
+                                lineElement, x: seamLocation * scale, y, svgWidth, svgHeight
+                              });
+                              svgElements += lineElement;
+                            }
+                          }
+                          
+                          // Add vertical beams with seam lines if room length is over 16'
+                          for (let i = 0; i < boxesPerRow - 1; i++) {
+                            const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
+                            svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
+                            
+                            // Add seam lines if room length is over 16' - vertical beams span room length
+                            if (roomLength > 192) {
+                              const availableSpace = roomLength - ((numberOfRows - 1) * beamWidth);
+                              const boxLength = availableSpace / numberOfRows;
+                              const crossBeamCenters = [];
+                              
+                              for (let j = 0; j < numberOfRows - 1; j++) {
                                 const crossBeamCenter = boxLength + (j * (boxLength + beamWidth)) + (beamWidth / 2);
                                 crossBeamCenters.push(crossBeamCenter);
                               }
@@ -788,19 +829,17 @@ export default function Cutlists() {
                                 }
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
-                              console.log('Shop copy horizontal beam joint:', {
-                                availableSpace, boxLength, boxesPerRow, beamWidth,
-                                crossBeamCenters, roomCenter, seamLocation, closestIndex
+                              console.log('Shop copy vertical beam joint (FIXED COORDINATES):', {
+                                availableSpace, boxLength, numberOfRows, beamWidth,
+                                crossBeamCenters, roomCenter, seamLocation, closestIndex,
+                                note: 'vertical beams span roomLength'
                               });
-                              const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
+                              const lineElement = `<line x1="${x}" y1="${seamLocation * scale}" x2="${x + beamWidth * scale}" y2="${seamLocation * scale}" stroke="#ef4444" stroke-width="3"/>`;
+                              console.log('Adding vertical seam line to shop SVG:', {
+                                lineElement, x, y: seamLocation * scale, svgWidth, svgHeight
+                              });
                               svgElements += lineElement;
                             }
-                          }
-                          
-                          // Add vertical beams - no seams to match configuration preview
-                          for (let i = 0; i < boxesPerRow - 1; i++) {
-                            const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
-                            svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                           }
                           
                           layoutPreviewSvg = `
