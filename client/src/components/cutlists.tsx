@@ -3872,13 +3872,13 @@ NOTES
                               const sideWaste = (sideStockNeeded * 192) - ((totalCrossBeamAssemblies * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Sides (${crossBeamLength}" length)`,
-                                length: crossBeamLength,
-                                width: beamWidth,
-                                thickness: 0.75,
+                                description: `Cross Beam Sides (${formatDimensionDisplay(crossBeamLength)}" length)`,
+                                length: formatDimensionDisplay(crossBeamLength),
+                                width: formatDimensionDisplay(beamWidth),
+                                thickness: "3/4",
                                 quantity: totalCrossBeamAssemblies * 2,
                                 material: beamMaterial,
-                                notes: `Side-to-side 3/4" thick sides with 1/4" rabbet for bottom, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                                notes: `Side-to-side 3/4" thick sides with 1/4" rabbet for bottom, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Bottom pieces (rabbeted into sides 1/4" each side) - optimize for 16' stock
@@ -3889,13 +3889,13 @@ NOTES
                               const bottomWaste = (bottomStockNeeded * 192) - (totalCrossBeamAssemblies * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Bottoms (${crossBeamLength}" length)`,
-                                length: crossBeamLength,
-                                width: bottomPieceWidth,
-                                thickness: 0.75,
+                                description: `Cross Beam Bottoms (${formatDimensionDisplay(crossBeamLength)}" length)`,
+                                length: formatDimensionDisplay(crossBeamLength),
+                                width: formatDimensionDisplay(bottomPieceWidth),
+                                thickness: "3/4",
                                 quantity: totalCrossBeamAssemblies,
                                 material: beamMaterial,
-                                notes: `Side-to-side ${bottomPieceWidth}" wide (rabbeted 1/4" into 3/4" sides), ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
+                                notes: `Side-to-side ${formatDimensionDisplay(bottomPieceWidth)}" wide (rabbeted 1/4" into 3/4" sides), ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_down") {
                               // Total cross beam assemblies needed: sections per beam × number of cross beams
@@ -3908,13 +3908,13 @@ NOTES
                               const sideWaste = (sideStockNeeded * 192) - ((totalCrossBeamAssemblies * 2) * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Sides (${crossBeamLength}" length)`,
-                                length: crossBeamLength,
-                                width: beamWidth,
-                                thickness: beamDepth - 0.75,
+                                description: `Cross Beam Sides (${formatDimensionDisplay(crossBeamLength)}" length)`,
+                                length: formatDimensionDisplay(crossBeamLength),
+                                width: formatDimensionDisplay(beamWidth),
+                                thickness: formatDimensionDisplay(beamDepth - 0.75),
                                 quantity: totalCrossBeamAssemblies * 2,
                                 material: beamMaterial,
-                                notes: `Side-to-side side pieces, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${sideWaste}" waste)`
+                                notes: `Side-to-side side pieces, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Bottom pieces (extended down) - optimize for 16' stock
@@ -3923,13 +3923,13 @@ NOTES
                               const bottomWaste = (bottomStockNeeded * 192) - (totalCrossBeamAssemblies * beamLength);
                               
                               cutlist.push({
-                                description: `Cross Beam Bottoms (${crossBeamLength}" length)`,
-                                length: crossBeamLength,
-                                width: beamWidth + 0.5,
-                                thickness: 0.75,
+                                description: `Cross Beam Bottoms (${formatDimensionDisplay(crossBeamLength)}" length)`,
+                                length: formatDimensionDisplay(crossBeamLength),
+                                width: formatDimensionDisplay(beamWidth + 0.5),
+                                thickness: "3/4",
                                 quantity: totalCrossBeamAssemblies,
                                 material: beamMaterial,
-                                notes: `Side-to-side bottom pieces extending down, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${bottomWaste}" waste)`
+                                notes: `Side-to-side bottom pieces extending down, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             }
                           }
@@ -3953,20 +3953,20 @@ NOTES
                             
                             cutlist.push({
                               description: `Perimeter Beam (${perimeterBeamType === "half" ? "Half Width" : perimeterBeamType === "custom" ? "Custom" : "Full"})`,
-                              length: 96,
-                              width: perimBeamWidth,
-                              thickness: perimBeamDepth,
+                              length: "96",
+                              width: formatDimensionDisplay(perimBeamWidth),
+                              thickness: formatDimensionDisplay(perimBeamDepth),
                               quantity: perimeterPieces,
                               material: beamMaterial,
-                              notes: `${perimeterLength}" total perimeter, ${perimeterBeamType} beam around ceiling edge`
+                              notes: `${formatDimensionDisplay(perimeterLength)}" total perimeter, ${perimeterBeamType} beam around ceiling edge`
                             });
                             
                             // Corner blocks for perimeter beam connections
                             cutlist.push({
                               description: "Perimeter Corner Blocks",
-                              length: perimBeamWidth,
-                              width: perimBeamWidth,
-                              thickness: perimBeamDepth,
+                              length: formatDimensionDisplay(perimBeamWidth),
+                              width: formatDimensionDisplay(perimBeamWidth),
+                              thickness: formatDimensionDisplay(perimBeamDepth),
                               quantity: 4,
                               material: beamMaterial,
                               notes: `Corner connection blocks for perimeter beam`
