@@ -749,47 +749,24 @@ export default function Cutlists() {
                           const boxWidth = availableWidth / boxesPerRow;
                           const boxHeight = availableHeight / numberOfRows;
                           
-                          // Use EXACT same layout as preview - just convert to SVG
                           let svgElements = '';
                           
-                          // Calculate display dimensions (same as preview)
-                          const maxDisplaySize = 280;
-                          const aspectRatio = roomLength / roomWidth;
-                          let displayWidth, displayHeight;
-                          
-                          if (aspectRatio > 1) {
-                            displayHeight = maxDisplaySize;
-                            displayWidth = displayHeight / aspectRatio;
-                          } else {
-                            displayWidth = maxDisplaySize;
-                            displayHeight = displayWidth * aspectRatio;
-                          }
-                          
-                          // Calculate box and beam dimensions (same as preview)
-                          const availableDisplayWidth = roomWidth - ((boxesPerRow - 1) * beamWidth);
-                          const availableDisplayHeight = roomLength - ((numberOfRows - 1) * beamWidth);
-                          const displayBoxWidth = (availableDisplayWidth / roomWidth) * displayWidth;
-                          const displayBoxHeight = (availableDisplayHeight / roomLength) * displayHeight;
-                          const displayBeamWidth = (beamWidth / roomWidth) * displayWidth;
-                          const displayBeamHeight = (beamWidth / roomLength) * displayHeight;
-                          
-                          // Add coffer boxes (exactly like preview)
+                          // Add coffer boxes
                           for (let row = 0; row < numberOfRows; row++) {
                             for (let col = 0; col < boxesPerRow; col++) {
-                              const x = col * displayBoxWidth + col * displayBeamWidth;
-                              const y = row * displayBoxHeight + row * displayBeamHeight;
-                              svgElements += `<rect x="${x}" y="${y}" width="${displayBoxWidth}" height="${displayBoxHeight}" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.5"/>`;
+                              const x = col * (boxWidth + beamWidth) * scale;
+                              const y = row * (boxHeight + beamWidth) * scale;
+                              svgElements += `<rect x="${x}" y="${y}" width="${boxWidth * scale}" height="${boxHeight * scale}" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.5"/>`;
                             }
                           }
                           
-                          // Add horizontal beams with seam lines (exactly like preview)
+                          // Add horizontal beams with seam lines
                           for (let i = 0; i < numberOfRows - 1; i++) {
-                            const y = (i + 1) * displayBoxHeight + i * displayBeamHeight;
-                            svgElements += `<rect x="0" y="${y}" width="${displayWidth}" height="${displayBeamHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
+                            const y = ((i + 1) * boxHeight + i * beamWidth) * scale;
+                            svgElements += `<rect x="0" y="${y}" width="${svgWidth}" height="${beamWidth * scale}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                             
-                            // Add seam line - COPY EXACT LOGIC FROM PREVIEW
-                            const needsSeam = roomLength > 192;
-                            if (needsSeam) {
+                            // Add seam line - EXACT SAME LOGIC AS PREVIEW
+                            if (roomLength > 192) {
                               const availableSpace = roomLength - ((boxesPerRow - 1) * beamWidth);
                               const boxLength = availableSpace / boxesPerRow;
                               const crossBeamCenters = [];
@@ -810,37 +787,31 @@ export default function Cutlists() {
                                 }
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
-                              const previewScale = displayWidth / roomLength; // Same scale as preview
-                              const seamX = seamLocation * previewScale;
                               
-                              console.log('Shop copy seam (PREVIEW LOGIC):', {
-                                seamLocation, previewScale, seamX, displayWidth, roomLength
+                              console.log('Shop copy seam (REVERTED TO SIMPLE):', {
+                                seamLocation, scale, seamX: seamLocation * scale, svgWidth
                               });
                               
-                              svgElements += `<line x1="${seamX}" y1="${y}" x2="${seamX}" y2="${y + displayBeamHeight}" stroke="#ef4444" stroke-width="2"/>`;
+                              svgElements += `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
                             }
                           }
                           
-                          // Add vertical beams (exactly like preview)
+                          // Add vertical beams  
                           for (let i = 0; i < boxesPerRow - 1; i++) {
-                            const x = (i + 1) * displayBoxWidth + i * displayBeamWidth;
-                            svgElements += `<rect x="${x}" y="0" width="${displayBeamWidth}" height="${displayHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
+                            const x = ((i + 1) * boxWidth + i * beamWidth) * scale;
+                            svgElements += `<rect x="${x}" y="0" width="${beamWidth * scale}" height="${svgHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                           }
-                          
-                          // Use calculated dimensions for SVG size
-                          const finalSvgWidth = displayWidth + 40;
-                          const finalSvgHeight = displayHeight + 40;
                           
                           layoutPreviewSvg = `
                             <div style="page-break-before: always;">
                               <h2>Layout Preview</h2>
                               <div style="margin: 20px 0; text-align: center;">
-                                <svg width="${finalSvgWidth}" height="${finalSvgHeight}" style="border: 2px solid #000; background: white;">
+                                <svg width="${svgWidth + 40}" height="${svgHeight + 40}" style="border: 2px solid #000; background: white;">
                                   <g transform="translate(20, 20)">
                                     ${svgElements}
                                   </g>
                                   <text x="20" y="15" font-family="Arial" font-size="10" font-weight="bold">Room: ${roomLength}" × ${roomWidth}"</text>
-                                  <text x="20" y="${finalSvgHeight - 5}" font-family="Arial" font-size="8">Grid: ${boxesPerRow} × ${numberOfRows} boxes | Red lines = Seams</text>
+                                  <text x="20" y="${svgHeight + 35}" font-family="Arial" font-size="8">Grid: ${boxesPerRow} × ${numberOfRows} boxes | Red lines = Seams</text>
                                 </svg>
                               </div>
                             </div>
