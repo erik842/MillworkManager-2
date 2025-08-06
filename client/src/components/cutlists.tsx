@@ -2260,7 +2260,7 @@ export default function Cutlists() {
                                           className="absolute bg-red-500"
                                           style={{
                                             left: `${(i + 1) * displayBoxWidth + i * displayBeamWidth}px`,
-                                            top: `${seamLocation * scale}px`,
+                                            top: `${seamLocation}px`,
                                             width: `${displayBeamWidth}px`,
                                             height: '2px',
                                             zIndex: 10
