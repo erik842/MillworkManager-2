@@ -827,20 +827,20 @@ export default function Cutlists() {
                             svgElements += `<rect x="${x}" y="0" width="${displayBeamWidth}" height="${displayHeight}" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.5"/>`;
                           }
                           
-                          // Update SVG size to match calculated dimensions
-                          svgWidth = displayWidth + 40;
-                          svgHeight = displayHeight + 40;
+                          // Use calculated dimensions for SVG size
+                          const finalSvgWidth = displayWidth + 40;
+                          const finalSvgHeight = displayHeight + 40;
                           
                           layoutPreviewSvg = `
                             <div style="page-break-before: always;">
                               <h2>Layout Preview</h2>
                               <div style="margin: 20px 0; text-align: center;">
-                                <svg width="${svgWidth + 40}" height="${svgHeight + 40}" style="border: 2px solid #000; background: white;">
+                                <svg width="${finalSvgWidth}" height="${finalSvgHeight}" style="border: 2px solid #000; background: white;">
                                   <g transform="translate(20, 20)">
                                     ${svgElements}
                                   </g>
                                   <text x="20" y="15" font-family="Arial" font-size="10" font-weight="bold">Room: ${roomLength}" × ${roomWidth}"</text>
-                                  <text x="20" y="${svgHeight + 35}" font-family="Arial" font-size="8">Grid: ${boxesPerRow} × ${numberOfRows} boxes | Red lines = Seams</text>
+                                  <text x="20" y="${finalSvgHeight - 5}" font-family="Arial" font-size="8">Grid: ${boxesPerRow} × ${numberOfRows} boxes | Red lines = Seams</text>
                                 </svg>
                               </div>
                             </div>
