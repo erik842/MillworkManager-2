@@ -766,6 +766,7 @@ export default function Cutlists() {
                         if (roomWidth <= 0) roomWidth = 216;   // Default 18' room width
                         
                         console.log('Shop copy room dimensions:', { roomLength, roomWidth, boxesPerRow, numberOfRows });
+                        console.log('Shop copy beam width:', beamWidth);
                         
                         if (roomLength > 0 && roomWidth > 0 && boxesPerRow > 0) {
                           // Generate layout preview SVG
@@ -818,6 +819,10 @@ export default function Cutlists() {
                                 }
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
+                              console.log('Shop copy horizontal beam joint:', {
+                                availableSpace, boxLength, boxesPerRow, beamWidth,
+                                crossBeamCenters, roomCenter, seamLocation, closestIndex
+                              });
                               svgElements += `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="2"/>`;
                             }
                           }
@@ -850,6 +855,10 @@ export default function Cutlists() {
                                 }
                               }
                               const seamLocation = crossBeamCenters[closestIndex];
+                              console.log('Shop copy vertical beam joint:', {
+                                availableSpace, boxLength, numberOfRows, beamWidth,
+                                crossBeamCenters, roomCenter, seamLocation, closestIndex
+                              });
                               svgElements += `<line x1="${x}" y1="${seamLocation * scale}" x2="${x + beamWidth * scale}" y2="${seamLocation * scale}" stroke="#ef4444" stroke-width="2"/>`;
                             }
                           }
@@ -2269,6 +2278,10 @@ export default function Cutlists() {
                                       }
                                     }
                                     seamLocation = crossBeamCenters[closestIndex];
+                                    console.log('Config preview horizontal joint:', {
+                                      availableSpace, boxLength, boxesPerRow, beamWidth,
+                                      crossBeamCenters, roomCenter, seamLocation, closestIndex
+                                    });
                                   }
                                   
                                   return (
