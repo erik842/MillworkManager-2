@@ -793,6 +793,17 @@ export default function Cutlists() {
                                 crossBeamCenters, roomCenter, seamLocation, closestIndex
                               });
                               const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
+                              console.log('Shop SVG seam line details:', {
+                                seamLocation,
+                                scale,
+                                x1: seamLocation * scale,
+                                y1: y,
+                                y2: y + beamWidth * scale,
+                                svgWidth,
+                                svgHeight,
+                                beamWidth,
+                                lineElement
+                              });
                               svgElements += lineElement;
                             }
                           }
