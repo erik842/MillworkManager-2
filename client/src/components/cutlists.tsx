@@ -3699,7 +3699,6 @@ NOTES
                             customPanelMoulding
                           } = params;
                           
-                          console.log('Coffered ceiling generator called with:', params);
                           const cutlist = [];
 
                           // Calculate grid dimensions
@@ -3716,7 +3715,7 @@ NOTES
                             actualNumberOfRows = numberOfRows || Math.ceil(totalBoxes / actualBoxesPerRow);
                           }
                           
-                          console.log('Grid calculated:', { actualBoxesPerRow, actualNumberOfRows, layoutType });
+
 
                           // Calculate coffer box dimensions (beams go to walls)
                           const totalBeamWidthHorizontal = (actualBoxesPerRow - 1) * beamWidth; // Interior beams only
@@ -3727,22 +3726,16 @@ NOTES
                           const boxHeight = roundToSixteenths(availableHeight / actualNumberOfRows);
 
                           // Main beams (running length-wise) - interior beams only
-                          console.log('Checking main beams:', { actualNumberOfRows, condition: actualNumberOfRows > 1 });
                           if (actualNumberOfRows > 1) {
-                            console.log('Entering main beams section');
                             const beamProfileType = params.beamProfile || "recessed_up";
-                            console.log('Beam profile type:', beamProfileType);
                             
                             if (beamProfileType === "mitered") {
-                              console.log('Processing mitered main beams');
                               // Main beam sides (mitered on one end) - optimize for 16' material
                               const beamLength = roomLength;
-                              const sidePiecesFromStock = Math.floor(192 / beamLength);
-                              const sideStockNeeded = Math.ceil(((actualNumberOfRows - 1) * 2) / sidePiecesFromStock);
-                              const sideWaste = (sideStockNeeded * 192) - (((actualNumberOfRows - 1) * 2) * beamLength);
-                              console.log('Main beam calculations:', { beamLength, sidePiecesFromStock, sideStockNeeded, sideWaste });
-                              
-                              console.log('About to push main beam sides to cutlist');
+                              const sidePiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
+                              const totalSidePieces = (actualNumberOfRows - 1) * 2;
+                              const sideStockNeeded = Math.ceil(totalSidePieces / sidePiecesFromStock);
+                              const sideWaste = (sideStockNeeded * Math.max(192, beamLength)) - (totalSidePieces * beamLength);
                               cutlist.push({
                                 description: `Main Beam Sides (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
                                 length: formatDimensionDisplay(roomLength),
@@ -3750,13 +3743,16 @@ NOTES
                                 thickness: formatDimensionDisplay(beamDepth),
                                 quantity: (actualNumberOfRows - 1) * 2,
                                 material: beamMaterial,
-                                notes: `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
+                                notes: beamLength > 192 
+                                  ? `Front-to-back sides, mitered one end, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
+                                  : `Front-to-back sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Main beam bottoms (mitered both ends) - optimize for 16' material
-                              const bottomPiecesFromStock = Math.floor(192 / beamLength);
-                              const bottomStockNeeded = Math.ceil((actualNumberOfRows - 1) / bottomPiecesFromStock);
-                              const bottomWaste = (bottomStockNeeded * 192) - ((actualNumberOfRows - 1) * beamLength);
+                              const bottomPiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
+                              const totalBottomPieces = actualNumberOfRows - 1;
+                              const bottomStockNeeded = Math.ceil(totalBottomPieces / bottomPiecesFromStock);
+                              const bottomWaste = (bottomStockNeeded * Math.max(192, beamLength)) - (totalBottomPieces * beamLength);
                               
                               cutlist.push({
                                 description: `Main Beam Bottoms (${formatDimensionDisplay(roomLength)}" length) - Mitered`,
@@ -3765,7 +3761,9 @@ NOTES
                                 thickness: formatDimensionDisplay(beamDepth),
                                 quantity: actualNumberOfRows - 1,
                                 material: beamMaterial,
-                                notes: `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
+                                notes: beamLength > 192 
+                                  ? `Front-to-back bottoms, mitered both ends, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
+                                  : `Front-to-back bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Side pieces (3/4" thick with 1/4" rabbet) - optimize for 16' stock
@@ -3845,9 +3843,10 @@ NOTES
                             if (beamProfileType === "mitered") {
                               // Cross beam sides (mitered on one end) - optimize for 16' material
                               const beamLength = crossBeamLength;
-                              const sidePiecesFromStock = Math.floor(192 / beamLength);
-                              const sideStockNeeded = Math.ceil(((actualBoxesPerRow - 1) * 2) / sidePiecesFromStock);
-                              const sideWaste = (sideStockNeeded * 192) - (((actualBoxesPerRow - 1) * 2) * beamLength);
+                              const sidePiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
+                              const totalSidePieces = (actualBoxesPerRow - 1) * 2;
+                              const sideStockNeeded = Math.ceil(totalSidePieces / sidePiecesFromStock);
+                              const sideWaste = (sideStockNeeded * Math.max(192, beamLength)) - (totalSidePieces * beamLength);
                               
                               // Total cross beam assemblies needed: sections per beam × number of cross beams
                               const totalCrossBeamAssemblies = actualBoxesPerRow * (actualBoxesPerRow - 1);
@@ -3859,13 +3858,15 @@ NOTES
                                 thickness: formatDimensionDisplay(beamDepth),
                                 quantity: totalCrossBeamAssemblies * 2,
                                 material: beamMaterial,
-                                notes: `Side-to-side sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
+                                notes: beamLength > 192 
+                                  ? `Side-to-side sides, mitered one end, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
+                                  : `Side-to-side sides, mitered one end, ${sidePiecesFromStock} per 16' stock, need ${sideStockNeeded} sticks (${formatDimensionDisplay(sideWaste)}" waste)`
                               });
                               
                               // Cross beam bottoms (mitered both ends) - optimize for 16' material
-                              const bottomPiecesFromStock = Math.floor(192 / beamLength);
+                              const bottomPiecesFromStock = Math.max(1, Math.floor(192 / beamLength)); // Ensure at least 1 to avoid division by zero
                               const bottomStockNeeded = Math.ceil(totalCrossBeamAssemblies / bottomPiecesFromStock);
-                              const bottomWaste = (bottomStockNeeded * 192) - (totalCrossBeamAssemblies * beamLength);
+                              const bottomWaste = (bottomStockNeeded * Math.max(192, beamLength)) - (totalCrossBeamAssemblies * beamLength);
                               
                               cutlist.push({
                                 description: `Cross Beam Bottoms (${formatDimensionDisplay(crossBeamLength)}" length) - Mitered`,
@@ -3874,7 +3875,9 @@ NOTES
                                 thickness: formatDimensionDisplay(beamDepth),
                                 quantity: totalCrossBeamAssemblies,
                                 material: beamMaterial,
-                                notes: `Side-to-side bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
+                                notes: beamLength > 192 
+                                  ? `Side-to-side bottoms, mitered both ends, requires custom length stock (${formatDimensionDisplay(beamLength)}" each)` 
+                                  : `Side-to-side bottoms, mitered both ends, ${bottomPiecesFromStock} per 16' stock, need ${bottomStockNeeded} sticks (${formatDimensionDisplay(bottomWaste)}" waste)`
                               });
                             } else if (beamProfileType === "recessed_up") {
                               // Total cross beam assemblies needed: sections per beam × number of cross beams
@@ -4077,7 +4080,6 @@ NOTES
                             });
                           }
 
-                          console.log('Coffered ceiling cutlist final:', cutlist, 'length:', cutlist.length);
                           return cutlist;
                         }
                       },
@@ -4699,9 +4701,7 @@ NOTES
                           perimeterBeamDepth: generatorParams.perimeterBeamDepth || generatorParams.beamDepth || 0,
                         };
                         
-                        console.log('Calling generator with params:', preparedParams);
                         const items = generator.generator(preparedParams);
-                        console.log('Generated items:', items);
                         
                         const cutlistData = {
                           name: `${generator.name} - ${new Date().toLocaleDateString()}`,
