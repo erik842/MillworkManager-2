@@ -4689,7 +4689,9 @@ NOTES
                           perimeterBeamDepth: generatorParams.perimeterBeamDepth || generatorParams.beamDepth || 0,
                         };
                         
+                        console.log('Calling generator with params:', preparedParams);
                         const items = generator.generator(preparedParams);
+                        console.log('Generated items:', items);
                         
                         const cutlistData = {
                           name: `${generator.name} - ${new Date().toLocaleDateString()}`,
