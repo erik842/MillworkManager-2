@@ -60,6 +60,11 @@ const decimalToFraction = (decimal: number): string => {
   return `${num}/${den}`;
 };
 
+// Helper function to round value to nearest 16th for consistent calculations
+const roundToSixteenths = (value: number): number => {
+  return Math.round(value * 16) / 16;
+};
+
 // Helper function to format numbers for display (show as fractions where appropriate)
 const formatDimensionDisplay = (value: number): string => {
   if (value === 0) return "0";
@@ -1951,8 +1956,8 @@ export default function Cutlists() {
                           const totalBeamWidthVertical = (numberOfRows - 1) * beamWidth;   // Interior beams only
                           const availableWidth = roomWidth - totalBeamWidthHorizontal;
                           const availableHeight = roomLength - totalBeamWidthVertical;
-                          const boxWidth = availableWidth / boxesPerRow;
-                          const boxHeight = availableHeight / numberOfRows;
+                          const boxWidth = roundToSixteenths(availableWidth / boxesPerRow);
+                          const boxHeight = roundToSixteenths(availableHeight / numberOfRows);
 
                           // Preview scaling for display
                           const maxDisplaySize = 300;
@@ -1967,7 +1972,7 @@ export default function Cutlists() {
                             <div className="space-y-4">
                               <div className="text-sm text-gray-600">
                                 <div>Grid: {boxesPerRow} × {numberOfRows} = {boxesPerRow * numberOfRows} boxes</div>
-                                <div>Box Size: {boxWidth.toFixed(1)}" × {boxHeight.toFixed(1)}"</div>
+                                <div>Box Size: {formatDimensionDisplay(boxWidth)}" × {formatDimensionDisplay(boxHeight)}"</div>
                                 <div>Room: {roomLength}" × {roomWidth}"</div>
                                 <div>Beam Profile: {
                                   generatorParams.beamProfile === "mitered" ? "Mitered Joints" :
@@ -2163,7 +2168,7 @@ export default function Cutlists() {
                                         type: generatorParams.layoutType,
                                         totalBoxes: totalBoxes,
                                         grid: `${boxesPerRow} × ${numberOfRows}`,
-                                        boxDimensions: `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}"`
+                                        boxDimensions: `${formatDimensionDisplay(boxWidth)}" × ${formatDimensionDisplay(boxHeight)}"`
                                       },
                                       beamSpecifications: {
                                         width: generatorParams.beamWidth,
@@ -2188,7 +2193,7 @@ export default function Cutlists() {
                                         },
                                         panels: {
                                           quantity: totalBoxes,
-                                          dimensions: `${boxWidth.toFixed(1)}" × ${boxHeight.toFixed(1)}" × 1/2"`,
+                                          dimensions: `${formatDimensionDisplay(boxWidth)}" × ${formatDimensionDisplay(boxHeight)}" × 1/2"`,
                                           material: generatorParams.panelMaterial || "MDF",
                                           description: "Coffer Panels"
                                         },
@@ -2204,7 +2209,7 @@ Generated: ${new Date().toLocaleString()}
 ROOM SPECIFICATIONS
 Room Dimensions: ${roomLength}" × ${roomWidth}" (${exportData.roomDimensions.area} sq ft)
 Layout: ${exportData.layout.grid} grid (${totalBoxes} total boxes)
-Individual Box Size: ${exportData.layout.boxDimensions}
+Individual Box Size: ${formatDimensionDisplay(boxWidth)}" × ${formatDimensionDisplay(boxHeight)}"
 
 BEAM SPECIFICATIONS  
 Material: ${exportData.beamSpecifications.material}
@@ -3715,8 +3720,8 @@ NOTES
                           const totalBeamWidthVertical = (actualNumberOfRows - 1) * beamWidth;   // Interior beams only
                           const availableWidth = roomWidth - totalBeamWidthHorizontal;
                           const availableHeight = roomLength - totalBeamWidthVertical;
-                          const boxWidth = availableWidth / actualBoxesPerRow;
-                          const boxHeight = availableHeight / actualNumberOfRows;
+                          const boxWidth = roundToSixteenths(availableWidth / actualBoxesPerRow);
+                          const boxHeight = roundToSixteenths(availableHeight / actualNumberOfRows);
 
                           // Main beams (running length-wise) - interior beams only
                           if (actualNumberOfRows > 1) {
@@ -3825,7 +3830,8 @@ NOTES
                             const beamProfileType = params.beamProfile || "recessed_up";
                             
                             // Calculate cross beam length: room width minus beam widths, divided by sections
-                            const crossBeamLength = (roomWidth - (2 * beamWidth)) / actualBoxesPerRow;
+                            // Round to nearest 16th for consistent fractional display
+                            const crossBeamLength = roundToSixteenths((roomWidth - (2 * beamWidth)) / actualBoxesPerRow);
                             
                             if (beamProfileType === "mitered") {
                               // Cross beam sides (mitered on one end) - optimize for 16' material
