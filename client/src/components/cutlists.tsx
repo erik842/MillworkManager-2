@@ -798,9 +798,23 @@ export default function Cutlists() {
                                 crossBeamCenters, roomCenter, seamLocation, closestIndex,
                                 note: 'using roomWidth for horizontal seam positioning'
                               });
-                              const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="2"/>`;
-                              console.log('Adding seam line SVG (FIXED):', { lineElement, seamLocation, scale, y, beamWidth, svgWidth, roomWidth });
+                              const lineElement = `<line x1="${seamLocation * scale}" y1="${y}" x2="${seamLocation * scale}" y2="${y + beamWidth * scale}" stroke="#ef4444" stroke-width="3"/>`;
+                              console.log('Adding seam line SVG (FIXED):', { 
+                                lineElement, seamLocation, scale, y, beamWidth, svgWidth, roomWidth,
+                                seamScaled: seamLocation * scale,
+                                xWithinBounds: (seamLocation * scale) < svgWidth,
+                                yWithinBounds: y < svgHeight
+                              });
                               svgElements += lineElement;
+                              
+                              // Add test line at room center to verify SVG rendering
+                              const testLine = `<line x1="${(roomWidth/2) * scale}" y1="${y}" x2="${(roomWidth/2) * scale}" y2="${y + beamWidth * scale}" stroke="#00ff00" stroke-width="4"/>`;
+                              svgElements += testLine;
+                              console.log('Added test line at room center:', { 
+                                testLine,
+                                centerX: (roomWidth/2) * scale,
+                                roomCenter: roomWidth/2
+                              });
                             }
                           }
                           
