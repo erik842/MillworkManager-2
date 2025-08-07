@@ -4425,7 +4425,7 @@ NOTES
                             } else if (closetType === "shelf_and_pole") {
                               // Shelf-and-pole closet: top shelf with cleats and nosing, plus hanging pole
                               // Formula calculations per your specifications
-                              const sideCleatLength = closetWidth; // same width as closet width
+                              const sideCleatLength = closetDepth; // same as closet depth
                               const rearCleatLength = closetWidth - 1.5; // closet width minus 1 1/2"
                               const shelfLengthDimension = closetWidth + 0.5; // closet width plus 1/2"
                               const shelfWidthDimension = 12; // consistent 12" width
@@ -4440,7 +4440,7 @@ NOTES
                                 thickness: "3/4",
                                 quantity: 2,
                                 material: "Lumber",
-                                notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (same as closet width)`
+                                notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (same as closet depth)`
                               });
                               
                               // Rear cleat for top shelf (1x6 lumber) - 1 cleat
