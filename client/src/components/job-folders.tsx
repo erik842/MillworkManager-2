@@ -792,6 +792,9 @@ export default function JobFolders() {
                     <Badge variant="outline" className="text-xs">
                       {jobCommunications.length} messages
                     </Badge>
+                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">
+                      📱 SMS Group Chat
+                    </Badge>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Button variant="ghost" size="sm">
@@ -811,10 +814,14 @@ export default function JobFolders() {
                       <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
                         <Users size={24} className="text-gray-400" />
                       </div>
-                      <h4 className="font-medium text-gray-900 mb-2">This is the beginning of your conversation</h4>
+                      <h4 className="font-medium text-gray-900 mb-2">This is the beginning of your team conversation</h4>
                       <p className="text-gray-500 text-sm max-w-md">
-                        This channel is for discussing everything related to {selectedJob.name}. Send your first message to get started!
+                        This is a group chat for {selectedJob.name}. All team members will receive SMS notifications when messages are posted. Send your first message to get started!
                       </p>
+                      <div className="mt-4 flex items-center justify-center space-x-2 text-xs text-gray-400">
+                        <Users size={14} />
+                        <span>{employees.filter(emp => emp.phoneNumber && emp.isActive).length} team members with SMS notifications enabled</span>
+                      </div>
                     </div>
                   ) : (
                     jobCommunications.map((comm, index) => {
@@ -1012,7 +1019,13 @@ export default function JobFolders() {
                     </div>
                     
                     <div className="flex items-center justify-between text-xs text-gray-500">
-                      <span>Press ⏎ to send, Shift+⏎ for new line</span>
+                      <div className="flex items-center space-x-4">
+                        <span>Press ⏎ to send, Shift+⏎ for new line</span>
+                        <div className="flex items-center space-x-1">
+                          <span className="text-green-600">📱</span>
+                          <span>{employees.filter(emp => emp.phoneNumber && emp.isActive).length} team members will be notified via SMS</span>
+                        </div>
+                      </div>
                       {newMessage.length > 0 && (
                         <span>{newMessage.length} characters</span>
                       )}

@@ -9,6 +9,7 @@ export const employees = pgTable("employees", {
   username: text("username").notNull().unique(),
   isActive: boolean("is_active").notNull().default(true),
   hourlyRate: decimal("hourly_rate", { precision: 10, scale: 2 }),
+  phoneNumber: text("phone_number"), // For SMS notifications
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

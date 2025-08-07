@@ -25,6 +25,7 @@ import {
   type InsertJobCommunication
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
 
 export interface IStorage {
   // Employee methods
@@ -147,9 +148,9 @@ export class MemStorage implements IStorage {
 
   private async seedData() {
     const defaultEmployees = [
-      { name: "Mike Johnson", username: "mjohnson", isActive: true, hourlyRate: "25.00" },
-      { name: "Sarah Williams", username: "swilliams", isActive: true, hourlyRate: "28.00" },
-      { name: "David Brown", username: "dbrown", isActive: true, hourlyRate: "30.00" },
+      { name: "Mike Johnson", username: "mjohnson", isActive: true, hourlyRate: "25.00", phoneNumber: "+15551234567" },
+      { name: "Sarah Williams", username: "swilliams", isActive: true, hourlyRate: "28.00", phoneNumber: "+15551234568" },
+      { name: "David Brown", username: "dbrown", isActive: true, hourlyRate: "30.00", phoneNumber: "+15551234569" },
     ];
 
     for (const emp of defaultEmployees) {
@@ -832,6 +833,34 @@ export class MemStorage implements IStorage {
       updatedAt: new Date(),
     };
     this.jobCommunications.set(id, communication);
+
+    // Send SMS notifications to all employees with phone numbers
+    try {
+      const employees = await this.getEmployees();
+      const job = await this.getJob(communication.jobId);
+      const author = await this.getEmployee(communication.authorId);
+      
+      if (job && author) {
+        const employeesWithPhones = employees.filter(emp => 
+          emp.phoneNumber && 
+          emp.id !== communication.authorId && // Don't notify the sender
+          emp.isActive
+        );
+
+        if (employeesWithPhones.length > 0) {
+          const notifications: SMSNotification[] = employeesWithPhones.map(emp => ({
+            phoneNumber: emp.phoneNumber!,
+            message: formatJobMessage(job.name, author.name, communication.priority, communication.message)
+          }));
+
+          const result = await sendBulkSMS(notifications);
+          console.log(`SMS notifications sent: ${result.success} successful, ${result.failed} failed`);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to send SMS notifications:', error);
+    }
+
     return communication;
   }
 
