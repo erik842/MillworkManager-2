@@ -4235,22 +4235,22 @@ NOTES
                               const shelfWidthDimension = closetWidth + 0.5; // closet width plus 1/2" for scribe
                               const nosingLength = closetWidth + 0.5; // closet width plus 1/2" for scribe
                               
-                              // Side cleats (1x3 lumber) - 2 per shelf
+                              // Side cleats (1x2 lumber) - 2 per shelf
                               cutlist.push({
                                 description: `${closetLabel} - Side Cleats`,
                                 length: sideCleatLength,
-                                width: 2.5, // 1x3 actual width
+                                width: 1.5, // 1x2 actual width
                                 thickness: "3/4",
                                 quantity: 8, // 2 cleats per shelf x 4 shelves
                                 material: "Lumber",
                                 notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (depth - 3")`
                               });
                               
-                              // Rear cleats (1x3 lumber) - 1 per shelf
+                              // Rear cleats (1x2 lumber) - 1 per shelf
                               cutlist.push({
                                 description: `${closetLabel} - Rear Cleats`,
                                 length: rearCleatLength,
-                                width: 2.5, // 1x3 actual width
+                                width: 1.5, // 1x2 actual width
                                 thickness: "3/4",
                                 quantity: 4, // 1 cleat per shelf x 4 shelves
                                 material: "Lumber",
@@ -4289,22 +4289,22 @@ NOTES
                               const nosingLength = closetWidth + 0.5; // closet width plus 1/2" for scribe
                               const poleLength = closetWidth - (2 * materialThickness); // inside dimension
                               
-                              // Side cleats for top shelf (1x3 lumber) - 2 cleats
+                              // Side cleats for top shelf (1x2 lumber) - 2 cleats
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf Side Cleats`,
                                 length: sideCleatLength,
-                                width: 2.5, // 1x3 actual width
+                                width: 1.5, // 1x2 actual width
                                 thickness: "3/4",
                                 quantity: 2,
                                 material: "Lumber",
                                 notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (depth - 3")`
                               });
                               
-                              // Rear cleat for top shelf (1x3 lumber) - 1 cleat
+                              // Rear cleat for top shelf (1x2 lumber) - 1 cleat
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf Rear Cleat`,
                                 length: rearCleatLength,
-                                width: 2.5, // 1x3 actual width
+                                width: 1.5, // 1x2 actual width
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Lumber",
@@ -4344,11 +4344,11 @@ NOTES
                                 notes: `${poleLength.toFixed(2)}" long - 1-1/4" round pole with end caps`
                               });
 
-                              // Pole support cleats (1x3 lumber for pole mounting)
+                              // Pole support cleats (1x2 lumber for pole mounting)
                               cutlist.push({
                                 description: `${closetLabel} - Pole Support Cleats`,
                                 length: sideCleatLength,
-                                width: 2.5, // 1x3 actual width
+                                width: 1.5, // 1x2 actual width
                                 thickness: "3/4",
                                 quantity: 2,
                                 material: "Lumber",
