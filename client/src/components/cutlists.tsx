@@ -862,7 +862,7 @@ export default function Cutlists() {
                           // Look for the longest beam pieces to estimate room size
                           const allBeamLengths = items
                             .filter(item => item.description && item.description.toLowerCase().includes('beam'))
-                            .map(item => parseFractionalInput(item.length))
+                            .map(item => parseFractionalInput(item.length || '0'))
                             .filter(length => length > 0);
                           
                           if (allBeamLengths.length > 0) {
@@ -1210,8 +1210,8 @@ export default function Cutlists() {
                         // Extract beam dimensions from items
                         const mainBeamItem = items.find(item => item.description.includes('Main Beam') || item.description.includes('Beam -'));
                         if (mainBeamItem) {
-                          const width = typeof mainBeamItem.width === 'string' ? parseFractionalInput(mainBeamItem.width) : parseFloat(mainBeamItem.width) || 0;
-                          const depth = typeof mainBeamItem.thickness === 'string' ? parseFractionalInput(mainBeamItem.thickness) : parseFloat(mainBeamItem.thickness) || 0;
+                          const width = typeof mainBeamItem.width === 'string' ? parseFractionalInput(mainBeamItem.width) : parseFloat(mainBeamItem.width || '0') || 0;
+                          const depth = typeof mainBeamItem.thickness === 'string' ? parseFractionalInput(mainBeamItem.thickness) : parseFloat(mainBeamItem.thickness || '0') || 0;
                           presetParams.beamWidth = width;
                           presetParams.beamDepth = depth;
                           presetParams.beamWidthInput = formatDimensionDisplay(width);
@@ -1255,8 +1255,8 @@ export default function Cutlists() {
                         // Extract perimeter beam dimensions if they exist
                         const perimeterBeamItem = items.find(item => item.description.includes('Perimeter Beam'));
                         if (perimeterBeamItem) {
-                          const perimWidth = typeof perimeterBeamItem.width === 'string' ? parseFractionalInput(perimeterBeamItem.width) : parseFloat(perimeterBeamItem.width) || presetParams.beamWidth;
-                          const perimDepth = typeof perimeterBeamItem.thickness === 'string' ? parseFractionalInput(perimeterBeamItem.thickness) : parseFloat(perimeterBeamItem.thickness) || presetParams.beamDepth;
+                          const perimWidth = typeof perimeterBeamItem.width === 'string' ? parseFractionalInput(perimeterBeamItem.width) : parseFloat(perimeterBeamItem.width || '0') || presetParams.beamWidth;
+                          const perimDepth = typeof perimeterBeamItem.thickness === 'string' ? parseFractionalInput(perimeterBeamItem.thickness) : parseFloat(perimeterBeamItem.thickness || '0') || presetParams.beamDepth;
                           presetParams.perimeterBeamWidth = perimWidth;
                           presetParams.perimeterBeamDepth = perimDepth;
                           presetParams.perimeterBeamWidthInput = formatDimensionDisplay(perimWidth);
@@ -1269,8 +1269,8 @@ export default function Cutlists() {
                         // Extract closet parameters from items
                         const sideItem = items.find(item => item.description.includes('Left/Right Sides'));
                         if (sideItem) {
-                          const height = typeof sideItem.length === 'string' ? parseFractionalInput(sideItem.length) : parseFloat(sideItem.length) || 0;
-                          const depth = typeof sideItem.width === 'string' ? parseFractionalInput(sideItem.width) : parseFloat(sideItem.width) || 0;
+                          const height = typeof sideItem.length === 'string' ? parseFractionalInput(sideItem.length) : parseFloat(sideItem.length || '0') || 0;
+                          const depth = typeof sideItem.width === 'string' ? parseFractionalInput(sideItem.width) : parseFloat(sideItem.width || '0') || 0;
                           presetParams.closetHeight = height;
                           presetParams.closetDepth = depth;
                           presetParams.closetHeightInput = formatDimensionDisplay(height);
@@ -1279,7 +1279,7 @@ export default function Cutlists() {
                         
                         const topBottomItem = items.find(item => item.description.includes('Top/Bottom'));
                         if (topBottomItem) {
-                          const adjustedWidth = typeof topBottomItem.length === 'string' ? parseFractionalInput(topBottomItem.length) : parseFloat(topBottomItem.length) || 0;
+                          const adjustedWidth = typeof topBottomItem.length === 'string' ? parseFractionalInput(topBottomItem.length) : parseFloat(topBottomItem.length || '0') || 0;
                           // Add back the side thickness to get original width
                           const thickness = 0.75; // Default thickness
                           const width = adjustedWidth + (2 * thickness);
@@ -3507,7 +3507,7 @@ NOTES
                             variant="ghost" 
                             size="sm"
                             onClick={() => {
-                              const updatedClosets = (generatorParams.closets || []).filter((_, i) => i !== index);
+                              const updatedClosets = (generatorParams.closets || []).filter((_: any, i: number) => i !== index);
                               setGeneratorParams(prev => ({...prev, closets: updatedClosets}));
                             }}
                           >
@@ -3881,7 +3881,7 @@ NOTES
                               const totalSidePieces = (actualNumberOfRows - 1) * 2 * (needsSeam ? 2 : 1); // Double pieces if seamed
                               const sideStockNeeded = Math.ceil(totalSidePieces / sidePiecesFromStock);
                               const sideWaste = (sideStockNeeded * 192) - (totalSidePieces * actualPieceLength);
-                              if (needsSeam) {
+                              if (needsSeam && seamLocation !== null) {
                                 // Add both pieces separately for seamed beams
                                 const piece1Length = seamLocation;
                                 const piece2Length = beamLength - seamLocation;
@@ -3920,13 +3920,13 @@ NOTES
                               }
                               
                               // Main beam bottoms (mitered both ends) - optimize for 16' material
-                              const actualBottomLength = needsSeam ? Math.max(seamLocation, beamLength - seamLocation) : beamLength; // Use same seam location
+                              const actualBottomLength = needsSeam && seamLocation !== null ? Math.max(seamLocation, beamLength - seamLocation) : beamLength; // Use same seam location
                               const bottomPiecesFromStock = Math.floor(192 / actualBottomLength);
                               const totalBottomPieces = (actualNumberOfRows - 1) * (needsSeam ? 2 : 1); // Double pieces if seamed
                               const bottomStockNeeded = Math.ceil(totalBottomPieces / bottomPiecesFromStock);
                               const bottomWaste = (bottomStockNeeded * 192) - (totalBottomPieces * actualBottomLength);
                               
-                              if (needsSeam) {
+                              if (needsSeam && seamLocation !== null) {
                                 // Add both pieces separately for seamed bottoms
                                 const bottomPiece1Length = seamLocation;
                                 const bottomPiece2Length = beamLength - seamLocation;

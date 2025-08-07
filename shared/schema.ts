@@ -142,6 +142,7 @@ export const cutlists = pgTable("cutlists", {
   estimatedWaste: decimal("estimated_waste", { precision: 5, scale: 2 }), // percentage
   sheetCount: integer("sheet_count"),
   boardFeet: decimal("board_feet", { precision: 10, scale: 2 }),
+  configuration: text("configuration"), // JSON string for storing cutlist-specific configuration
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -153,6 +154,7 @@ export const cutlistItems = pgTable("cutlist_items", {
   length: decimal("length", { precision: 10, scale: 3 }),
   width: decimal("width", { precision: 10, scale: 3 }),
   thickness: decimal("thickness", { precision: 10, scale: 3 }),
+  material: text("material"), // Material type/description
   grainDirection: text("grain_direction"), // vertical, horizontal
   notes: text("notes"),
   status: text("status").notNull().default("pending"), // pending, in_progress, completed
