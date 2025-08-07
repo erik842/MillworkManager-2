@@ -3290,69 +3290,145 @@ NOTES
                   <h3 className="text-lg font-semibold">Closet Configuration</h3>
                   
                   <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Closet Configuration</h4>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div>
-                        <Label>Closet Width (inches) * <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
-                        <Input 
-                          value={generatorParams.closetWidthInput || formatDimensionDisplay(generatorParams.closetWidth || 0)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              closetWidthInput: e.target.value,
-                              closetWidth: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 72, 60 6, 48 3/4"
-                        />
-                      </div>
-                      <div>
-                        <Label>Closet Depth (inches) * <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
-                        <Input 
-                          value={generatorParams.closetDepthInput || formatDimensionDisplay(generatorParams.closetDepth || 0)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              closetDepthInput: e.target.value,
-                              closetDepth: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 24, 20 1/2, 18 3/4"
-                        />
-                      </div>
-                      <div>
-                        <Label>Number of Closets *</Label>
-                        <Input 
-                          type="number" 
-                          value={generatorParams.closetCount || 10} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, closetCount: parseInt(e.target.value) || 10}))}
-                          placeholder="10"
-                          min="1"
-                        />
-                      </div>
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">Individual Closet Configurations</h4>
+                      <Button 
+                        type="button"
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          const closets = generatorParams.closets || [];
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            closets: [...closets, {
+                              id: Date.now(),
+                              label: `Closet ${closets.length + 1}`,
+                              width: 30,
+                              widthInput: "30",
+                              depth: 24,
+                              depthInput: "24",
+                              type: "linen"
+                            }]
+                          }));
+                        }}
+                      >
+                        <Plus size={14} className="mr-1" />
+                        Add Closet
+                      </Button>
                     </div>
                     
-                    <div>
-                      <Label>Closet Type *</Label>
-                      <Select 
-                        value={generatorParams.closetType || "linen"} 
-                        onValueChange={(value) => setGeneratorParams(prev => ({...prev, closetType: value}))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select closet type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="linen">Linen Closet (shelves only)</SelectItem>
-                          <SelectItem value="shelf_and_pole">Shelf and Pole (hanging + shelf)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {generatorParams.closetType === "linen" && "Multiple adjustable shelves for linens and storage"}
-                        {generatorParams.closetType === "shelf_and_pole" && "Top shelf with hanging pole below for clothing"}
-                      </p>
-                    </div>
+                    {/* Show message if no closets */}
+                    {(!generatorParams.closets || generatorParams.closets.length === 0) && (
+                      <div className="text-center py-8 text-gray-500">
+                        <Button 
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setGeneratorParams(prev => ({
+                              ...prev, 
+                              closets: [{
+                                id: Date.now(),
+                                label: "Closet 1",
+                                width: 30,
+                                widthInput: "30",
+                                depth: 24,
+                                depthInput: "24",
+                                type: "linen"
+                              }]
+                            }));
+                          }}
+                        >
+                          <Plus size={16} className="mr-2" />
+                          Add Your First Closet
+                        </Button>
+                      </div>
+                    )}
+
+                    {/* Individual closet configurations */}
+                    {(generatorParams.closets || []).map((closet: any, index: number) => (
+                      <div key={closet.id} className="border border-gray-200 rounded-lg p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <Input 
+                              value={closet.label || `Closet ${index + 1}`}
+                              onChange={(e) => {
+                                const updatedClosets = [...(generatorParams.closets || [])];
+                                updatedClosets[index] = { ...updatedClosets[index], label: e.target.value };
+                                setGeneratorParams(prev => ({...prev, closets: updatedClosets}));
+                              }}
+                              className="w-32 text-sm font-medium"
+                            />
+                          </div>
+                          <Button 
+                            type="button"
+                            variant="ghost" 
+                            size="sm"
+                            onClick={() => {
+                              const updatedClosets = (generatorParams.closets || []).filter((_, i) => i !== index);
+                              setGeneratorParams(prev => ({...prev, closets: updatedClosets}));
+                            }}
+                          >
+                            <X size={14} />
+                          </Button>
+                        </div>
+                        
+                        <div className="grid grid-cols-3 gap-4">
+                          <div>
+                            <Label>Width (inches) <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
+                            <Input 
+                              value={closet.widthInput || formatDimensionDisplay(closet.width || 0)} 
+                              onChange={(e) => {
+                                const parsed = parseFractionalInput(e.target.value);
+                                const updatedClosets = [...(generatorParams.closets || [])];
+                                updatedClosets[index] = { 
+                                  ...updatedClosets[index], 
+                                  widthInput: e.target.value,
+                                  width: parsed 
+                                };
+                                setGeneratorParams(prev => ({...prev, closets: updatedClosets}));
+                              }}
+                              placeholder="e.g., 30, 42, 48 3/4"
+                            />
+                          </div>
+                          <div>
+                            <Label>Depth (inches) <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
+                            <Input 
+                              value={closet.depthInput || formatDimensionDisplay(closet.depth || 0)} 
+                              onChange={(e) => {
+                                const parsed = parseFractionalInput(e.target.value);
+                                const updatedClosets = [...(generatorParams.closets || [])];
+                                updatedClosets[index] = { 
+                                  ...updatedClosets[index], 
+                                  depthInput: e.target.value,
+                                  depth: parsed 
+                                };
+                                setGeneratorParams(prev => ({...prev, closets: updatedClosets}));
+                              }}
+                              placeholder="e.g., 24, 20 1/2"
+                            />
+                          </div>
+                          <div>
+                            <Label>Type</Label>
+                            <Select 
+                              value={closet.type || "linen"} 
+                              onValueChange={(value) => {
+                                const updatedClosets = [...(generatorParams.closets || [])];
+                                updatedClosets[index] = { ...updatedClosets[index], type: value };
+                                setGeneratorParams(prev => ({...prev, closets: updatedClosets}));
+                              }}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="linen">Linen</SelectItem>
+                                <SelectItem value="shelf_and_pole">Shelf & Pole</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -4134,20 +4210,18 @@ NOTES
                         id: "closets",
                         name: "Closets",
                         generator: (params: any) => {
-                          const { 
-                            closetWidth, 
-                            closetDepth, 
-                            closetCount = 10, 
-                            closetType = "linen" 
-                          } = params;
+                          const { closets = [] } = params;
                           const cutlist: any[] = [];
 
                           // Standard closet height
                           const closetHeight = 96; // 8 feet standard
                           const materialThickness = 0.75; // 3/4 inch
 
-                          for (let i = 1; i <= closetCount; i++) {
-                            const closetLabel = `Closet ${i}`;
+                          closets.forEach((closet: any) => {
+                            const closetLabel = closet.label || "Closet";
+                            const closetWidth = closet.width || 0;
+                            const closetDepth = closet.depth || 0;
+                            const closetType = closet.type || "linen";
 
                             // Sides (2 pieces)
                             cutlist.push({
@@ -4179,7 +4253,7 @@ NOTES
                               thickness: "3/4",
                               quantity: 1,
                               material: "Plywood",
-                              notes: `Inside dimension: ${topBottomWidth}"`
+                              notes: `Inside dimension: ${topBottomWidth.toFixed(2)}"`
                             });
 
                             cutlist.push({
@@ -4189,7 +4263,7 @@ NOTES
                               thickness: "3/4",
                               quantity: 1,
                               material: "Plywood",
-                              notes: `Inside dimension: ${topBottomWidth}"`
+                              notes: `Inside dimension: ${topBottomWidth.toFixed(2)}"`
                             });
 
                             // Back panel
@@ -4216,7 +4290,7 @@ NOTES
                                 thickness: "3/4",
                                 quantity: 4,
                                 material: "Plywood",
-                                notes: `${shelfWidth}" x ${shelfDepth}" - adjustable shelf pin holes`
+                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - adjustable shelf pin holes`
                               });
 
                             } else if (closetType === "shelf_and_pole") {
@@ -4231,7 +4305,7 @@ NOTES
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Plywood",
-                                notes: `${shelfWidth}" x ${shelfDepth}" - fixed shelf`
+                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - fixed shelf`
                               });
 
                               // Hanging rod (closet pole)
@@ -4243,7 +4317,7 @@ NOTES
                                 thickness: 1.25,
                                 quantity: 1,
                                 material: "Hardwood",
-                                notes: `${poleLength}" long - 1-1/4" round pole with end caps`
+                                notes: `${poleLength.toFixed(2)}" long - 1-1/4" round pole with end caps`
                               });
 
                               // Pole supports
@@ -4257,7 +4331,7 @@ NOTES
                                 notes: "End supports for hanging pole"
                               });
                             }
-                          }
+                          });
 
                           return cutlist;
                         }
@@ -4439,10 +4513,15 @@ NOTES
                         });
 
                       } else if (selectedGenerator === "closets") {
-                        if (!generatorParams.closetWidth || generatorParams.closetWidth <= 0) missingFields.push("Closet Width");
-                        if (!generatorParams.closetDepth || generatorParams.closetDepth <= 0) missingFields.push("Closet Depth");
-                        if (!generatorParams.closetCount || generatorParams.closetCount <= 0) missingFields.push("Number of Closets");
-                        if (!generatorParams.closetType) missingFields.push("Closet Type");
+                        if (!generatorParams.closets || generatorParams.closets.length === 0) {
+                          missingFields.push("At least one closet configuration");
+                        } else {
+                          generatorParams.closets.forEach((closet: any, index: number) => {
+                            if (!closet.width || closet.width <= 0) missingFields.push(`Closet ${index + 1} width`);
+                            if (!closet.depth || closet.depth <= 0) missingFields.push(`Closet ${index + 1} depth`);
+                            if (!closet.type) missingFields.push(`Closet ${index + 1} type`);
+                          });
+                        }
                       } else if (selectedGenerator === "coffered_ceilings") {
                         if (!generatorParams.roomLength || generatorParams.roomLength <= 0) missingFields.push("Room Length");
                         if (!generatorParams.roomWidth || generatorParams.roomWidth <= 0) missingFields.push("Room Width");
