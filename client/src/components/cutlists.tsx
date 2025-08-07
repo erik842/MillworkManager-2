@@ -4427,8 +4427,9 @@ NOTES
                               // Formula calculations per your specifications
                               const sideCleatLength = closetWidth; // same width as closet width
                               const rearCleatLength = closetWidth - 1.5; // closet width minus 1 1/2"
+                              const shelfLengthDimension = closetWidth + 0.5; // closet width plus 1/2"
                               const shelfWidthDimension = 12; // consistent 12" width
-                              const nosingLength = 12; // consistent 12" nosing
+                              const nosingLength = closetWidth + 0.5; // same as shelf length
                               const poleLength = closetWidth - (2 * materialThickness); // inside dimension
                               
                               // Side cleats for top shelf (1x6 lumber) - 2 cleats
@@ -4456,12 +4457,12 @@ NOTES
                               // Top shelf plywood - consistent 12" width
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf`,
-                                length: shelfWidthDimension,
+                                length: shelfLengthDimension,
                                 width: shelfWidthDimension,
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Plywood",
-                                notes: `${shelfWidthDimension}" x ${shelfWidthDimension}" - consistent 12" shelf`
+                                notes: `${shelfLengthDimension}" x ${shelfWidthDimension}" - closet width + 1/2" x 12" shelf`
                               });
                               
                               // Top shelf nosing (1x2) - consistent 12"
