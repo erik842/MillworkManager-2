@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X, Archive } from "lucide-react";
+import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X, Archive, Trash2 } from "lucide-react";
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
@@ -2851,39 +2851,24 @@ NOTES
               )}
 
               {selectedGenerator === "baseboard" && (
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <h3 className="text-lg font-semibold">Baseboard Trim Configuration</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  
+                  {/* Project Details */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <Label>Room Length (feet) *</Label>
+                      <Label>Material</Label>
                       <Input 
-                        type="number" 
-                        value={generatorParams.roomLength || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomLength: parseFloat(e.target.value) || 0}))}
+                        value={generatorParams.material || "Pine"} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
                       />
                     </div>
                     <div>
-                      <Label>Room Width (feet) *</Label>
+                      <Label>Profile Height (inches)</Label>
                       <Input 
                         type="number" 
-                        value={generatorParams.roomWidth || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, roomWidth: parseFloat(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Baseboard Height (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.baseboardHeight || 5.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, baseboardHeight: parseFloat(e.target.value) || 5.5}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Doorway Width (feet)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.doorwayWidth || 3} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorwayWidth: parseFloat(e.target.value) || 3}))}
+                        value={generatorParams.profileHeight || 5.5} 
+                        onChange={(e) => setGeneratorParams(prev => ({...prev, profileHeight: parseFloat(e.target.value) || 5.5}))}
                       />
                     </div>
                     <div>
@@ -2893,13 +2878,202 @@ NOTES
                         onChange={(e) => setGeneratorParams(prev => ({...prev, thickness: e.target.value}))}
                       />
                     </div>
-                    <div>
-                      <Label>Material</Label>
-                      <Input 
-                        value={generatorParams.material || "Pine"} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
-                      />
+                  </div>
+
+                  {/* Rooms Configuration */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-md font-semibold">Room Configuration</h4>
+                      <Button 
+                        type="button"
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          const rooms = generatorParams.baseboardRooms || [];
+                          setGeneratorParams(prev => ({
+                            ...prev, 
+                            baseboardRooms: [...rooms, {
+                              id: Date.now().toString(),
+                              name: `Room ${rooms.length + 1}`,
+                              pieces: []
+                            }]
+                          }));
+                        }}
+                      >
+                        <Plus size={16} className="mr-2" />
+                        Add Room
+                      </Button>
                     </div>
+
+                    {(generatorParams.baseboardRooms || []).map((room, roomIndex) => (
+                      <Card key={room.id} className="p-4">
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex-1">
+                              <Label>Room Name</Label>
+                              <Input 
+                                value={room.name}
+                                onChange={(e) => {
+                                  const updatedRooms = [...(generatorParams.baseboardRooms || [])];
+                                  updatedRooms[roomIndex] = {...room, name: e.target.value};
+                                  setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                                }}
+                              />
+                            </div>
+                            <Button 
+                              type="button"
+                              variant="ghost" 
+                              size="sm"
+                              className="ml-4 text-red-600"
+                              onClick={() => {
+                                const updatedRooms = generatorParams.baseboardRooms?.filter(r => r.id !== room.id) || [];
+                                setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                              }}
+                            >
+                              <Trash2 size={16} />
+                            </Button>
+                          </div>
+
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <Label className="text-sm font-medium">Pieces</Label>
+                              <Button 
+                                type="button"
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => {
+                                  const updatedRooms = [...(generatorParams.baseboardRooms || [])];
+                                  const pieces = room.pieces || [];
+                                  updatedRooms[roomIndex] = {
+                                    ...room, 
+                                    pieces: [...pieces, {
+                                      id: Date.now().toString(),
+                                      length: '',
+                                      leftEnd: 'miter',
+                                      rightEnd: 'miter',
+                                      notes: ''
+                                    }]
+                                  };
+                                  setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                                }}
+                              >
+                                <Plus size={14} className="mr-1" />
+                                Add Piece
+                              </Button>
+                            </div>
+
+                            {(room.pieces || []).map((piece, pieceIndex) => (
+                              <div key={piece.id} className="grid grid-cols-12 gap-2 items-center bg-gray-50 p-3 rounded">
+                                <div className="col-span-2">
+                                  <Label className="text-xs">Length</Label>
+                                  <Input 
+                                    size="sm"
+                                    placeholder="e.g., 8' 6&quot;"
+                                    value={piece.length}
+                                    onChange={(e) => {
+                                      const updatedRooms = [...(generatorParams.baseboardRooms || [])];
+                                      const updatedPieces = [...(room.pieces || [])];
+                                      updatedPieces[pieceIndex] = {...piece, length: e.target.value};
+                                      updatedRooms[roomIndex] = {...room, pieces: updatedPieces};
+                                      setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                                    }}
+                                  />
+                                </div>
+                                <div className="col-span-2">
+                                  <Label className="text-xs">Left End</Label>
+                                  <Select 
+                                    value={piece.leftEnd}
+                                    onValueChange={(value) => {
+                                      const updatedRooms = [...(generatorParams.baseboardRooms || [])];
+                                      const updatedPieces = [...(room.pieces || [])];
+                                      updatedPieces[pieceIndex] = {...piece, leftEnd: value};
+                                      updatedRooms[roomIndex] = {...room, pieces: updatedPieces};
+                                      setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-8">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="miter">Miter</SelectItem>
+                                      <SelectItem value="cope">Cope</SelectItem>
+                                      <SelectItem value="square">Square</SelectItem>
+                                      <SelectItem value="scribe">Scribe</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div className="col-span-2">
+                                  <Label className="text-xs">Right End</Label>
+                                  <Select 
+                                    value={piece.rightEnd}
+                                    onValueChange={(value) => {
+                                      const updatedRooms = [...(generatorParams.baseboardRooms || [])];
+                                      const updatedPieces = [...(room.pieces || [])];
+                                      updatedPieces[pieceIndex] = {...piece, rightEnd: value};
+                                      updatedRooms[roomIndex] = {...room, pieces: updatedPieces};
+                                      setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-8">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="miter">Miter</SelectItem>
+                                      <SelectItem value="cope">Cope</SelectItem>
+                                      <SelectItem value="square">Square</SelectItem>
+                                      <SelectItem value="scribe">Scribe</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                                <div className="col-span-3">
+                                  <Label className="text-xs">Notes</Label>
+                                  <Input 
+                                    size="sm"
+                                    placeholder="Optional notes..."
+                                    value={piece.notes || ''}
+                                    onChange={(e) => {
+                                      const updatedRooms = [...(generatorParams.baseboardRooms || [])];
+                                      const updatedPieces = [...(room.pieces || [])];
+                                      updatedPieces[pieceIndex] = {...piece, notes: e.target.value};
+                                      updatedRooms[roomIndex] = {...room, pieces: updatedPieces};
+                                      setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                                    }}
+                                  />
+                                </div>
+                                <div className="col-span-1 text-center">
+                                  <Button 
+                                    type="button"
+                                    variant="ghost" 
+                                    size="sm"
+                                    className="text-red-600 h-8 w-8 p-0"
+                                    onClick={() => {
+                                      const updatedRooms = [...(generatorParams.baseboardRooms || [])];
+                                      const updatedPieces = room.pieces?.filter(p => p.id !== piece.id) || [];
+                                      updatedRooms[roomIndex] = {...room, pieces: updatedPieces};
+                                      setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
+                                    }}
+                                  >
+                                    <Trash2 size={12} />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+
+                            {(!room.pieces || room.pieces.length === 0) && (
+                              <div className="text-center py-4 text-gray-500 text-sm">
+                                No pieces added yet. Click "Add Piece" to start.
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+
+                    {(!generatorParams.baseboardRooms || generatorParams.baseboardRooms.length === 0) && (
+                      <div className="text-center py-8 text-gray-500">
+                        No rooms configured yet. Click "Add Room" to start.
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -4292,20 +4466,55 @@ NOTES
                         id: "baseboard",
                         name: "Baseboard Trim",
                         generator: (params: any) => {
-                          const { roomLength, roomWidth, baseboardHeight = 5.5, doorwayWidth = 0 } = params;
-                          const perimeter = (2 * roomLength) + (2 * roomWidth) - doorwayWidth;
-                          const totalLength = perimeter * 1.15; // 15% waste
-                          const piecesNeeded = Math.ceil(totalLength / 8);
-                          
-                          return [{
-                            description: `Baseboard - ${baseboardHeight}" height`,
-                            length: 8,
-                            width: baseboardHeight,
-                            thickness: params.thickness || "11/16",
-                            quantity: piecesNeeded,
-                            material: params.material || "Pine",
-                            notes: `Room perimeter: ${perimeter}', minus doorway: ${doorwayWidth}'`,
-                          }];
+                          const cutlist: any[] = [];
+                          const { material = "Pine", profileHeight = 5.5, thickness = "11/16", baseboardRooms = [] } = params;
+
+                          // Generate cutlist from room-by-room configuration
+                          baseboardRooms.forEach((room: any, roomIndex: number) => {
+                            const roomName = room.name || `Room ${roomIndex + 1}`;
+                            const pieces = room.pieces || [];
+
+                            pieces.forEach((piece: any, pieceIndex: number) => {
+                              const pieceNumber = pieceIndex + 1;
+                              const leftEndText = piece.leftEnd === "miter" ? "45° miter" :
+                                                 piece.leftEnd === "cope" ? "cope" :
+                                                 piece.leftEnd === "square" ? "square cut" :
+                                                 piece.leftEnd === "scribe" ? "scribe" : piece.leftEnd;
+                              
+                              const rightEndText = piece.rightEnd === "miter" ? "45° miter" :
+                                                  piece.rightEnd === "cope" ? "cope" :
+                                                  piece.rightEnd === "square" ? "square cut" :
+                                                  piece.rightEnd === "scribe" ? "scribe" : piece.rightEnd;
+
+                              const endTreatmentNote = `Left: ${leftEndText}, Right: ${rightEndText}`;
+                              const notesText = piece.notes ? ` - ${piece.notes}` : "";
+
+                              cutlist.push({
+                                description: `${roomName} - Piece ${pieceNumber}`,
+                                length: piece.length || "0",
+                                width: profileHeight,
+                                thickness: thickness,
+                                quantity: 1,
+                                material: material,
+                                notes: `${endTreatmentNote}${notesText}`
+                              });
+                            });
+                          });
+
+                          // If no rooms configured, return empty array
+                          if (cutlist.length === 0) {
+                            return [{
+                              description: "No baseboard pieces configured",
+                              length: "0",
+                              width: profileHeight,
+                              thickness: thickness,
+                              quantity: 0,
+                              material: material,
+                              notes: "Add rooms and pieces to generate cutlist"
+                            }];
+                          }
+
+                          return cutlist;
                         }
                       },
                       {
@@ -4710,6 +4919,26 @@ NOTES
                             if (!closet.width || closet.width <= 0) missingFields.push(`Closet ${index + 1} width`);
                             if (!closet.depth || closet.depth <= 0) missingFields.push(`Closet ${index + 1} depth`);
                             if (!closet.type) missingFields.push(`Closet ${index + 1} type`);
+                          });
+                        }
+                      } else if (selectedGenerator === "baseboard") {
+                        if (!generatorParams.baseboardRooms || generatorParams.baseboardRooms.length === 0) {
+                          missingFields.push("At least one room must be added");
+                        } else {
+                          // Validate each room has at least one piece with valid dimensions
+                          generatorParams.baseboardRooms.forEach((room: any, roomIndex: number) => {
+                            if (!room.name || room.name.trim() === "") {
+                              missingFields.push(`Room ${roomIndex + 1} name`);
+                            }
+                            if (!room.pieces || room.pieces.length === 0) {
+                              missingFields.push(`Room "${room.name || roomIndex + 1}" must have at least one piece`);
+                            } else {
+                              room.pieces.forEach((piece: any, pieceIndex: number) => {
+                                if (!piece.length || piece.length.trim() === "") {
+                                  missingFields.push(`Room "${room.name}" Piece ${pieceIndex + 1} length`);
+                                }
+                              });
+                            }
                           });
                         }
                       } else if (selectedGenerator === "coffered_ceilings") {
