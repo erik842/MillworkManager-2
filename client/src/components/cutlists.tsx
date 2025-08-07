@@ -605,7 +605,150 @@ export default function Cutlists() {
                     <div className="text-center py-8 text-gray-500">
                       <FileText size={48} className="mx-auto mb-2" />
                       <p>Cutlist is in draft mode</p>
-                      <Button className="mt-3 bg-primary hover:bg-primary-dark">
+                      <Button 
+                        className="mt-3 bg-primary hover:bg-primary-dark"
+                        onClick={() => {
+                          const items = cutlistItems[cutlist.id] || [];
+                          
+                          // Handle different cutlist types
+                          if (cutlist.type === "closets") {
+                            // Group items by closet label to reconstruct individual closets
+                            const closetGroups: Record<string, any> = {};
+                            
+                            items.forEach(item => {
+                              // Extract closet label from description (e.g., "Closet 1 - Side Cleats")
+                              const match = item.description.match(/^([^-]+)\s*-/);
+                              if (match) {
+                                const closetLabel = match[1].trim();
+                                if (!closetGroups[closetLabel]) {
+                                  closetGroups[closetLabel] = {
+                                    id: Date.now() + Math.random(),
+                                    label: closetLabel,
+                                    width: 0,
+                                    depth: 0,
+                                    type: "linen"
+                                  };
+                                }
+                                
+                                // Extract dimensions from notes to reconstruct closet size
+                                if (item.notes && item.notes.includes('" W x ')) {
+                                  const dimensionMatch = item.notes.match(/(\d+(?:\.\d+)?)" W x (\d+(?:\.\d+)?)" D/);
+                                  if (dimensionMatch) {
+                                    closetGroups[closetLabel].width = parseFloat(dimensionMatch[1]);
+                                    closetGroups[closetLabel].depth = parseFloat(dimensionMatch[2]);
+                                  }
+                                }
+                                
+                                // Determine type based on existing items
+                                if (item.description.includes("Closet Pole") || item.description.includes("Top Shelf")) {
+                                  closetGroups[closetLabel].type = "shelf_and_pole";
+                                }
+                              }
+                            });
+                            
+                            // Convert grouped closets to array
+                            const reconstructedClosets = Object.values(closetGroups).map((closet: any) => ({
+                              ...closet,
+                              widthInput: closet.width.toString(),
+                              depthInput: closet.depth.toString()
+                            }));
+                            
+                            setGeneratorParams({
+                              closets: reconstructedClosets,
+                              jobId: cutlist.jobId
+                            });
+                            setSelectedGenerator("closets");
+                            
+                            toast({
+                              title: "Edit Mode",
+                              description: `Loaded ${reconstructedClosets.length} existing closets for editing`,
+                            });
+                          } else if (cutlist.type === "door_trim") {
+                            // Reconstruct door trim parameters from existing items
+                            const doorGroups: Record<string, any> = {};
+                            
+                            items.forEach(item => {
+                              // Extract door info from description (e.g., "Door 1 - Head Casing")
+                              const match = item.description.match(/^Door (\d+)\s*-/);
+                              if (match) {
+                                const doorIndex = match[1];
+                                if (!doorGroups[doorIndex]) {
+                                  doorGroups[doorIndex] = {
+                                    id: Date.now() + Math.random() + parseInt(doorIndex),
+                                    label: `Door ${doorIndex}`,
+                                    width: 0,
+                                    height: 0
+                                  };
+                                }
+                                
+                                // Extract door dimensions from notes
+                                if (item.notes && item.notes.includes('" W x ')) {
+                                  const dimensionMatch = item.notes.match(/(\d+(?:\.\d+)?)" W x (\d+(?:\.\d+)?)" H/);
+                                  if (dimensionMatch) {
+                                    doorGroups[doorIndex].width = parseFloat(dimensionMatch[1]);
+                                    doorGroups[doorIndex].height = parseFloat(dimensionMatch[2]);
+                                  }
+                                }
+                              }
+                            });
+                            
+                            const reconstructedDoors = Object.values(doorGroups).map((door: any) => ({
+                              ...door,
+                              widthInput: door.width.toString(),
+                              heightInput: door.height.toString()
+                            }));
+                            
+                            // Extract casing specifications from first item's notes
+                            const firstItem = items[0];
+                            let casingWidth = 3.5;
+                            let casingThickness = "11/16";
+                            let material = "Pine";
+                            
+                            if (firstItem?.notes) {
+                              const casingMatch = firstItem.notes.match(/(\d+(?:\.\d+)?)" wide casing/);
+                              if (casingMatch) casingWidth = parseFloat(casingMatch[1]);
+                              
+                              const materialMatch = firstItem.notes.match(/Material:\s*([^,\n]+)/);
+                              if (materialMatch) material = materialMatch[1].trim();
+                            }
+                            
+                            setGeneratorParams({
+                              doors: reconstructedDoors,
+                              casingWidth,
+                              casingThickness,
+                              material,
+                              doorReveal: 0.3125,
+                              capDetail: "none",
+                              jointMethod: "pocket_screws",
+                              usePlinthBlocks: false,
+                              jobId: cutlist.jobId
+                            });
+                            setSelectedGenerator("door_trim");
+                            
+                            toast({
+                              title: "Edit Mode",
+                              description: `Loaded ${reconstructedDoors.length} existing doors for editing`,
+                            });
+                          } else {
+                            // For other cutlist types, open a generic edit mode
+                            setGeneratorParams({
+                              existingItems: items,
+                              jobId: cutlist.jobId,
+                              editMode: true,
+                              originalCutlistId: cutlist.id,
+                              originalCutlistName: cutlist.name
+                            });
+                            setSelectedGenerator(cutlist.type);
+                            
+                            toast({
+                              title: "Edit Mode",
+                              description: `Loaded ${items.length} existing items for editing`,
+                            });
+                          }
+                          
+                          setShowGenerator(true);
+                        }}
+                      >
                         Edit Cutlist
                       </Button>
                     </div>
