@@ -4524,6 +4524,17 @@ NOTES
                             capHeight = 1.5
                           } = params;
 
+                          // Add measuring instructions at the top
+                          cutlist.push({
+                            description: "MEASURING INSTRUCTIONS",
+                            length: "---",
+                            width: "---",
+                            thickness: "---",
+                            quantity: 0,
+                            material: "INSTRUCTIONS",
+                            notes: "Measure by walking into room going to 1st wall on the left, work clockwise. Pieces under 12\" will be cut in place unless noted."
+                          });
+
                           // Generate cutlist from room-by-room configuration
                           baseboardRooms.forEach((room: any, roomIndex: number) => {
                             const roomName = room.name || `Room ${roomIndex + 1}`;
@@ -4531,6 +4542,13 @@ NOTES
 
                             pieces.forEach((piece: any, pieceIndex: number) => {
                               if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
+                              
+                              // Parse piece length to check if under 12"
+                              const lengthInches = parseFractionalInput(piece.length.toString());
+                              const hasNotes = piece.notes && piece.notes.trim() !== "";
+                              
+                              // Skip pieces under 12" unless they have notes
+                              if (lengthInches < 12 && !hasNotes) return;
                               
                               const pieceNumber = pieceIndex + 1;
                               const leftEndText = piece.leftEnd === "miter" ? "45° miter" :
@@ -4558,7 +4576,7 @@ NOTES
                                 notes: `${endTreatmentNote} - ${joineryNote}${notesText}`
                               });
 
-                              // Add cap piece if 2-piece base
+                              // Add cap piece if 2-piece base (only if main piece was included)
                               if (baseType === "2_piece") {
                                 cutlist.push({
                                   description: `${roomName} - Base Cap ${pieceNumber}`,
@@ -4571,7 +4589,7 @@ NOTES
                                 });
                               }
 
-                              // Add shoe moulding if selected
+                              // Add shoe moulding if selected (only if main piece was included)
                               if (includeShoe) {
                                 cutlist.push({
                                   description: `${roomName} - Shoe Moulding ${pieceNumber}`,
