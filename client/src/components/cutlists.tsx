@@ -4489,7 +4489,40 @@ NOTES
                             }
                           });
 
-                          return cutlist;
+                          // Merge identical items (same description, dimensions, material)
+                          const mergedCutlist: any[] = [];
+                          
+                          cutlist.forEach(item => {
+                            // Create a unique key based on description (without closet label), dimensions, and material
+                            const baseDescription = item.description.replace(/^[^-]+ - /, ''); // Remove "Closet X - " prefix
+                            const itemKey = `${baseDescription}_${item.length}_${item.width}_${item.thickness}_${item.material}`;
+                            
+                            // Find existing item with same specifications
+                            const existingItem = mergedCutlist.find(existing => {
+                              const existingBaseDescription = existing.description.replace(/^[^-]+ - /, '');
+                              const existingKey = `${existingBaseDescription}_${existing.length}_${existing.width}_${existing.thickness}_${existing.material}`;
+                              return existingKey === itemKey;
+                            });
+                            
+                            if (existingItem) {
+                              // Merge quantities and update description to be generic
+                              existingItem.quantity += item.quantity;
+                              existingItem.description = baseDescription; // Remove specific closet reference
+                              
+                              // Update notes to reflect merged quantities
+                              if (item.notes && !existingItem.notes.includes('(merged)')) {
+                                existingItem.notes = item.notes + ' (merged from multiple closets)';
+                              }
+                            } else {
+                              // Add new item with generic description
+                              mergedCutlist.push({
+                                ...item,
+                                description: baseDescription
+                              });
+                            }
+                          });
+
+                          return mergedCutlist;
                         }
                       },
                       {
