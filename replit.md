@@ -6,6 +6,17 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 
 ## Recent Changes
 
+- **August 7, 2025**: Enhanced baseboard cutlist generator with professional millwork features:
+  - ✅ **Auto-generated Pieces**: Each room now starts with 5 baseboard pieces for quick setup
+  - ✅ **Material Standardization**: Changed default material from Pine to Poplar across all generators
+  - ✅ **Thickness Update**: Baseboard thickness defaults to 3/4" instead of 11/16"
+  - ✅ **2-Piece Base Support**: Added option for 2-piece baseboard with cap pieces
+  - ✅ **Shoe Moulding Integration**: Optional shoe moulding pieces with proper dimensions
+  - ✅ **Room-by-Room Configuration**: Individual piece entry with custom dimensions per piece
+  - ✅ **End Treatment Options**: Miter, cope, square, and scribe options for both piece ends
+  - ✅ **Smart Piece Management**: Add/remove pieces as needed with organized room structure
+  - ✅ **Professional Cutlist Output**: Each piece labeled by room and number with complete specifications
+
 - **August 7, 2025**: Team-only authentication system implemented:
   - ✅ **Replit Auth Integration**: Complete authentication system using Replit's OpenID Connect
   - ✅ **Database Authentication**: PostgreSQL-backed user accounts with role-based access control

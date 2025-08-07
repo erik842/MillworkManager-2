@@ -110,7 +110,7 @@ export default function Cutlists() {
         doorReveal: prev.doorReveal || 0.3125, // 5/16"
         doors: prev.doors || [],
         casingThickness: prev.casingThickness || "11/16",
-        material: prev.material || "Pine",
+        material: prev.material || "Poplar",
         capDetail: prev.capDetail || "none",
         jointMethod: prev.jointMethod || "pocket_screws",
         usePlinthBlocks: prev.usePlinthBlocks || false
@@ -207,7 +207,7 @@ export default function Cutlists() {
     // Group items by material and thickness
     const groupedItems = items.reduce((groups, item) => {
       // Extract material from notes since it's stored there during generation
-      let material = 'Pine'; // Default material for trim work
+      let material = 'Poplar'; // Default material for trim work
       
       if (item.notes) {
         // Look for material specified in notes after " - " 
@@ -702,7 +702,7 @@ export default function Cutlists() {
                             const firstItem = items[0];
                             let casingWidth = 3.5;
                             let casingThickness = "11/16";
-                            let material = "Pine";
+                            let material = "Poplar";
                             
                             if (firstItem?.notes) {
                               const casingMatch = firstItem.notes.match(/(\d+(?:\.\d+)?)" wide casing/);
@@ -1792,7 +1792,7 @@ export default function Cutlists() {
                     <div>
                       <Label>Material</Label>
                       <Input 
-                        value={generatorParams.material || "Pine"} 
+                        value={generatorParams.material || "Poplar"} 
                         onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
                       />
                     </div>
@@ -1962,7 +1962,7 @@ export default function Cutlists() {
                       <div>
                         <Label>Beam Material</Label>
                         <Input 
-                          value={generatorParams.beamMaterial || "Pine"} 
+                          value={generatorParams.beamMaterial || "Poplar"} 
                           onChange={(e) => setGeneratorParams(prev => ({...prev, beamMaterial: e.target.value}))}
                           placeholder="e.g., Pine, Oak, Poplar"
                         />
@@ -2544,7 +2544,7 @@ export default function Cutlists() {
                                       beamSpecifications: {
                                         width: generatorParams.beamWidth,
                                         depth: generatorParams.beamDepth,
-                                        material: generatorParams.beamMaterial || "Pine"
+                                        material: generatorParams.beamMaterial || "Poplar"
                                       },
                                       materialBreakdown: {
                                         mainBeams: {
@@ -2855,11 +2855,11 @@ NOTES
                   <h3 className="text-lg font-semibold">Baseboard Trim Configuration</h3>
                   
                   {/* Project Details */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
                       <Label>Material</Label>
                       <Input 
-                        value={generatorParams.material || "Pine"} 
+                        value={generatorParams.material || "Poplar"} 
                         onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
                       />
                     </div>
@@ -2874,10 +2874,48 @@ NOTES
                     <div>
                       <Label>Material Thickness</Label>
                       <Input 
-                        value={generatorParams.thickness || "11/16"} 
+                        value={generatorParams.thickness || "3/4"} 
                         onChange={(e) => setGeneratorParams(prev => ({...prev, thickness: e.target.value}))}
                       />
                     </div>
+                    <div>
+                      <Label>Base Type</Label>
+                      <Select 
+                        value={generatorParams.baseType || "1_piece"}
+                        onValueChange={(value) => setGeneratorParams(prev => ({...prev, baseType: value}))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1_piece">1-Piece Base</SelectItem>
+                          <SelectItem value="2_piece">2-Piece Base (with cap)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* Additional Options */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label className="flex items-center space-x-2">
+                        <Checkbox 
+                          checked={generatorParams.includeShoe || false}
+                          onCheckedChange={(checked) => setGeneratorParams(prev => ({...prev, includeShoe: checked}))}
+                        />
+                        <span>Include Shoe Moulding</span>
+                      </Label>
+                    </div>
+                    {generatorParams.baseType === "2_piece" && (
+                      <div>
+                        <Label>Cap Height (inches)</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.capHeight || 1.5} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, capHeight: parseFloat(e.target.value) || 1.5}))}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Rooms Configuration */}
@@ -2890,12 +2928,21 @@ NOTES
                         size="sm"
                         onClick={() => {
                           const rooms = generatorParams.baseboardRooms || [];
+                          // Auto-generate 5 pieces per room
+                          const defaultPieces = Array.from({length: 5}, (_, i) => ({
+                            id: `${Date.now()}-${i}`,
+                            length: '',
+                            leftEnd: 'miter',
+                            rightEnd: 'miter',
+                            notes: ''
+                          }));
+                          
                           setGeneratorParams(prev => ({
                             ...prev, 
                             baseboardRooms: [...rooms, {
                               id: Date.now().toString(),
                               name: `Room ${rooms.length + 1}`,
-                              pieces: []
+                              pieces: defaultPieces
                             }]
                           }));
                         }}
@@ -2905,7 +2952,7 @@ NOTES
                       </Button>
                     </div>
 
-                    {(generatorParams.baseboardRooms || []).map((room, roomIndex) => (
+                    {(generatorParams.baseboardRooms || []).map((room: any, roomIndex: number) => (
                       <Card key={room.id} className="p-4">
                         <div className="space-y-4">
                           <div className="flex items-center justify-between">
@@ -2926,7 +2973,7 @@ NOTES
                               size="sm"
                               className="ml-4 text-red-600"
                               onClick={() => {
-                                const updatedRooms = generatorParams.baseboardRooms?.filter(r => r.id !== room.id) || [];
+                                const updatedRooms = generatorParams.baseboardRooms?.filter((r: any) => r.id !== room.id) || [];
                                 setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
                               }}
                             >
@@ -2947,7 +2994,7 @@ NOTES
                                   updatedRooms[roomIndex] = {
                                     ...room, 
                                     pieces: [...pieces, {
-                                      id: Date.now().toString(),
+                                      id: `${Date.now()}-${Date.now()}`,
                                       length: '',
                                       leftEnd: 'miter',
                                       rightEnd: 'miter',
@@ -2962,7 +3009,7 @@ NOTES
                               </Button>
                             </div>
 
-                            {(room.pieces || []).map((piece, pieceIndex) => (
+                            {(room.pieces || []).map((piece: any, pieceIndex: number) => (
                               <div key={piece.id} className="grid grid-cols-12 gap-2 items-center bg-gray-50 p-3 rounded">
                                 <div className="col-span-2">
                                   <Label className="text-xs">Length</Label>
@@ -3048,7 +3095,7 @@ NOTES
                                     className="text-red-600 h-8 w-8 p-0"
                                     onClick={() => {
                                       const updatedRooms = [...(generatorParams.baseboardRooms || [])];
-                                      const updatedPieces = room.pieces?.filter(p => p.id !== piece.id) || [];
+                                      const updatedPieces = room.pieces?.filter((p: any) => p.id !== piece.id) || [];
                                       updatedRooms[roomIndex] = {...room, pieces: updatedPieces};
                                       setGeneratorParams(prev => ({...prev, baseboardRooms: updatedRooms}));
                                     }}
@@ -3568,7 +3615,7 @@ NOTES
                       <div>
                         <Label>Main Material</Label>
                         <Input 
-                          value={generatorParams.material || "Pine"} 
+                          value={generatorParams.material || "Poplar"} 
                           onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
                         />
                       </div>
@@ -3841,7 +3888,7 @@ NOTES
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: doorQuantity,
-                              material: params.material || "Pine",
+                              material: params.material || "Poplar",
                               notes: headCasingNotes,
                             });
                             
@@ -3852,7 +3899,7 @@ NOTES
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: 2 * doorQuantity,
-                              material: params.material || "Pine",
+                              material: params.material || "Poplar",
                               notes: sideCasingNotes,
                             });
                             
@@ -3868,7 +3915,7 @@ NOTES
                                 width: formatDimensionDisplay(capWidth),
                                 thickness: params.capThickness || "1/2",
                                 quantity: doorQuantity,
-                                material: params.capMaterial || params.material || "Pine",
+                                material: params.capMaterial || params.material || "Poplar",
                                 notes: `${params.capDetail} profile, square cut both ends`,
                               });
                             }
@@ -3881,7 +3928,7 @@ NOTES
                                 width: formatDimensionDisplay(casingWidth),
                                 thickness: params.casingThickness || "11/16",
                                 quantity: 2 * doorQuantity,
-                                material: params.material || "Pine",
+                                material: params.material || "Poplar",
                                 notes: "Square cut all edges",
                               });
                             }
@@ -3944,7 +3991,7 @@ NOTES
                             width: params.moldingProfile || "4-1/4",
                             thickness: params.moldingProfile || "4-1/4",
                             quantity: piecesNeeded,
-                            material: params.material || "Pine",
+                            material: params.material || "Poplar",
                             notes: `Room perimeter: ${perimeter}', Total needed: ${totalLength.toFixed(1)}'`,
                           }];
                         }
@@ -3962,7 +4009,7 @@ NOTES
                             numberOfRows,
                             beamWidth = 6, 
                             beamDepth = 4,
-                            beamMaterial = "Pine",
+                            beamMaterial = "Poplar",
                             panelMaterial = "MDF",
                             includePerimeterBeam = false,
                             perimeterBeamType = "full",
@@ -4467,7 +4514,15 @@ NOTES
                         name: "Baseboard Trim",
                         generator: (params: any) => {
                           const cutlist: any[] = [];
-                          const { material = "Pine", profileHeight = 5.5, thickness = "11/16", baseboardRooms = [] } = params;
+                          const { 
+                            material = "Poplar", 
+                            profileHeight = 5.5, 
+                            thickness = "3/4", 
+                            baseboardRooms = [],
+                            baseType = "1_piece",
+                            includeShoe = false,
+                            capHeight = 1.5
+                          } = params;
 
                           // Generate cutlist from room-by-room configuration
                           baseboardRooms.forEach((room: any, roomIndex: number) => {
@@ -4475,6 +4530,8 @@ NOTES
                             const pieces = room.pieces || [];
 
                             pieces.forEach((piece: any, pieceIndex: number) => {
+                              if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
+                              
                               const pieceNumber = pieceIndex + 1;
                               const leftEndText = piece.leftEnd === "miter" ? "45° miter" :
                                                  piece.leftEnd === "cope" ? "cope" :
@@ -4489,15 +4546,42 @@ NOTES
                               const endTreatmentNote = `Left: ${leftEndText}, Right: ${rightEndText}`;
                               const notesText = piece.notes ? ` - ${piece.notes}` : "";
 
+                              // Main baseboard piece
                               cutlist.push({
-                                description: `${roomName} - Piece ${pieceNumber}`,
-                                length: piece.length || "0",
+                                description: `${roomName} - Baseboard ${pieceNumber}`,
+                                length: piece.length,
                                 width: profileHeight,
                                 thickness: thickness,
                                 quantity: 1,
                                 material: material,
                                 notes: `${endTreatmentNote}${notesText}`
                               });
+
+                              // Add cap piece if 2-piece base
+                              if (baseType === "2_piece") {
+                                cutlist.push({
+                                  description: `${roomName} - Base Cap ${pieceNumber}`,
+                                  length: piece.length,
+                                  width: capHeight,
+                                  thickness: thickness,
+                                  quantity: 1,
+                                  material: material,
+                                  notes: `Cap for baseboard piece ${pieceNumber} - ${endTreatmentNote}${notesText}`
+                                });
+                              }
+
+                              // Add shoe moulding if selected
+                              if (includeShoe) {
+                                cutlist.push({
+                                  description: `${roomName} - Shoe Moulding ${pieceNumber}`,
+                                  length: piece.length,
+                                  width: 0.75,
+                                  thickness: "1/2",
+                                  quantity: 1,
+                                  material: material,
+                                  notes: `Shoe moulding for baseboard piece ${pieceNumber} - ${endTreatmentNote}${notesText}`
+                                });
+                              }
                             });
                           });
 
@@ -4798,7 +4882,7 @@ NOTES
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: windowQuantity,
-                              material: params.material || "Pine",
+                              material: params.material || "Poplar",
                               notes: headCasingNotes,
                             });
                             
@@ -4809,7 +4893,7 @@ NOTES
                               width: formatDimensionDisplay(casingWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: 2 * windowQuantity,
-                              material: params.material || "Pine",
+                              material: params.material || "Poplar",
                               notes: sideCasingNotes,
                             });
                             
@@ -4824,7 +4908,7 @@ NOTES
                               width: formatDimensionDisplay(jambWidth),
                               thickness: params.jambThickness || "3/4",
                               quantity: windowQuantity,
-                              material: params.jambMaterial || params.material || "Pine",
+                              material: params.jambMaterial || params.material || "Poplar",
                               notes: `Final cut length: ${formatDimensionDisplay(windowWidth)}"${jambMethodsNote}`,
                             });
 
@@ -4835,7 +4919,7 @@ NOTES
                               width: formatDimensionDisplay(jambWidth),
                               thickness: params.jambThickness || "3/4",
                               quantity: 2 * windowQuantity,
-                              material: params.jambMaterial || params.material || "Pine",
+                              material: params.jambMaterial || params.material || "Poplar",
                               notes: `Final cut length: ${formatDimensionDisplay(windowHeight)}"${jambMethodsNote}`,
                             });
 
@@ -4848,7 +4932,7 @@ NOTES
                               width: formatDimensionDisplay(params.sillWidth || 6),
                               thickness: params.sillThickness || "1 1/8",
                               quantity: windowQuantity,
-                              material: params.sillMaterial || params.material || "Pine",
+                              material: params.sillMaterial || params.material || "Poplar",
                               notes: `Head jamb ${formatDimensionDisplay(windowWidth)}" + casing ${formatDimensionDisplay(casingWidth * 2)}" (both sides) + reveal ${formatDimensionDisplay(windowReveal * 2)}" + sill reveal ${formatDimensionDisplay(sillReveal * 2)}" (both sides)`,
                             });
                             
@@ -4860,7 +4944,7 @@ NOTES
                               width: formatDimensionDisplay(apronWidth),
                               thickness: params.casingThickness || "11/16",
                               quantity: windowQuantity, // Same as head casing
-                              material: params.apronMaterial || params.material || "Pine",
+                              material: params.apronMaterial || params.material || "Poplar",
                               notes: `Window width ${formatDimensionDisplay(windowWidth)}" + casing width ${formatDimensionDisplay(casingWidth * 2)}" (both sides) - ${joineryNote}`,
                             });
                           });
