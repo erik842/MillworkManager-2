@@ -19,6 +19,8 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
   - ✅ **Joinery Specifications**: Automatic notes for biscuit and glue joints, including special casing connection details
   - ✅ **Measuring Instructions**: Clear clockwise measuring protocol from left wall for consistent field measurements
   - ✅ **Short Piece Management**: Pieces under 12" excluded from cutlist (cut in place) unless specifically noted
+  - ✅ **Standalone Operation**: Cutlists can be created without job association for flexible project management
+  - ✅ **Exact Dimensions**: Input dimensions are used exactly as entered (pieces made slightly long for on-site trimming)
 
 - **August 7, 2025**: Team-only authentication system implemented:
   - ✅ **Replit Auth Integration**: Complete authentication system using Replit's OpenID Connect

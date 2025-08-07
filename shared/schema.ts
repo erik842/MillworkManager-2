@@ -157,7 +157,7 @@ export const jobTasks = pgTable("job_tasks", {
 
 export const cutlists = pgTable("cutlists", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  jobId: varchar("job_id").references(() => jobs.id),
   name: text("name").notNull(),
   type: text("type").notNull(), // baseboard, crown_moulding, door_trim, window_trim, wall_paneling, coffered_ceilings, closets
   status: text("status").notNull().default("draft"), // draft, in_progress, completed

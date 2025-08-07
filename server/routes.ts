@@ -283,7 +283,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/cutlists", async (req, res) => {
     try {
       console.log("Received cutlist data:", JSON.stringify(req.body, null, 2));
-      const cutlist = insertCutlistSchema.parse(req.body);
+      // Handle empty jobId by setting it to null
+      const cutlistData = { ...req.body };
+      if (cutlistData.jobId === "") {
+        cutlistData.jobId = null;
+      }
+      const cutlist = insertCutlistSchema.parse(cutlistData);
       console.log("Parsed cutlist:", JSON.stringify(cutlist, null, 2));
       const created = await storage.createCutlist(cutlist);
       res.status(201).json(created);

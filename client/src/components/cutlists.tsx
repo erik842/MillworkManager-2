@@ -4530,7 +4530,7 @@ NOTES
                             thickness: "---",
                             quantity: 0,
                             material: "INSTRUCTIONS",
-                            notes: "Measure by walking into room going to 1st wall on the left, work clockwise. Pieces under 12\" will be cut in place unless noted."
+                            notes: "Measure by walking into room going to 1st wall on the left, work clockwise. Pieces under 12\" will be cut in place unless noted. Numbers entered are the exact lengths needed on the cutlist (pieces are made slightly long for on-site cutting)."
                           });
 
                           // Generate cutlist from room-by-room configuration
