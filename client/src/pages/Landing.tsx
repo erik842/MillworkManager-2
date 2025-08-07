@@ -97,17 +97,17 @@ export default function Landing() {
           <Card className="max-w-2xl mx-auto">
             <CardContent className="pt-6">
               <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
-                Ready to streamline your millwork operations?
+                Team Access Only
               </h2>
               <p className="text-gray-600 dark:text-gray-300 mb-6">
-                Join your team on MillworkPro and experience the power of integrated project management,
-                intelligent cutlist generation, and seamless shop coordination.
+                This MillworkPro system is for authorized team members only. 
+                Sign in to access your project management tools and workflow systems.
               </p>
               <Button 
                 size="lg" 
                 onClick={() => window.location.href = '/api/login'}
               >
-                Sign In Now
+                Team Member Sign In
               </Button>
             </CardContent>
           </Card>
