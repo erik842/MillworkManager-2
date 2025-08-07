@@ -3014,7 +3014,6 @@ NOTES
                                 <div className="col-span-2">
                                   <Label className="text-xs">Length</Label>
                                   <Input 
-                                    size="sm"
                                     placeholder="e.g., 8' 6&quot;"
                                     value={piece.length}
                                     onChange={(e) => {
@@ -3075,7 +3074,6 @@ NOTES
                                 <div className="col-span-3">
                                   <Label className="text-xs">Notes</Label>
                                   <Input 
-                                    size="sm"
                                     placeholder="Optional notes..."
                                     value={piece.notes || ''}
                                     onChange={(e) => {

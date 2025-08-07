@@ -554,6 +554,4 @@ export const insertEmployeeScheduleSchema = createInsertSchema(employeeSchedule)
 export type EmployeeSchedule = typeof employeeSchedule.$inferSelect;
 export type InsertEmployeeSchedule = z.infer<typeof insertEmployeeScheduleSchema>;
 
-// User types for authentication
-export type User = typeof users.$inferSelect;
-export type UpsertUser = typeof users.$inferInsert;
+// User types removed - already defined above
