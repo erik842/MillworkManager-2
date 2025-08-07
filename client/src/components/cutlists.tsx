@@ -4544,6 +4544,7 @@ NOTES
                                                   piece.rightEnd === "scribe" ? "scribe" : piece.rightEnd;
 
                               const endTreatmentNote = `Left: ${leftEndText}, Right: ${rightEndText}`;
+                              const joineryNote = "All butt joints: biscuit and glued. When flush with casing: biscuits in each joint from baseboard to casing legs";
                               const notesText = piece.notes ? ` - ${piece.notes}` : "";
 
                               // Main baseboard piece
@@ -4554,7 +4555,7 @@ NOTES
                                 thickness: thickness,
                                 quantity: 1,
                                 material: material,
-                                notes: `${endTreatmentNote}${notesText}`
+                                notes: `${endTreatmentNote} - ${joineryNote}${notesText}`
                               });
 
                               // Add cap piece if 2-piece base
@@ -4566,7 +4567,7 @@ NOTES
                                   thickness: thickness,
                                   quantity: 1,
                                   material: material,
-                                  notes: `Cap for baseboard piece ${pieceNumber} - ${endTreatmentNote}${notesText}`
+                                  notes: `Cap for baseboard piece ${pieceNumber} - ${endTreatmentNote} - ${joineryNote}${notesText}`
                                 });
                               }
 
@@ -4579,7 +4580,7 @@ NOTES
                                   thickness: "1/2",
                                   quantity: 1,
                                   material: material,
-                                  notes: `Shoe moulding for baseboard piece ${pieceNumber} - ${endTreatmentNote}${notesText}`
+                                  notes: `Shoe moulding for baseboard piece ${pieceNumber} - ${endTreatmentNote} - ${joineryNote}${notesText}`
                                 });
                               }
                             });
