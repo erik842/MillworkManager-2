@@ -49,7 +49,7 @@ export default function Home() {
                 Welcome back, {getDisplayName(user?.firstName, user?.lastName, user?.email)}!
               </h1>
               <p className="text-gray-600 dark:text-gray-400 capitalize">
-                {user?.role || 'employee'} • MillworkPro
+                {user?.role || 'employee'} • Ward Millwork Manager
               </p>
             </div>
           </div>
@@ -137,7 +137,7 @@ export default function Home() {
           <Card>
             <CardContent className="pt-6">
               <p className="text-center text-gray-500 dark:text-gray-400 py-8">
-                Welcome to MillworkPro! Start by exploring your time tracking, job management, 
+                Welcome to Ward Millwork Manager! Start by exploring your time tracking, job management, 
                 shop operations, or cutlist generation tools.
               </p>
             </CardContent>

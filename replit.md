@@ -1,8 +1,8 @@
-# MillworkPro - Interior Millwork Management System
+# Ward Millwork Manager - Interior Millwork Management System
 
 ## Overview
 
-MillworkPro is a comprehensive web application designed for managing interior millwork operations. The system provides integrated tools for time tracking with payroll export, comprehensive job management with scheduling and materials tracking, shop management, and intelligent cutlist generation. Built as a full-stack application with a React frontend and Express backend, it enables complete business management for millwork companies from project inception to completion.
+Ward Millwork Manager is a comprehensive web application designed for managing interior millwork operations. The system provides integrated tools for time tracking with payroll export, comprehensive job management with scheduling and materials tracking, shop management, and intelligent cutlist generation. Built as a full-stack application with a React frontend and Express backend, it enables complete business management for millwork companies from project inception to completion.
 
 ## Recent Changes
 

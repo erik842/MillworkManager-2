@@ -11,7 +11,7 @@ export default function Landing() {
           <div className="flex items-center justify-center mb-6">
             <Hammer className="h-12 w-12 text-blue-600 mr-3" />
             <h1 className="text-5xl font-bold text-gray-900 dark:text-white">
-              MillworkPro
+              Ward Millwork Manager
             </h1>
           </div>
           <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
@@ -100,7 +100,7 @@ export default function Landing() {
                 Team Access Only
               </h2>
               <p className="text-gray-600 dark:text-gray-300 mb-6">
-                This MillworkPro system is for authorized team members only. 
+                This Ward Millwork Manager system is for authorized team members only. 
                 Sign in to access your project management tools and workflow systems.
               </p>
               <Button 
