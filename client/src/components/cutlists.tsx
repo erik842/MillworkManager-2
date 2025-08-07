@@ -4525,9 +4525,9 @@ NOTES
                           // Add measuring instructions at the top
                           cutlist.push({
                             description: "MEASURING INSTRUCTIONS",
-                            length: "---",
-                            width: "---",
-                            thickness: "---",
+                            length: 0,
+                            width: 0,
+                            thickness: 0,
                             quantity: 0,
                             material: "INSTRUCTIONS",
                             notes: "Measure by walking into room going to 1st wall on the left, work clockwise. Pieces under 12\" will be cut in place unless noted. Numbers entered are the exact lengths needed on the cutlist (pieces are made slightly long for on-site cutting)."
@@ -4563,10 +4563,13 @@ NOTES
                               const joineryNote = "All butt joints: biscuit and glued. When flush with casing: biscuits in each joint from baseboard to casing legs";
                               const notesText = piece.notes ? ` - ${piece.notes}` : "";
 
+                              // Parse length to inches for database storage
+                              const lengthInInches = parseLengthToInches(piece.length);
+                              
                               // Main baseboard piece
                               cutlist.push({
                                 description: `Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
-                                length: piece.length,
+                                length: lengthInInches,
                                 width: profileHeight,
                                 thickness: thickness,
                                 quantity: 1,
