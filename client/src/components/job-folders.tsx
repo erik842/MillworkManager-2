@@ -285,13 +285,9 @@ export default function JobFolders() {
                 </div>
                 
                 <div className="space-y-3 mb-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Client:</span>
-                    <span className="font-medium">{job.client}</span>
-                  </div>
                   {job.builder && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Builder:</span>
+                      <span className="text-gray-600">Customer:</span>
                       <span className="font-medium">{job.builder}</span>
                     </div>
                   )}
@@ -351,27 +347,17 @@ export default function JobFolders() {
           <form onSubmit={handleCreateJob} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="job-name">Job Name *</Label>
+                <Label htmlFor="job-name">Homeowner Name *</Label>
                 <Input
                   id="job-name"
                   type="text"
-                  placeholder="Enter job name..."
+                  placeholder="Enter homeowner name..."
                   value={newJob.name}
                   onChange={(e) => setNewJob(prev => ({ ...prev, name: e.target.value }))}
                 />
               </div>
               <div>
-                <Label htmlFor="job-client">Client *</Label>
-                <Input
-                  id="job-client"
-                  type="text"
-                  placeholder="Client name..."
-                  value={newJob.client}
-                  onChange={(e) => setNewJob(prev => ({ ...prev, client: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label htmlFor="job-builder">Builder</Label>
+                <Label htmlFor="job-builder">Customer (Builder) *</Label>
                 <Input
                   id="job-builder"
                   type="text"
