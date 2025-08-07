@@ -67,15 +67,31 @@ function updateUserSession(
 async function upsertUser(
   claims: any,
 ) {
-  await storage.upsertUser({
-    id: claims["sub"],
-    email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
-    role: "employee", // Default role, can be changed by admin
-    isActive: true,
-  });
+  const existingUser = await storage.getUser(claims["sub"]);
+  
+  // If user doesn't exist, create them but as inactive - admin must approve
+  if (!existingUser) {
+    await storage.upsertUser({
+      id: claims["sub"],
+      email: claims["email"],
+      firstName: claims["first_name"],
+      lastName: claims["last_name"],
+      profileImageUrl: claims["profile_image_url"],
+      role: "employee",
+      isActive: false, // New users are inactive by default
+    });
+  } else {
+    // Update existing user's profile info but preserve admin settings
+    await storage.upsertUser({
+      id: claims["sub"],
+      email: claims["email"],
+      firstName: claims["first_name"],
+      lastName: claims["last_name"],
+      profileImageUrl: claims["profile_image_url"],
+      role: existingUser.role, // Keep existing role
+      isActive: existingUser.isActive, // Keep existing active status
+    });
+  }
 }
 
 export async function setupAuth(app: Express) {

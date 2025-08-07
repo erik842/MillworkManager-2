@@ -6,14 +6,19 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
+import PendingApproval from "@/pages/PendingApproval";
 import NotFound from "@/pages/not-found";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isPendingApproval, isLoading, user } = useAuth();
 
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
+      {isLoading ? (
+        <Route path="/" component={() => <div className="flex items-center justify-center min-h-screen">Loading...</div>} />
+      ) : isPendingApproval && user ? (
+        <Route path="/" component={() => <PendingApproval user={user} />} />
+      ) : !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
         <>

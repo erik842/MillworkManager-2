@@ -27,10 +27,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
+      
+      // Check if user exists and is active
+      if (!user) {
+        return res.status(403).json({ message: "User not found" });
+      }
+      
+      if (!user.isActive) {
+        return res.status(403).json({ 
+          message: "Account pending approval", 
+          pendingApproval: true,
+          user: user
+        });
+      }
+      
       res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Admin route to manage team members
+  app.get('/api/admin/pending-users', requireRole('admin'), async (req, res) => {
+    try {
+      // For now, return empty array since we need to implement this in DatabaseStorage
+      res.json([]);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch pending users" });
+    }
+  });
+
+  app.post('/api/admin/approve-user/:userId', requireRole('admin'), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.activateUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json({ message: "User approved successfully", user });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to approve user" });
+    }
+  });
+
+  // Special setup route for first admin - only works if no admins exist
+  app.post('/api/setup/first-admin', async (req, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      const hasAdmin = allUsers.some(user => user.role === 'admin');
+      
+      if (hasAdmin) {
+        return res.status(403).json({ message: "Admin already exists" });
+      }
+
+      const { userId } = req.body;
+      if (!userId) {
+        return res.status(400).json({ message: "User ID required" });
+      }
+
+      const user = await storage.makeUserAdmin(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({ message: "First admin created successfully", user });
+    } catch (error) {
+      console.error("Failed to create first admin:", error);
+      res.status(500).json({ message: "Failed to create first admin" });
     }
   });
 

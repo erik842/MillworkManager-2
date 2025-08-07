@@ -48,6 +48,9 @@ export interface IStorage {
   // User methods (for authentication)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  activateUser(userId: string): Promise<User | undefined>;
+  makeUserAdmin(userId: string): Promise<User | undefined>;
 
   // Employee methods
   getEmployees(): Promise<Employee[]>;
@@ -264,6 +267,28 @@ export class MemStorage implements IStorage {
       this.users.set(newUser.id, newUser);
       return newUser;
     }
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return Array.from(this.users.values());
+  }
+
+  async activateUser(userId: string): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+    
+    const updated = { ...user, isActive: true, updatedAt: new Date() };
+    this.users.set(userId, updated);
+    return updated;
+  }
+
+  async makeUserAdmin(userId: string): Promise<User | undefined> {
+    const user = this.users.get(userId);
+    if (!user) return undefined;
+    
+    const updated = { ...user, role: 'admin' as const, isActive: true, updatedAt: new Date() };
+    this.users.set(userId, updated);
+    return updated;
   }
 
   // Employee methods
@@ -973,6 +998,28 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       })
+      .returning();
+    return user;
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  async activateUser(userId: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ isActive: true, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+
+  async makeUserAdmin(userId: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ role: 'admin', isActive: true, updatedAt: new Date() })
+      .where(eq(users.id, userId))
       .returning();
     return user;
   }

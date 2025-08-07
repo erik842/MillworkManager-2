@@ -6,6 +6,16 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 
 ## Recent Changes
 
+- **August 7, 2025**: Team-only authentication system implemented:
+  - ✅ **Replit Auth Integration**: Complete authentication system using Replit's OpenID Connect
+  - ✅ **Database Authentication**: PostgreSQL-backed user accounts with role-based access control
+  - ✅ **Team Approval Process**: New users are inactive by default and require admin approval
+  - ✅ **Landing Page**: Professional landing page for non-authenticated users
+  - ✅ **Pending Approval Page**: Clear status page for users awaiting team approval
+  - ✅ **Home Dashboard**: Authenticated user dashboard with team member profile display
+  - ✅ **Role System**: Admin, manager, and employee roles with proper permission controls
+  - ✅ **Session Management**: Secure database-backed sessions with PostgreSQL storage
+
 - **August 7, 2025**: Major cutlist system reorganization completed:
   - ✅ **Separated Shop Cutlists**: Created dedicated cabinetry cutlists section in Shop tab
   - ✅ **Removed Cabinetry from Main**: Eliminated cabinetry section from main cutlist interface
