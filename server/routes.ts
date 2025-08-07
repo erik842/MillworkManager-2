@@ -332,17 +332,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/cutlists/:cutlistId/items", async (req, res) => {
     try {
       const { cutlistId } = req.params;
+      console.log("Creating cutlist item:", JSON.stringify(req.body, null, 2));
       const item = insertCutlistItemSchema.parse({
         ...req.body,
         cutlistId,
       });
+      console.log("Parsed cutlist item:", JSON.stringify(item, null, 2));
       const created = await storage.createCutlistItem(item);
       res.status(201).json(created);
     } catch (error) {
+      console.error("Error creating cutlist item:", error);
       if (error instanceof z.ZodError) {
+        console.error("Zod validation errors:", error.errors);
         res.status(400).json({ message: "Invalid cutlist item data", errors: error.errors });
       } else {
-        res.status(500).json({ message: "Failed to create cutlist item" });
+        console.error("Storage error:", error);
+        res.status(500).json({ message: "Failed to create cutlist item", error: error.message });
       }
     }
   });

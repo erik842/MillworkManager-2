@@ -4549,14 +4549,14 @@ NOTES
                               if (lengthInches < 12 && !hasNotes) return;
                               
                               const pieceNumber = pieceIndex + 1;
-                              const leftEndText = piece.leftEnd === "miter" ? "45° miter" :
+                              const leftEndText = piece.leftEnd === "miter" ? "miter" :
                                                  piece.leftEnd === "cope" ? "cope" :
-                                                 piece.leftEnd === "square" ? "square cut" :
+                                                 piece.leftEnd === "square" ? "square" :
                                                  piece.leftEnd === "scribe" ? "scribe" : piece.leftEnd;
                               
-                              const rightEndText = piece.rightEnd === "miter" ? "45° miter" :
+                              const rightEndText = piece.rightEnd === "miter" ? "miter" :
                                                   piece.rightEnd === "cope" ? "cope" :
-                                                  piece.rightEnd === "square" ? "square cut" :
+                                                  piece.rightEnd === "square" ? "square" :
                                                   piece.rightEnd === "scribe" ? "scribe" : piece.rightEnd;
 
                               const endTreatmentNote = `Left: ${leftEndText}, Right: ${rightEndText}`;
@@ -4565,13 +4565,13 @@ NOTES
 
                               // Main baseboard piece
                               cutlist.push({
-                                description: `${roomName} - Baseboard ${pieceNumber}`,
+                                description: `Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
                                 length: piece.length,
                                 width: profileHeight,
                                 thickness: thickness,
                                 quantity: 1,
                                 material: material,
-                                notes: `${endTreatmentNote} - ${joineryNote}${notesText}`
+                                notes: `${joineryNote}${notesText}`
                               });
 
                               // Add cap piece if 2-piece base (only if main piece was included)
