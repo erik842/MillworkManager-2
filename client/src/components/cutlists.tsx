@@ -4279,25 +4279,60 @@ NOTES
 
                             // Type-specific components
                             if (closetType === "linen") {
-                              // Fixed shelves for linen closet (4 shelves)
+                              // Linen closet: 4 shelves with cleats and nosing
                               const shelfWidth = closetWidth - (2 * materialThickness);
                               const shelfDepth = closetDepth - materialThickness;
                               
+                              // Wall cleats (1x3 lumber)
                               cutlist.push({
-                                description: `${closetLabel} - Adjustable Shelves`,
+                                description: `${closetLabel} - Wall Cleats`,
+                                length: shelfWidth,
+                                width: 2.5, // 1x3 actual width
+                                thickness: "3/4",
+                                quantity: 8, // 2 cleats per shelf x 4 shelves
+                                material: "Lumber",
+                                notes: `${shelfWidth.toFixed(2)}" long - 1x3 cleats for shelf support`
+                              });
+                              
+                              // Plywood shelves
+                              cutlist.push({
+                                description: `${closetLabel} - Plywood Shelves`,
                                 length: shelfWidth,
                                 width: shelfDepth,
                                 thickness: "3/4",
                                 quantity: 4,
                                 material: "Plywood",
-                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - adjustable shelf pin holes`
+                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - sits on wall cleats`
+                              });
+                              
+                              // Front edge nosing (1x2)
+                              cutlist.push({
+                                description: `${closetLabel} - Shelf Nosing`,
+                                length: shelfWidth,
+                                width: 1.5, // 1x2 actual width
+                                thickness: "3/4",
+                                quantity: 4,
+                                material: "Lumber",
+                                notes: `${shelfWidth.toFixed(2)}" long - 1x2 nosing covers plywood front edge`
                               });
 
                             } else if (closetType === "shelf_and_pole") {
-                              // Top shelf
+                              // Shelf-and-pole closet: top shelf with cleats and nosing, plus hanging pole
                               const shelfWidth = closetWidth - (2 * materialThickness);
                               const shelfDepth = closetDepth - materialThickness;
                               
+                              // Wall cleats for top shelf (1x3 lumber)
+                              cutlist.push({
+                                description: `${closetLabel} - Top Shelf Cleats`,
+                                length: shelfWidth,
+                                width: 2.5, // 1x3 actual width
+                                thickness: "3/4",
+                                quantity: 2, // 2 cleats for top shelf
+                                material: "Lumber",
+                                notes: `${shelfWidth.toFixed(2)}" long - 1x3 cleats for top shelf support`
+                              });
+                              
+                              // Top shelf plywood
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf`,
                                 length: shelfWidth,
@@ -4305,7 +4340,18 @@ NOTES
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Plywood",
-                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - fixed shelf`
+                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - sits on wall cleats`
+                              });
+                              
+                              // Top shelf nosing (1x2)
+                              cutlist.push({
+                                description: `${closetLabel} - Top Shelf Nosing`,
+                                length: shelfWidth,
+                                width: 1.5, // 1x2 actual width
+                                thickness: "3/4",
+                                quantity: 1,
+                                material: "Lumber",
+                                notes: `${shelfWidth.toFixed(2)}" long - 1x2 nosing covers plywood front edge`
                               });
 
                               // Hanging rod (closet pole)
@@ -4320,15 +4366,15 @@ NOTES
                                 notes: `${poleLength.toFixed(2)}" long - 1-1/4" round pole with end caps`
                               });
 
-                              // Pole supports
+                              // Pole support cleats (1x3 lumber for pole mounting)
                               cutlist.push({
-                                description: `${closetLabel} - Pole Support Brackets`,
-                                length: 3,
-                                width: 3,
+                                description: `${closetLabel} - Pole Support Cleats`,
+                                length: closetDepth,
+                                width: 2.5, // 1x3 actual width
                                 thickness: "3/4",
                                 quantity: 2,
-                                material: "Hardwood",
-                                notes: "End supports for hanging pole"
+                                material: "Lumber",
+                                notes: `${closetDepth.toFixed(2)}" long - 1x3 cleats for pole bracket mounting`
                               });
                             }
                           });
