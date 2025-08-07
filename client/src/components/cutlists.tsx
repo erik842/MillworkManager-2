@@ -494,6 +494,16 @@ export default function Cutlists() {
       {/* Search and Filter Bar */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-4 lg:space-y-0">
         <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 flex-1">
+          {/* Generate Cutlist button moved to far left */}
+          <Button 
+            onClick={() => setShowGenerator(true)}
+            className="bg-primary text-white hover:bg-primary-dark"
+          >
+            <Calculator size={16} className="mr-2" />
+            Cutlist Generator
+          </Button>
+          
+          {/* Search moved next to the generator button */}
           <div className="relative flex-1 max-w-md">
             <Input
               type="text"
@@ -506,6 +516,7 @@ export default function Cutlists() {
               <Search className="text-gray-400" size={16} />
             </div>
           </div>
+          
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="All Categories" />
@@ -545,15 +556,6 @@ export default function Cutlists() {
             <Download size={16} className="mr-2" />
             Export
           </Button>
-          <Button 
-            variant="outline" 
-            onClick={() => setShowGenerator(true)}
-            className="border-primary text-primary hover:bg-primary hover:text-white"
-          >
-            <Calculator size={16} className="mr-2" />
-            Generate Cutlist
-          </Button>
-
         </div>
       </div>
 
