@@ -4223,59 +4223,7 @@ NOTES
                             const closetDepth = closet.depth || 0;
                             const closetType = closet.type || "linen";
 
-                            // Sides (2 pieces)
-                            cutlist.push({
-                              description: `${closetLabel} - Left Side`,
-                              length: closetHeight,
-                              width: closetDepth,
-                              thickness: "3/4",
-                              quantity: 1,
-                              material: "Plywood",
-                              notes: `${closetWidth}" W x ${closetDepth}" D x ${closetHeight}" H closet`
-                            });
 
-                            cutlist.push({
-                              description: `${closetLabel} - Right Side`,
-                              length: closetHeight,
-                              width: closetDepth,
-                              thickness: "3/4",
-                              quantity: 1,
-                              material: "Plywood",
-                              notes: `${closetWidth}" W x ${closetDepth}" D x ${closetHeight}" H closet`
-                            });
-
-                            // Top and bottom
-                            const topBottomWidth = closetWidth - (2 * materialThickness);
-                            cutlist.push({
-                              description: `${closetLabel} - Top`,
-                              length: topBottomWidth,
-                              width: closetDepth,
-                              thickness: "3/4",
-                              quantity: 1,
-                              material: "Plywood",
-                              notes: `Inside dimension: ${topBottomWidth.toFixed(2)}"`
-                            });
-
-                            cutlist.push({
-                              description: `${closetLabel} - Bottom`,
-                              length: topBottomWidth,
-                              width: closetDepth,
-                              thickness: "3/4",
-                              quantity: 1,
-                              material: "Plywood",
-                              notes: `Inside dimension: ${topBottomWidth.toFixed(2)}"`
-                            });
-
-                            // Back panel
-                            cutlist.push({
-                              description: `${closetLabel} - Back Panel`,
-                              length: closetWidth,
-                              width: closetHeight,
-                              thickness: "1/4",
-                              quantity: 1,
-                              material: "Plywood",
-                              notes: "Back panel - full size"
-                            });
 
                             // Type-specific components
                             if (closetType === "linen") {
