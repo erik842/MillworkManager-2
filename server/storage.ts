@@ -1063,18 +1063,74 @@ export class DatabaseStorage implements IStorage {
   async createJob(): Promise<Job> { throw new Error("Not implemented"); }
   async updateJob(): Promise<Job | undefined> { return undefined; }
 
-  async getCutlists(): Promise<Cutlist[]> { return []; }
-  async getCutlist(): Promise<Cutlist | undefined> { return undefined; }
-  async createCutlist(): Promise<Cutlist> { throw new Error("Not implemented"); }
-  async updateCutlist(): Promise<Cutlist | undefined> { return undefined; }
-  async deleteCutlist(): Promise<boolean> { return false; }
+  async getCutlists(jobId?: string): Promise<Cutlist[]> {
+    if (jobId) {
+      return await db.select().from(cutlists).where(eq(cutlists.jobId, jobId));
+    }
+    return await db.select().from(cutlists);
+  }
 
-  async getCutlistItems(): Promise<CutlistItem[]> { return []; }
-  async getCutlistItem(): Promise<CutlistItem | undefined> { return undefined; }
-  async createCutlistItem(): Promise<CutlistItem> { throw new Error("Not implemented"); }
-  async updateCutlistItem(): Promise<CutlistItem | undefined> { return undefined; }
-  async deleteCutlistItem(): Promise<boolean> { return false; }
-  async getCutlistItemsByListId(): Promise<CutlistItem[]> { return []; }
+  async getCutlist(id: string): Promise<Cutlist | undefined> {
+    const [cutlist] = await db.select().from(cutlists).where(eq(cutlists.id, id));
+    return cutlist;
+  }
+
+  async createCutlist(insertCutlist: InsertCutlist): Promise<Cutlist> {
+    const [cutlist] = await db
+      .insert(cutlists)
+      .values(insertCutlist)
+      .returning();
+    return cutlist;
+  }
+
+  async updateCutlist(id: string, updates: Partial<Cutlist>): Promise<Cutlist | undefined> {
+    const [cutlist] = await db
+      .update(cutlists)
+      .set(updates)
+      .where(eq(cutlists.id, id))
+      .returning();
+    return cutlist;
+  }
+
+  async deleteCutlist(id: string): Promise<boolean> {
+    const result = await db.delete(cutlists).where(eq(cutlists.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getCutlistItems(cutlistId: string): Promise<CutlistItem[]> {
+    return await db.select().from(cutlistItems).where(eq(cutlistItems.cutlistId, cutlistId));
+  }
+
+  async getCutlistItem(id: string): Promise<CutlistItem | undefined> {
+    const [item] = await db.select().from(cutlistItems).where(eq(cutlistItems.id, id));
+    return item;
+  }
+
+  async createCutlistItem(insertItem: InsertCutlistItem): Promise<CutlistItem> {
+    const [item] = await db
+      .insert(cutlistItems)
+      .values(insertItem)
+      .returning();
+    return item;
+  }
+
+  async updateCutlistItem(id: string, updates: Partial<CutlistItem>): Promise<CutlistItem | undefined> {
+    const [item] = await db
+      .update(cutlistItems)
+      .set(updates)
+      .where(eq(cutlistItems.id, id))
+      .returning();
+    return item;
+  }
+
+  async deleteCutlistItem(id: string): Promise<boolean> {
+    const result = await db.delete(cutlistItems).where(eq(cutlistItems.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getCutlistItemsByListId(cutlistId: string): Promise<CutlistItem[]> {
+    return await db.select().from(cutlistItems).where(eq(cutlistItems.cutlistId, cutlistId));
+  }
 
   async getJobPhotos(): Promise<JobPhoto[]> { return []; }
   async getJobPhoto(): Promise<JobPhoto | undefined> { return undefined; }
