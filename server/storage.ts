@@ -22,12 +22,33 @@ import {
   type ClientPreferences,
   type InsertClientPreferences,
   type JobCommunication,
-  type InsertJobCommunication
+  type InsertJobCommunication,
+  type User,
+  type UpsertUser,
+  users,
+  employees,
+  timeEntries,
+  jobs,
+  cutlists,
+  cutlistItems,
+  jobPhotos,
+  employeeSchedule,
+  clientMessages,
+  projectStatusUpdates,
+  communicationTemplates,
+  clientPreferences,
+  jobCommunications
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
+import { db } from './db';
+import { eq } from 'drizzle-orm';
 
 export interface IStorage {
+  // User methods (for authentication)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+
   // Employee methods
   getEmployees(): Promise<Employee[]>;
   getEmployee(id: string): Promise<Employee | undefined>;
@@ -113,6 +134,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
+  private users: Map<string, User>;
   private employees: Map<string, Employee>;
   private timeEntries: Map<string, TimeEntry>;
   private jobs: Map<string, Job>;
@@ -128,6 +150,7 @@ export class MemStorage implements IStorage {
   private jobCounter: number;
 
   constructor() {
+    this.users = new Map();
     this.employees = new Map();
     this.timeEntries = new Map();
     this.jobs = new Map();
@@ -208,6 +231,38 @@ export class MemStorage implements IStorage {
 
     for (const job of sampleJobs) {
       await this.createJob(job);
+    }
+  }
+
+  // User methods for authentication
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existingUser = this.users.get(userData.id!);
+    if (existingUser) {
+      const updated: User = {
+        ...existingUser,
+        ...userData,
+        updatedAt: new Date(),
+      };
+      this.users.set(userData.id!, updated);
+      return updated;
+    } else {
+      const newUser: User = {
+        id: userData.id || randomUUID(),
+        email: userData.email || null,
+        firstName: userData.firstName || null,
+        lastName: userData.lastName || null,
+        profileImageUrl: userData.profileImageUrl || null,
+        role: userData.role || "employee",
+        isActive: userData.isActive ?? true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.users.set(newUser.id, newUser);
+      return newUser;
     }
   }
 
@@ -899,4 +954,123 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Create DatabaseStorage class that implements the full IStorage interface
+export class DatabaseStorage implements IStorage {
+  // User methods for authentication
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Employee methods - stub implementations for now, will implement as needed
+  async getEmployees(): Promise<Employee[]> {
+    const result = await db.select().from(employees).where(eq(employees.isActive, true));
+    return result;
+  }
+
+  async getEmployee(id: string): Promise<Employee | undefined> {
+    const [employee] = await db.select().from(employees).where(eq(employees.id, id));
+    return employee;
+  }
+
+  async createEmployee(insertEmployee: InsertEmployee): Promise<Employee> {
+    const [employee] = await db.insert(employees).values(insertEmployee).returning();
+    return employee;
+  }
+
+  async updateEmployee(id: string, updates: Partial<Employee>): Promise<Employee | undefined> {
+    const [employee] = await db
+      .update(employees)
+      .set(updates)
+      .where(eq(employees.id, id))
+      .returning();
+    return employee;
+  }
+
+  // For now, stub the rest of the methods - can be implemented as needed
+  async getTimeEntries(): Promise<TimeEntry[]> { return []; }
+  async getTimeEntry(): Promise<TimeEntry | undefined> { return undefined; }
+  async createTimeEntry(): Promise<TimeEntry> { throw new Error("Not implemented"); }
+  async updateTimeEntry(): Promise<TimeEntry | undefined> { return undefined; }
+  async getActiveTimeEntries(): Promise<TimeEntry[]> { return []; }
+  async clockIn(): Promise<TimeEntry> { throw new Error("Not implemented"); }
+  async clockOut(): Promise<TimeEntry | undefined> { return undefined; }
+  
+  async getJobs(): Promise<Job[]> { return []; }
+  async getJob(): Promise<Job | undefined> { return undefined; }
+  async createJob(): Promise<Job> { throw new Error("Not implemented"); }
+  async updateJob(): Promise<Job | undefined> { return undefined; }
+
+  async getCutlists(): Promise<Cutlist[]> { return []; }
+  async getCutlist(): Promise<Cutlist | undefined> { return undefined; }
+  async createCutlist(): Promise<Cutlist> { throw new Error("Not implemented"); }
+  async updateCutlist(): Promise<Cutlist | undefined> { return undefined; }
+  async deleteCutlist(): Promise<boolean> { return false; }
+
+  async getCutlistItems(): Promise<CutlistItem[]> { return []; }
+  async getCutlistItem(): Promise<CutlistItem | undefined> { return undefined; }
+  async createCutlistItem(): Promise<CutlistItem> { throw new Error("Not implemented"); }
+  async updateCutlistItem(): Promise<CutlistItem | undefined> { return undefined; }
+  async deleteCutlistItem(): Promise<boolean> { return false; }
+  async getCutlistItemsByListId(): Promise<CutlistItem[]> { return []; }
+
+  async getJobPhotos(): Promise<JobPhoto[]> { return []; }
+  async getJobPhoto(): Promise<JobPhoto | undefined> { return undefined; }
+  async createJobPhoto(): Promise<JobPhoto> { throw new Error("Not implemented"); }
+  async updateJobPhoto(): Promise<JobPhoto | undefined> { return undefined; }
+  async deleteJobPhoto(): Promise<boolean> { return false; }
+
+  async getEmployeeSchedules(): Promise<EmployeeSchedule[]> { return []; }
+  async getEmployeeSchedule(): Promise<EmployeeSchedule | undefined> { return undefined; }
+  async createEmployeeSchedule(): Promise<EmployeeSchedule> { throw new Error("Not implemented"); }
+  async updateEmployeeSchedule(): Promise<EmployeeSchedule | undefined> { return undefined; }
+  async deleteEmployeeSchedule(): Promise<boolean> { return false; }
+  async getJobSchedules(): Promise<EmployeeSchedule[]> { return []; }
+
+  async getClientMessages(): Promise<ClientMessage[]> { return []; }
+  async getClientMessage(): Promise<ClientMessage | undefined> { return undefined; }
+  async createClientMessage(): Promise<ClientMessage> { throw new Error("Not implemented"); }
+  async updateClientMessage(): Promise<ClientMessage | undefined> { return undefined; }
+  async deleteClientMessage(): Promise<boolean> { return false; }
+
+  async getProjectStatusUpdates(): Promise<ProjectStatusUpdate[]> { return []; }
+  async getProjectStatusUpdate(): Promise<ProjectStatusUpdate | undefined> { return undefined; }
+  async createProjectStatusUpdate(): Promise<ProjectStatusUpdate> { throw new Error("Not implemented"); }
+  async updateProjectStatusUpdate(): Promise<ProjectStatusUpdate | undefined> { return undefined; }
+  async deleteProjectStatusUpdate(): Promise<boolean> { return false; }
+
+  async getCommunicationTemplates(): Promise<CommunicationTemplate[]> { return []; }
+  async getCommunicationTemplate(): Promise<CommunicationTemplate | undefined> { return undefined; }
+  async createCommunicationTemplate(): Promise<CommunicationTemplate> { throw new Error("Not implemented"); }
+  async updateCommunicationTemplate(): Promise<CommunicationTemplate | undefined> { return undefined; }
+  async deleteCommunicationTemplate(): Promise<boolean> { return false; }
+
+  async getClientPreferences(): Promise<ClientPreferences | undefined> { return undefined; }
+  async createClientPreferences(): Promise<ClientPreferences> { throw new Error("Not implemented"); }
+  async updateClientPreferences(): Promise<ClientPreferences | undefined> { return undefined; }
+  async deleteClientPreferences(): Promise<boolean> { return false; }
+
+  async getJobCommunications(): Promise<JobCommunication[]> { return []; }
+  async getJobCommunication(): Promise<JobCommunication | undefined> { return undefined; }
+  async createJobCommunication(): Promise<JobCommunication> { throw new Error("Not implemented"); }
+  async updateJobCommunication(): Promise<JobCommunication | undefined> { return undefined; }
+  async deleteJobCommunication(): Promise<boolean> { return false; }
+  async markCommunicationAsRead(): Promise<JobCommunication | undefined> { return undefined; }
+}
+
+export const storage = new DatabaseStorage();

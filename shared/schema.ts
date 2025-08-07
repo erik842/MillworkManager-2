@@ -1,7 +1,31 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, decimal, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, decimal, boolean, index, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+// Session storage table for authentication
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table for authentication
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  role: varchar("role").notNull().default("employee"), // admin, manager, employee
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
 
 export const employees = pgTable("employees", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -361,6 +385,15 @@ export type InsertTimesheetExport = z.infer<typeof insertTimesheetExportSchema>;
 export type JobCommunication = typeof jobCommunications.$inferSelect;
 export type InsertJobCommunication = z.infer<typeof insertJobCommunicationSchema>;
 
+// User and authentication types
+export const upsertUserSchema = createInsertSchema(users).omit({
+  createdAt: true,
+  updatedAt: true
+});
+
+export type UpsertUser = z.infer<typeof upsertUserSchema>;
+export type User = typeof users.$inferSelect;
+
 // Client Communication Tables
 export const clientMessages = pgTable("client_messages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -520,3 +553,7 @@ export const insertEmployeeScheduleSchema = createInsertSchema(employeeSchedule)
 
 export type EmployeeSchedule = typeof employeeSchedule.$inferSelect;
 export type InsertEmployeeSchedule = z.infer<typeof insertEmployeeScheduleSchema>;
+
+// User types for authentication
+export type User = typeof users.$inferSelect;
+export type UpsertUser = typeof users.$inferInsert;
