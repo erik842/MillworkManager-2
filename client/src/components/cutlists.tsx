@@ -98,6 +98,7 @@ export default function Cutlists() {
   const [selectedGenerator, setSelectedGenerator] = useState("");
   const [generatorParams, setGeneratorParams] = useState<Record<string, any>>({});
   const [showOptimizer, setShowOptimizer] = useState(false);
+  const [activeTab, setActiveTab] = useState("select");
 
 
   // Initialize default values when generator is selected
@@ -486,7 +487,11 @@ export default function Cutlists() {
         <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 flex-1">
           {/* Generate Cutlist button moved to far left */}
           <Button 
-            onClick={() => setShowGenerator(true)}
+            onClick={() => {
+              setActiveTab("select");
+              setSelectedGenerator("");
+              setShowGenerator(true);
+            }}
             className="bg-primary text-white hover:bg-primary-dark"
           >
             <Calculator size={16} className="mr-2" />
@@ -1164,6 +1169,7 @@ export default function Cutlists() {
                       
                       setSelectedGenerator(generatorType);
                       setGeneratorParams(presetParams);
+                      setActiveTab("configure");
                       setShowGenerator(true);
                     }}>
                       <Edit size={14} className="mr-1" />
@@ -1186,7 +1192,7 @@ export default function Cutlists() {
             <DialogTitle>Intelligent Cutlist Generator</DialogTitle>
           </DialogHeader>
 
-          <Tabs defaultValue={selectedGenerator ? "configure" : "select"} className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="select">Select Type</TabsTrigger>
               <TabsTrigger value="configure" disabled={!selectedGenerator}>Configure & Generate</TabsTrigger>
@@ -1226,6 +1232,10 @@ export default function Cutlists() {
                           selectedGenerator === type.id ? 'ring-2 ring-primary' : ''
                         }`}
                         onClick={() => setSelectedGenerator(type.id)}
+                        onDoubleClick={() => {
+                          setSelectedGenerator(type.id);
+                          setActiveTab("configure");
+                        }}
                       >
                         <CardContent className="p-4">
                           <div className="flex items-center space-x-3 mb-3">
@@ -1234,7 +1244,8 @@ export default function Cutlists() {
                             </div>
                             <h4 className="font-semibold">{type.name}</h4>
                           </div>
-                          <p className="text-sm text-gray-600">{description}</p>
+                          <p className="text-sm text-gray-600 select-none">{description}</p>
+                          <p className="text-xs text-gray-400 mt-2 select-none">Double-click to configure</p>
                         </CardContent>
                       </Card>
                     );
