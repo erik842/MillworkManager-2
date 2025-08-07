@@ -4282,47 +4282,46 @@ NOTES
                             } else if (closetType === "shelf_and_pole") {
                               // Shelf-and-pole closet: top shelf with cleats and nosing, plus hanging pole
                               // Formula calculations per your specifications
-                              const sideCleatLength = closetDepth - 3; // closet depth minus 3"
+                              const sideCleatLength = closetWidth; // same width as closet width
                               const rearCleatLength = closetWidth - 1.5; // closet width minus 1 1/2"
-                              const shelfDepthDimension = closetDepth - 2.5; // closet depth minus 2-1/2"
-                              const shelfWidthDimension = closetWidth + 0.5; // closet width plus 1/2" for scribe
-                              const nosingLength = closetWidth + 0.5; // closet width plus 1/2" for scribe
+                              const shelfWidthDimension = 12; // consistent 12" width
+                              const nosingLength = 12; // consistent 12" nosing
                               const poleLength = closetWidth - (2 * materialThickness); // inside dimension
                               
-                              // Side cleats for top shelf (1x2 lumber) - 2 cleats
+                              // Side cleats for top shelf (1x6 lumber) - 2 cleats
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf Side Cleats`,
                                 length: sideCleatLength,
-                                width: 1.5, // 1x2 actual width
+                                width: 5.5, // 1x6 actual width
                                 thickness: "3/4",
                                 quantity: 2,
                                 material: "Lumber",
-                                notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (depth - 3")`
+                                notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (same as closet width)`
                               });
                               
-                              // Rear cleat for top shelf (1x2 lumber) - 1 cleat
+                              // Rear cleat for top shelf (1x6 lumber) - 1 cleat
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf Rear Cleat`,
                                 length: rearCleatLength,
-                                width: 1.5, // 1x2 actual width
+                                width: 5.5, // 1x6 actual width
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Lumber",
                                 notes: `${rearCleatLength.toFixed(2)}" long - rear wall cleat (width - 1 1/2")`
                               });
                               
-                              // Top shelf plywood
+                              // Top shelf plywood - consistent 12" width
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf`,
                                 length: shelfWidthDimension,
-                                width: shelfDepthDimension,
+                                width: shelfWidthDimension,
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Plywood",
-                                notes: `${shelfWidthDimension.toFixed(2)}" x ${shelfDepthDimension.toFixed(2)}" - with 1/2" scribe allowance`
+                                notes: `${shelfWidthDimension}" x ${shelfWidthDimension}" - consistent 12" shelf`
                               });
                               
-                              // Top shelf nosing (1x2)
+                              // Top shelf nosing (1x2) - consistent 12"
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf Nosing`,
                                 length: nosingLength,
@@ -4330,29 +4329,19 @@ NOTES
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Lumber",
-                                notes: `${nosingLength.toFixed(2)}" long - 1x2 nosing with 1/2" scribe allowance`
+                                notes: `${nosingLength}" long - 1x2 nosing for 12" shelf`
                               });
 
-                              // Hanging rod (closet pole)
+                              // Hanging rod (closet pole) - 1/8" smaller for bracket thickness
+                              const adjustedPoleLength = poleLength - 0.125;
                               cutlist.push({
                                 description: `${closetLabel} - Closet Pole`,
-                                length: poleLength,
+                                length: adjustedPoleLength,
                                 width: 1.25,
                                 thickness: 1.25,
                                 quantity: 1,
                                 material: "Hardwood",
-                                notes: `${poleLength.toFixed(2)}" long - 1-1/4" round pole with end caps`
-                              });
-
-                              // Pole support cleats (1x2 lumber for pole mounting)
-                              cutlist.push({
-                                description: `${closetLabel} - Pole Support Cleats`,
-                                length: sideCleatLength,
-                                width: 1.5, // 1x2 actual width
-                                thickness: "3/4",
-                                quantity: 2,
-                                material: "Lumber",
-                                notes: `${sideCleatLength.toFixed(2)}" long - side cleats for pole bracket mounting`
+                                notes: `${adjustedPoleLength.toFixed(3)}" long - 1-1/4" round pole (minus 1/8" for brackets)`
                               });
                             }
                           });
