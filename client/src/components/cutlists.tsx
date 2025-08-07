@@ -153,7 +153,8 @@ export default function Cutlists() {
         { id: "door_trim", name: "Door Trim", icon: "🚪" },
         { id: "window_trim", name: "Window Trim", icon: "🪟" },
         { id: "wall_paneling", name: "Wall Paneling", icon: "🏠" },
-        { id: "coffered_ceilings", name: "Coffered Ceilings", icon: "⬜" }
+        { id: "coffered_ceilings", name: "Coffered Ceilings", icon: "⬜" },
+        { id: "closets", name: "Closets", icon: "🗄️" }
       ]
     },
     cabinetry: {
@@ -162,8 +163,7 @@ export default function Cutlists() {
       types: [
         { id: "cabinet_doors", name: "Cabinet Doors", icon: "🚪" },
         { id: "face_frames", name: "Face Frames", icon: "⬜" },
-        { id: "cabinet_boxes", name: "Cabinet Boxes", icon: "📦" },
-        { id: "closets", name: "Closets", icon: "🗄️" }
+        { id: "cabinet_boxes", name: "Cabinet Boxes", icon: "📦" }
       ]
     }
   };
