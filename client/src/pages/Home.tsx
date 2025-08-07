@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogOut, User } from "lucide-react";
+import { Link } from "wouter";
 import type { User as UserType } from "@shared/schema";
 
 export default function Home() {
@@ -71,53 +72,61 @@ export default function Home() {
 
         {/* Quick Access Cards */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-            <CardHeader className="text-center pb-3">
-              <CardTitle className="text-lg">Time Tracking</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                Clock in/out and view your time records
-              </p>
-              <Button className="w-full">Open Timesheet</Button>
-            </CardContent>
-          </Card>
+          <Link href="/timesheet">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+              <CardHeader className="text-center pb-3">
+                <CardTitle className="text-lg">Time Tracking</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  Clock in/out and view your time records
+                </p>
+                <Button className="w-full">Open Timesheet</Button>
+              </CardContent>
+            </Card>
+          </Link>
 
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-            <CardHeader className="text-center pb-3">
-              <CardTitle className="text-lg">Jobs</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                View and manage active projects
-              </p>
-              <Button className="w-full">View Jobs</Button>
-            </CardContent>
-          </Card>
+          <Link href="/jobs">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+              <CardHeader className="text-center pb-3">
+                <CardTitle className="text-lg">Jobs</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  View and manage active projects
+                </p>
+                <Button className="w-full">View Jobs</Button>
+              </CardContent>
+            </Card>
+          </Link>
 
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-            <CardHeader className="text-center pb-3">
-              <CardTitle className="text-lg">Shop</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                Manage materials and shop schedules
-              </p>
-              <Button className="w-full">Open Shop</Button>
-            </CardContent>
-          </Card>
+          <Link href="/shop">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+              <CardHeader className="text-center pb-3">
+                <CardTitle className="text-lg">Shop</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  Manage materials and shop schedules
+                </p>
+                <Button className="w-full">Open Shop</Button>
+              </CardContent>
+            </Card>
+          </Link>
 
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-            <CardHeader className="text-center pb-3">
-              <CardTitle className="text-lg">Cutlists</CardTitle>
-            </CardHeader>
-            <CardContent className="text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                Generate and manage material cutlists
-              </p>
-              <Button className="w-full">View Cutlists</Button>
-            </CardContent>
-          </Card>
+          <Link href="/cutlists">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+              <CardHeader className="text-center pb-3">
+                <CardTitle className="text-lg">Cutlists</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  Generate and manage material cutlists
+                </p>
+                <Button className="w-full">View Cutlists</Button>
+              </CardContent>
+            </Card>
+          </Link>
         </div>
 
         {/* Recent Activity */}

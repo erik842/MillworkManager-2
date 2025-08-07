@@ -7,6 +7,10 @@ import { useAuth } from "@/hooks/useAuth";
 import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
 import PendingApproval from "@/pages/PendingApproval";
+import TimeSheet from "@/pages/TimeSheet";
+import Jobs from "@/pages/Jobs";
+import Shop from "@/pages/Shop";
+import Cutlists from "@/pages/Cutlists";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,6 +27,10 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/timesheet" component={TimeSheet} />
+          <Route path="/jobs" component={Jobs} />
+          <Route path="/shop" component={Shop} />
+          <Route path="/cutlists" component={Cutlists} />
         </>
       )}
       <Route component={NotFound} />
