@@ -4280,82 +4280,112 @@ NOTES
                             // Type-specific components
                             if (closetType === "linen") {
                               // Linen closet: 4 shelves with cleats and nosing
-                              const shelfWidth = closetWidth - (2 * materialThickness);
-                              const shelfDepth = closetDepth - materialThickness;
+                              // Formula calculations per your specifications
+                              const sideCleatLength = closetDepth - 3; // closet depth minus 3"
+                              const rearCleatLength = closetWidth - 1.5; // closet width minus 1 1/2"
+                              const shelfDepthDimension = closetDepth - 2.5; // closet depth minus 2-1/2"
+                              const shelfWidthDimension = closetWidth + 0.5; // closet width plus 1/2" for scribe
+                              const nosingLength = closetWidth + 0.5; // closet width plus 1/2" for scribe
                               
-                              // Wall cleats (1x3 lumber)
+                              // Side cleats (1x3 lumber) - 2 per shelf
                               cutlist.push({
-                                description: `${closetLabel} - Wall Cleats`,
-                                length: shelfWidth,
+                                description: `${closetLabel} - Side Cleats`,
+                                length: sideCleatLength,
                                 width: 2.5, // 1x3 actual width
                                 thickness: "3/4",
                                 quantity: 8, // 2 cleats per shelf x 4 shelves
                                 material: "Lumber",
-                                notes: `${shelfWidth.toFixed(2)}" long - 1x3 cleats for shelf support`
+                                notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (depth - 3")`
+                              });
+                              
+                              // Rear cleats (1x3 lumber) - 1 per shelf
+                              cutlist.push({
+                                description: `${closetLabel} - Rear Cleats`,
+                                length: rearCleatLength,
+                                width: 2.5, // 1x3 actual width
+                                thickness: "3/4",
+                                quantity: 4, // 1 cleat per shelf x 4 shelves
+                                material: "Lumber",
+                                notes: `${rearCleatLength.toFixed(2)}" long - rear wall cleats (width - 1 1/2")`
                               });
                               
                               // Plywood shelves
                               cutlist.push({
                                 description: `${closetLabel} - Plywood Shelves`,
-                                length: shelfWidth,
-                                width: shelfDepth,
+                                length: shelfWidthDimension,
+                                width: shelfDepthDimension,
                                 thickness: "3/4",
                                 quantity: 4,
                                 material: "Plywood",
-                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - sits on wall cleats`
+                                notes: `${shelfWidthDimension.toFixed(2)}" x ${shelfDepthDimension.toFixed(2)}" - with 1/2" scribe allowance`
                               });
                               
                               // Front edge nosing (1x2)
                               cutlist.push({
                                 description: `${closetLabel} - Shelf Nosing`,
-                                length: shelfWidth,
+                                length: nosingLength,
                                 width: 1.5, // 1x2 actual width
                                 thickness: "3/4",
                                 quantity: 4,
                                 material: "Lumber",
-                                notes: `${shelfWidth.toFixed(2)}" long - 1x2 nosing covers plywood front edge`
+                                notes: `${nosingLength.toFixed(2)}" long - 1x2 nosing with 1/2" scribe allowance`
                               });
 
                             } else if (closetType === "shelf_and_pole") {
                               // Shelf-and-pole closet: top shelf with cleats and nosing, plus hanging pole
-                              const shelfWidth = closetWidth - (2 * materialThickness);
-                              const shelfDepth = closetDepth - materialThickness;
+                              // Formula calculations per your specifications
+                              const sideCleatLength = closetDepth - 3; // closet depth minus 3"
+                              const rearCleatLength = closetWidth - 1.5; // closet width minus 1 1/2"
+                              const shelfDepthDimension = closetDepth - 2.5; // closet depth minus 2-1/2"
+                              const shelfWidthDimension = closetWidth + 0.5; // closet width plus 1/2" for scribe
+                              const nosingLength = closetWidth + 0.5; // closet width plus 1/2" for scribe
+                              const poleLength = closetWidth - (2 * materialThickness); // inside dimension
                               
-                              // Wall cleats for top shelf (1x3 lumber)
+                              // Side cleats for top shelf (1x3 lumber) - 2 cleats
                               cutlist.push({
-                                description: `${closetLabel} - Top Shelf Cleats`,
-                                length: shelfWidth,
+                                description: `${closetLabel} - Top Shelf Side Cleats`,
+                                length: sideCleatLength,
                                 width: 2.5, // 1x3 actual width
                                 thickness: "3/4",
-                                quantity: 2, // 2 cleats for top shelf
+                                quantity: 2,
                                 material: "Lumber",
-                                notes: `${shelfWidth.toFixed(2)}" long - 1x3 cleats for top shelf support`
+                                notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (depth - 3")`
+                              });
+                              
+                              // Rear cleat for top shelf (1x3 lumber) - 1 cleat
+                              cutlist.push({
+                                description: `${closetLabel} - Top Shelf Rear Cleat`,
+                                length: rearCleatLength,
+                                width: 2.5, // 1x3 actual width
+                                thickness: "3/4",
+                                quantity: 1,
+                                material: "Lumber",
+                                notes: `${rearCleatLength.toFixed(2)}" long - rear wall cleat (width - 1 1/2")`
                               });
                               
                               // Top shelf plywood
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf`,
-                                length: shelfWidth,
-                                width: shelfDepth,
+                                length: shelfWidthDimension,
+                                width: shelfDepthDimension,
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Plywood",
-                                notes: `${shelfWidth.toFixed(2)}" x ${shelfDepth.toFixed(2)}" - sits on wall cleats`
+                                notes: `${shelfWidthDimension.toFixed(2)}" x ${shelfDepthDimension.toFixed(2)}" - with 1/2" scribe allowance`
                               });
                               
                               // Top shelf nosing (1x2)
                               cutlist.push({
                                 description: `${closetLabel} - Top Shelf Nosing`,
-                                length: shelfWidth,
+                                length: nosingLength,
                                 width: 1.5, // 1x2 actual width
                                 thickness: "3/4",
                                 quantity: 1,
                                 material: "Lumber",
-                                notes: `${shelfWidth.toFixed(2)}" long - 1x2 nosing covers plywood front edge`
+                                notes: `${nosingLength.toFixed(2)}" long - 1x2 nosing with 1/2" scribe allowance`
                               });
 
                               // Hanging rod (closet pole)
-                              const poleLength = closetWidth - (2 * materialThickness);
                               cutlist.push({
                                 description: `${closetLabel} - Closet Pole`,
                                 length: poleLength,
@@ -4369,12 +4399,12 @@ NOTES
                               // Pole support cleats (1x3 lumber for pole mounting)
                               cutlist.push({
                                 description: `${closetLabel} - Pole Support Cleats`,
-                                length: closetDepth,
+                                length: sideCleatLength,
                                 width: 2.5, // 1x3 actual width
                                 thickness: "3/4",
                                 quantity: 2,
                                 material: "Lumber",
-                                notes: `${closetDepth.toFixed(2)}" long - 1x3 cleats for pole bracket mounting`
+                                notes: `${sideCleatLength.toFixed(2)}" long - side cleats for pole bracket mounting`
                               });
                             }
                           });
