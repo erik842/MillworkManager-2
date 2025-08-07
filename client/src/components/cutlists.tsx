@@ -3290,8 +3290,8 @@ NOTES
                   <h3 className="text-lg font-semibold">Closet Configuration</h3>
                   
                   <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Closet Dimensions</h4>
-                    <div className="grid grid-cols-2 gap-4">
+                    <h4 className="font-medium">Closet Configuration</h4>
+                    <div className="grid grid-cols-3 gap-4">
                       <div>
                         <Label>Closet Width (inches) * <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
                         <Input 
@@ -3322,6 +3322,36 @@ NOTES
                           placeholder="e.g., 24, 20 1/2, 18 3/4"
                         />
                       </div>
+                      <div>
+                        <Label>Number of Closets *</Label>
+                        <Input 
+                          type="number" 
+                          value={generatorParams.closetCount || 10} 
+                          onChange={(e) => setGeneratorParams(prev => ({...prev, closetCount: parseInt(e.target.value) || 10}))}
+                          placeholder="10"
+                          min="1"
+                        />
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <Label>Closet Type *</Label>
+                      <Select 
+                        value={generatorParams.closetType || "linen"} 
+                        onValueChange={(value) => setGeneratorParams(prev => ({...prev, closetType: value}))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select closet type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="linen">Linen Closet (shelves only)</SelectItem>
+                          <SelectItem value="shelf_and_pole">Shelf and Pole (hanging + shelf)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {generatorParams.closetType === "linen" && "Multiple adjustable shelves for linens and storage"}
+                        {generatorParams.closetType === "shelf_and_pole" && "Top shelf with hanging pole below for clothing"}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -4104,59 +4134,130 @@ NOTES
                         id: "closets",
                         name: "Closets",
                         generator: (params: any) => {
-                          const { cabinetWidth, cabinetHeight, doorCount = 2, stileWidth = 1.5, railWidth = 1.5, centerStileWidth = 1.5 } = params;
-                          const cutlist = [];
+                          const { 
+                            closetWidth, 
+                            closetDepth, 
+                            closetCount = 10, 
+                            closetType = "linen" 
+                          } = params;
+                          const cutlist: any[] = [];
 
-                          // Outer stiles
-                          cutlist.push({
-                            description: "Left Outer Stile",
-                            length: cabinetHeight,
-                            width: stileWidth,
-                            thickness: "3/4",
-                            quantity: 1,
-                            material: params.material || "Hardwood",
-                          });
+                          // Standard closet height
+                          const closetHeight = 96; // 8 feet standard
+                          const materialThickness = 0.75; // 3/4 inch
 
-                          cutlist.push({
-                            description: "Right Outer Stile",
-                            length: cabinetHeight,
-                            width: stileWidth,
-                            thickness: "3/4",
-                            quantity: 1,
-                            material: params.material || "Hardwood",
-                          });
+                          for (let i = 1; i <= closetCount; i++) {
+                            const closetLabel = `Closet ${i}`;
 
-                          // Center stile for two-door cabinets
-                          if (doorCount === 2) {
+                            // Sides (2 pieces)
                             cutlist.push({
-                              description: "Center Stile",
-                              length: cabinetHeight,
-                              width: centerStileWidth,
+                              description: `${closetLabel} - Left Side`,
+                              length: closetHeight,
+                              width: closetDepth,
                               thickness: "3/4",
                               quantity: 1,
-                              material: params.material || "Hardwood",
+                              material: "Plywood",
+                              notes: `${closetWidth}" W x ${closetDepth}" D x ${closetHeight}" H closet`
                             });
+
+                            cutlist.push({
+                              description: `${closetLabel} - Right Side`,
+                              length: closetHeight,
+                              width: closetDepth,
+                              thickness: "3/4",
+                              quantity: 1,
+                              material: "Plywood",
+                              notes: `${closetWidth}" W x ${closetDepth}" D x ${closetHeight}" H closet`
+                            });
+
+                            // Top and bottom
+                            const topBottomWidth = closetWidth - (2 * materialThickness);
+                            cutlist.push({
+                              description: `${closetLabel} - Top`,
+                              length: topBottomWidth,
+                              width: closetDepth,
+                              thickness: "3/4",
+                              quantity: 1,
+                              material: "Plywood",
+                              notes: `Inside dimension: ${topBottomWidth}"`
+                            });
+
+                            cutlist.push({
+                              description: `${closetLabel} - Bottom`,
+                              length: topBottomWidth,
+                              width: closetDepth,
+                              thickness: "3/4",
+                              quantity: 1,
+                              material: "Plywood",
+                              notes: `Inside dimension: ${topBottomWidth}"`
+                            });
+
+                            // Back panel
+                            cutlist.push({
+                              description: `${closetLabel} - Back Panel`,
+                              length: closetWidth,
+                              width: closetHeight,
+                              thickness: "1/4",
+                              quantity: 1,
+                              material: "Plywood",
+                              notes: "Back panel - full size"
+                            });
+
+                            // Type-specific components
+                            if (closetType === "linen") {
+                              // Fixed shelves for linen closet (4 shelves)
+                              const shelfWidth = closetWidth - (2 * materialThickness);
+                              const shelfDepth = closetDepth - materialThickness;
+                              
+                              cutlist.push({
+                                description: `${closetLabel} - Adjustable Shelves`,
+                                length: shelfWidth,
+                                width: shelfDepth,
+                                thickness: "3/4",
+                                quantity: 4,
+                                material: "Plywood",
+                                notes: `${shelfWidth}" x ${shelfDepth}" - adjustable shelf pin holes`
+                              });
+
+                            } else if (closetType === "shelf_and_pole") {
+                              // Top shelf
+                              const shelfWidth = closetWidth - (2 * materialThickness);
+                              const shelfDepth = closetDepth - materialThickness;
+                              
+                              cutlist.push({
+                                description: `${closetLabel} - Top Shelf`,
+                                length: shelfWidth,
+                                width: shelfDepth,
+                                thickness: "3/4",
+                                quantity: 1,
+                                material: "Plywood",
+                                notes: `${shelfWidth}" x ${shelfDepth}" - fixed shelf`
+                              });
+
+                              // Hanging rod (closet pole)
+                              const poleLength = closetWidth - (2 * materialThickness);
+                              cutlist.push({
+                                description: `${closetLabel} - Closet Pole`,
+                                length: poleLength,
+                                width: 1.25,
+                                thickness: 1.25,
+                                quantity: 1,
+                                material: "Hardwood",
+                                notes: `${poleLength}" long - 1-1/4" round pole with end caps`
+                              });
+
+                              // Pole supports
+                              cutlist.push({
+                                description: `${closetLabel} - Pole Support Brackets`,
+                                length: 3,
+                                width: 3,
+                                thickness: "3/4",
+                                quantity: 2,
+                                material: "Hardwood",
+                                notes: "End supports for hanging pole"
+                              });
+                            }
                           }
-
-                          // Rails
-                          const railLength = cabinetWidth - (2 * stileWidth);
-                          cutlist.push({
-                            description: "Top Rail",
-                            length: railLength,
-                            width: railWidth,
-                            thickness: "3/4",
-                            quantity: 1,
-                            material: params.material || "Hardwood",
-                          });
-
-                          cutlist.push({
-                            description: "Bottom Rail",
-                            length: railLength,
-                            width: railWidth,
-                            thickness: "3/4",
-                            quantity: 1,
-                            material: params.material || "Hardwood",
-                          });
 
                           return cutlist;
                         }
@@ -4340,6 +4441,8 @@ NOTES
                       } else if (selectedGenerator === "closets") {
                         if (!generatorParams.closetWidth || generatorParams.closetWidth <= 0) missingFields.push("Closet Width");
                         if (!generatorParams.closetDepth || generatorParams.closetDepth <= 0) missingFields.push("Closet Depth");
+                        if (!generatorParams.closetCount || generatorParams.closetCount <= 0) missingFields.push("Number of Closets");
+                        if (!generatorParams.closetType) missingFields.push("Closet Type");
                       } else if (selectedGenerator === "coffered_ceilings") {
                         if (!generatorParams.roomLength || generatorParams.roomLength <= 0) missingFields.push("Room Length");
                         if (!generatorParams.roomWidth || generatorParams.roomWidth <= 0) missingFields.push("Room Width");
