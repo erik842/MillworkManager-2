@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X, Archive } from "lucide-react";
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 import { useLanguage } from "@/hooks/use-language";
@@ -1190,6 +1190,9 @@ export default function Cutlists() {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Intelligent Cutlist Generator</DialogTitle>
+            <DialogDescription>
+              Configure and generate precise cutlists for interior trim work with intelligent material calculations.
+            </DialogDescription>
           </DialogHeader>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -2814,61 +2817,7 @@ NOTES
                 </div>
               )}
 
-              {selectedGenerator === "closets" && (
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Closet Configuration</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Cabinet Width (inches) *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.cabinetWidth || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, cabinetWidth: parseFloat(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Cabinet Height (inches) *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.cabinetHeight || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, cabinetHeight: parseFloat(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Number of Doors *</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.doorCount || ""} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, doorCount: parseInt(e.target.value) || 0}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Stile Width (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.stileWidth || 1.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, stileWidth: parseFloat(e.target.value) || 1.5}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Rail Width (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.railWidth || 1.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, railWidth: parseFloat(e.target.value) || 1.5}))}
-                      />
-                    </div>
-                    <div>
-                      <Label>Center Stile Width (inches)</Label>
-                      <Input 
-                        type="number" 
-                        value={generatorParams.centerStileWidth || 1.5} 
-                        onChange={(e) => setGeneratorParams(prev => ({...prev, centerStileWidth: parseFloat(e.target.value) || 1.5}))}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+
 
               {selectedGenerator === "window_trim" && (
                 <div className="space-y-4">
@@ -3370,161 +3319,7 @@ NOTES
                               closetDepth: parsed
                             }));
                           }}
-                          placeholder="e.g., 24, 20 6, 18 1/2"
-                        />
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Closet Height (inches) * <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
-                        <Input 
-                          value={generatorParams.closetHeightInput || formatDimensionDisplay(generatorParams.closetHeight || 0)} 
-                          onChange={(e) => {
-                            const parsed = parseFractionalInput(e.target.value);
-                            setGeneratorParams(prev => ({
-                              ...prev, 
-                              closetHeightInput: e.target.value,
-                              closetHeight: parsed
-                            }));
-                          }}
-                          placeholder="e.g., 96, 84, 72 6"
-                        />
-                      </div>
-                      <div>
-                        <Label>Number of Closets *</Label>
-                        <Input 
-                          type="number" 
-                          value={generatorParams.closetCount || 1} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, closetCount: parseInt(e.target.value) || 1}))}
-                          placeholder="1"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Closet Configuration</h4>
-                    <div>
-                      <Label>Closet Type *</Label>
-                      <Select 
-                        value={generatorParams.closetType || "linen_closet"} 
-                        onValueChange={(value) => setGeneratorParams(prev => ({...prev, closetType: value}))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select closet type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="linen_closet">Linen Closet (shelves only)</SelectItem>
-                          <SelectItem value="shelf_and_pole">Shelf and Pole (hanging + shelf)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {generatorParams.closetType === "linen_closet" && "Multiple adjustable shelves for linens and storage"}
-                        {generatorParams.closetType === "shelf_and_pole" && "Top shelf with hanging pole below for clothing"}
-                      </p>
-                    </div>
-
-                    {generatorParams.closetType === "linen_closet" && (
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <Label>Number of Shelves</Label>
-                          <Input 
-                            type="number" 
-                            value={generatorParams.shelfCount || 4} 
-                            onChange={(e) => setGeneratorParams(prev => ({...prev, shelfCount: parseInt(e.target.value) || 4}))}
-                            placeholder="4"
-                          />
-                        </div>
-                        <div>
-                          <Label>Include Adjustable Shelf Pins</Label>
-                          <Select 
-                            value={generatorParams.adjustableShelves ? "yes" : "no"} 
-                            onValueChange={(value) => setGeneratorParams(prev => ({...prev, adjustableShelves: value === "yes"}))}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select option" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="yes">Yes (drill holes for pins)</SelectItem>
-                              <SelectItem value="no">No (fixed shelves)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    )}
-
-                    {generatorParams.closetType === "shelf_and_pole" && (
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <Label>Pole Height from Bottom (inches) <span className="text-xs text-gray-500">(accepts fractions)</span></Label>
-                          <Input 
-                            value={generatorParams.poleHeightInput || formatDimensionDisplay(generatorParams.poleHeight || 66)} 
-                            onChange={(e) => {
-                              const parsed = parseFractionalInput(e.target.value);
-                              setGeneratorParams(prev => ({
-                                ...prev, 
-                                poleHeightInput: e.target.value,
-                                poleHeight: parsed
-                              }));
-                            }}
-                            placeholder="e.g., 66, 60, 72"
-                          />
-                        </div>
-                        <div>
-                          <Label>Include Top Shelf</Label>
-                          <Select 
-                            value={generatorParams.includeTopShelf ? "yes" : "no"} 
-                            onValueChange={(value) => setGeneratorParams(prev => ({...prev, includeTopShelf: value === "yes"}))}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select option" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="yes">Yes (shelf above pole)</SelectItem>
-                              <SelectItem value="no">No (pole only)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="border rounded-lg p-4 space-y-4">
-                    <h4 className="font-medium">Material Specifications</h4>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Material Thickness</Label>
-                        <Input 
-                          value={generatorParams.materialThickness || "3/4"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, materialThickness: e.target.value}))}
-                          placeholder="3/4"
-                        />
-                      </div>
-                      <div>
-                        <Label>Material Type</Label>
-                        <Input 
-                          value={generatorParams.material || "Plywood"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, material: e.target.value}))}
-                          placeholder="Plywood"
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Back Panel Thickness</Label>
-                        <Input 
-                          value={generatorParams.backThickness || "1/4"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, backThickness: e.target.value}))}
-                          placeholder="1/4"
-                        />
-                      </div>
-                      <div>
-                        <Label>Back Panel Material</Label>
-                        <Input 
-                          value={generatorParams.backMaterial || "Plywood"} 
-                          onChange={(e) => setGeneratorParams(prev => ({...prev, backMaterial: e.target.value}))}
-                          placeholder="Plywood"
+                          placeholder="e.g., 24, 20 1/2, 18 3/4"
                         />
                       </div>
                     </div>
@@ -4545,9 +4340,6 @@ NOTES
                       } else if (selectedGenerator === "closets") {
                         if (!generatorParams.closetWidth || generatorParams.closetWidth <= 0) missingFields.push("Closet Width");
                         if (!generatorParams.closetDepth || generatorParams.closetDepth <= 0) missingFields.push("Closet Depth");
-                        if (!generatorParams.closetHeight || generatorParams.closetHeight <= 0) missingFields.push("Closet Height");
-                        if (!generatorParams.closetCount || generatorParams.closetCount <= 0) missingFields.push("Number of Closets");
-                        if (!generatorParams.closetType) missingFields.push("Closet Type");
                       } else if (selectedGenerator === "coffered_ceilings") {
                         if (!generatorParams.roomLength || generatorParams.roomLength <= 0) missingFields.push("Room Length");
                         if (!generatorParams.roomWidth || generatorParams.roomWidth <= 0) missingFields.push("Room Width");
