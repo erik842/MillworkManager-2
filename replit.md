@@ -6,6 +6,15 @@ MillworkPro is a comprehensive web application designed for managing interior mi
 
 ## Recent Changes
 
+- **August 7, 2025**: Major cutlist system reorganization completed:
+  - ✅ **Separated Shop Cutlists**: Created dedicated cabinetry cutlists section in Shop tab
+  - ✅ **Removed Cabinetry from Main**: Eliminated cabinetry section from main cutlist interface
+  - ✅ **Closets Relocated**: Moved closets back to Interior Trim category where they belong
+  - ✅ **Generator Button Repositioned**: Moved cutlist generator to far left with search next to it
+  - ✅ **Shop Tab Enhancement**: Added fourth tab for cabinetry cutlists with cabinet doors, face frames, and cabinet boxes
+  - ✅ **Streamlined Interface**: Main cutlist now focuses only on interior trim work
+  - ✅ **Proper Categorization**: Interior trim vs shop cabinetry properly separated by workspace
+
 - **August 6, 2025**: Added Slack-like job communication system:
   - ✅ **Slack-style Interface**: Modern chat UI with channel-style header showing job name as #channel
   - ✅ **Smart Message Grouping**: Messages from same author within 5 minutes are grouped without repeating header

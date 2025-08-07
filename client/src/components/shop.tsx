@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Plus, Package, AlertTriangle, Calendar, Truck } from "lucide-react";
+import { Search, Plus, Package, AlertTriangle, Calendar, Truck, Calculator, Download, Home, Grid } from "lucide-react";
 import type { ShopMaterial, MaterialRequest, ShopSchedule, Employee } from "@shared/schema";
 
 export default function Shop() {
@@ -163,10 +163,11 @@ export default function Shop() {
       </div>
 
       <Tabs defaultValue="materials" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="materials">Materials & Inventory</TabsTrigger>
           <TabsTrigger value="requests">Material Requests</TabsTrigger>
           <TabsTrigger value="schedule">Shop Schedule</TabsTrigger>
+          <TabsTrigger value="cutlists">Cabinetry Cutlists</TabsTrigger>
         </TabsList>
 
         <TabsContent value="materials" className="space-y-4">
@@ -379,6 +380,92 @@ export default function Shop() {
               </Table>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="cutlists" className="space-y-4">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-4 lg:space-y-0">
+            <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 flex-1">
+              <Button 
+                className="bg-primary text-white hover:bg-primary-dark"
+              >
+                <Calculator size={16} className="mr-2" />
+                Cabinetry Generator
+              </Button>
+              
+              <div className="relative flex-1 max-w-md">
+                <Input
+                  type="text"
+                  placeholder="Search cabinetry cutlists..."
+                  className="pl-10"
+                />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="text-gray-400" size={16} />
+                </div>
+              </div>
+              
+              <Select>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="All Jobs" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Jobs</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex space-x-3">
+              <Button variant="outline">
+                <Download size={16} className="mr-2" />
+                Export
+              </Button>
+            </div>
+          </div>
+
+          {/* Cabinetry Types Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card className="cursor-pointer transition-all hover:shadow-md">
+              <CardContent className="p-4">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Home className="text-primary" size={20} />
+                  </div>
+                  <h4 className="font-semibold">Cabinet Doors</h4>
+                </div>
+                <p className="text-sm text-gray-600">Cabinet door panels with rails and stiles</p>
+              </CardContent>
+            </Card>
+
+            <Card className="cursor-pointer transition-all hover:shadow-md">
+              <CardContent className="p-4">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Grid className="text-primary" size={20} />
+                  </div>
+                  <h4 className="font-semibold">Face Frames</h4>
+                </div>
+                <p className="text-sm text-gray-600">Face frame rails and stiles for cabinet boxes</p>
+              </CardContent>
+            </Card>
+
+            <Card className="cursor-pointer transition-all hover:shadow-md">
+              <CardContent className="p-4">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <Package className="text-primary" size={20} />
+                  </div>
+                  <h4 className="font-semibold">Cabinet Boxes</h4>
+                </div>
+                <p className="text-sm text-gray-600">Cabinet box construction with sides, backs, and shelves</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Existing Cabinetry Cutlists */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Existing Cabinetry Cutlists</h3>
+            <div className="text-center py-8 text-gray-500">
+              No cabinetry cutlists created yet
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
     </div>
