@@ -1093,6 +1093,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteCutlist(id: string): Promise<boolean> {
+    // First delete all associated cutlist items
+    await db.delete(cutlistItems).where(eq(cutlistItems.cutlistId, id));
+    
+    // Then delete the cutlist
     const result = await db.delete(cutlists).where(eq(cutlists.id, id));
     return result.rowCount > 0;
   }
