@@ -397,19 +397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/cutlists/:id", async (req, res) => {
-    try {
-      const { id } = req.params;
-      const updates = req.body;
-      const updated = await storage.updateCutlist(id, updates);
-      if (!updated) {
-        return res.status(404).json({ message: "Cutlist not found" });
-      }
-      res.json(updated);
-    } catch (error) {
-      res.status(500).json({ message: "Failed to update cutlist" });
-    }
-  });
+
 
   app.patch("/api/cutlist-items/:id", async (req, res) => {
     try {

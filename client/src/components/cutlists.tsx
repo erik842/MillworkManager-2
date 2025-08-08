@@ -203,11 +203,7 @@ export default function Cutlists() {
   // Update cutlist status mutation
   const updateCutlistStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      return await apiRequest(`/api/cutlists/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-        headers: { "Content-Type": "application/json" },
-      });
+      return await apiRequest(`/api/cutlists/${id}`, "PATCH", { status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
@@ -228,9 +224,7 @@ export default function Cutlists() {
   // Delete cutlist mutation
   const deleteCutlistMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/cutlists/${id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest(`/api/cutlists/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
@@ -622,7 +616,7 @@ export default function Cutlists() {
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900">{cutlist.name}</h3>
                       <p className="text-sm text-gray-600">
-                        Job: {getJobName(cutlist.jobId)} (#{getJobNumber(cutlist.jobId)})
+                        Job: {cutlist.jobId ? getJobName(cutlist.jobId) + ' (#' + getJobNumber(cutlist.jobId) + ')' : 'Standalone Cutlist'}
                       </p>
                     </div>
                     <div className="flex items-center space-x-3">
@@ -4652,7 +4646,7 @@ NOTES
                               const notesText = piece.notes ? ` - ${piece.notes}` : "";
 
                               // Parse length to inches for database storage
-                              const lengthInInches = parseLengthToInches(piece.length);
+                              const lengthInInches = parseFractionalInput(piece.length);
                               
                               // Main baseboard piece
                               cutlist.push({
