@@ -1165,80 +1165,65 @@ export default function Cutlists() {
                           variant="outline"
                           className="bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100"
                           onClick={async () => {
-                            console.log("EDIT DEBUG: Edit button clicked for active cutlist:", cutlist.type, cutlist.id, cutlist.status);
                             const items = await apiRequest("GET", `/api/cutlists/${cutlist.id}/items`);
-                            console.log("EDIT DEBUG: Retrieved", items.length, "items");
                             
                             if (cutlist.type === "baseboard") {
                               // Reconstruct baseboard configuration from existing configuration
                               try {
-                                console.log("EDIT DEBUG: Processing baseboard type");
                                 const config = JSON.parse(cutlist.configuration || '{}');
                                 let baseboardRooms = config.baseboardRooms || [];
                                 
-                                // Clean up escaped quotes in piece lengths
+                                // Clean up escaped quotes in piece lengths and ensure proper format
                                 baseboardRooms = baseboardRooms.map((room: any) => ({
                                   ...room,
                                   pieces: (room.pieces || []).map((piece: any) => ({
                                     ...piece,
-                                    length: piece.length.replace(/['"]/g, '') // Remove any quotes
+                                    // Clean length and ensure it's in the right format for editing
+                                    length: piece.length.replace(/\\"|"/g, ''),
+                                    leftEnd: piece.leftEnd || 'miter',
+                                    rightEnd: piece.rightEnd || 'miter',
+                                    notes: piece.notes || ''
                                   }))
                                 }));
                                 
                                 // Extract parameters from first item if available
                                 const firstItem = items[0];
-                                let material = "Poplar";
-                                let profileHeight = 5.5;
-                                let thickness = "3/4";
+                                let material = firstItem?.material || "Poplar";
+                                let profileHeight = firstItem?.width || 5.5;
+                                let thickness = firstItem?.thickness?.toString() || "3/4";
                                 let baseType = "1_piece";
-                                let includeShoe = false;
+                                let includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
                                 
-                                if (firstItem?.material) {
-                                  material = firstItem.material;
-                                }
-                                if (firstItem?.width) {
-                                  profileHeight = firstItem.width;
-                                }
-                                if (firstItem?.thickness) {
-                                  thickness = firstItem.thickness.toString();
-                                }
-                                
-                                // Check if shoe moulding exists in items
-                                includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
-                                
-                                console.log("EDIT DEBUG: Setting generator and parameters");
-                                // Set generator type first, then parameters
+                                // Set generator type first, then parameters with delay to ensure form is ready
                                 setSelectedGenerator("baseboard");
+                                setShowGenerator(true);
                                 
-                                // Use setTimeout to ensure the generator is rendered before setting params
+                                // Longer timeout to ensure the baseboard generator form is fully rendered
                                 setTimeout(() => {
                                   setGeneratorParams({
                                     material,
-                                    profileHeight,
+                                    profileHeight: Number(profileHeight),
                                     thickness,
-                                    baseboardRooms,
+                                    baseboardRooms, // This contains all rooms with their pieces
                                     baseType,
                                     includeShoe,
                                     capHeight: 1.5,
-                                    jobId: cutlist.jobId,
+                                    jobId: cutlist.jobId || null,
                                     editMode: true,
                                     originalCutlistId: cutlist.id,
                                     originalCutlistName: cutlist.name
                                   });
-                                  console.log("EDIT DEBUG: Parameters set, opening generator");
-                                }, 100);
-                                
-                                setShowGenerator(true);
+                                }, 200); // Increased timeout for better reliability
                                 
                                 toast({
-                                  title: "Edit Mode", 
-                                  description: `Loaded baseboard configuration with ${baseboardRooms.length} rooms`,
+                                  title: "Edit Mode Active", 
+                                  description: `Loading ${baseboardRooms.length} rooms with all pieces for editing`,
                                 });
                               } catch (error) {
-                                console.error("EDIT DEBUG: Error parsing baseboard configuration:", error);
+                                console.error("Error parsing baseboard configuration:", error);
                                 toast({
                                   title: "Edit Error",
-                                  description: "Could not load previous baseboard configuration",
+                                  description: "Could not load previous baseboard configuration. Please create a new one.",
                                   variant: "destructive"
                                 });
                               }
