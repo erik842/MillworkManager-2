@@ -4648,6 +4648,7 @@ NOTES
                         id: "baseboard",
                         name: "Baseboard Trim",
                         generator: (params: any) => {
+                          console.log("Baseboard generator called with params:", params);
                           const cutlist: any[] = [];
                           const { 
                             material = "Poplar", 
@@ -4658,6 +4659,7 @@ NOTES
                             includeShoe = false,
                             capHeight = 1.5
                           } = params;
+                          console.log("Extracted baseboardRooms:", baseboardRooms);
 
 
 
@@ -4665,6 +4667,7 @@ NOTES
                           baseboardRooms.forEach((room: any, roomIndex: number) => {
                             const roomName = room.name || `Room ${roomIndex + 1}`;
                             const pieces = room.pieces || [];
+                            console.log(`Processing room ${roomName} with pieces:`, pieces);
 
                             pieces.forEach((piece: any, pieceIndex: number) => {
                               if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
@@ -4734,7 +4737,9 @@ NOTES
                           });
 
                           // If no rooms configured, return empty array
+                          console.log("Final cutlist length:", cutlist.length);
                           if (cutlist.length === 0) {
+                            console.log("No pieces generated, returning placeholder");
                             return [{
                               description: "No baseboard pieces configured",
                               length: 0,
@@ -4746,6 +4751,7 @@ NOTES
                             }];
                           }
 
+                          console.log("Returning cutlist with", cutlist.length, "items");
                           return cutlist;
                         }
                       },
