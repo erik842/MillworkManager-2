@@ -13,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical } from "lucide-react";
+import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User } from "lucide-react";
+import { Link } from "wouter";
 import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee } from "@shared/schema";
 
 export default function JobFolders() {
@@ -264,9 +265,49 @@ export default function JobFolders() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Search and Filter Bar */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+    <div className="min-h-screen bg-gray-50">
+      {/* Navigation Header */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center space-x-4">
+              <Link href="/">
+                <Button variant="ghost" size="sm">
+                  <Home className="h-4 w-4 mr-2" />
+                  Home
+                </Button>
+              </Link>
+              <span className="text-gray-300">|</span>
+              <h2 className="text-xl font-semibold text-gray-900">Job Folders</h2>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Link href="/timesheet">
+                <Button variant="ghost" size="sm">Timesheet</Button>
+              </Link>
+              <Link href="/shop">
+                <Button variant="ghost" size="sm">Shop</Button>
+              </Link>
+              <Link href="/cutlists">
+                <Button variant="ghost" size="sm">Cutlists</Button>
+              </Link>
+              <span className="text-gray-300">|</span>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => window.location.href = '/api/logout'}
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                Sign Out
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Search and Filter Bar */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
         <div className="flex-1 max-w-md">
           <div className="relative">
             <Input
@@ -513,6 +554,13 @@ export default function JobFolders() {
                   <div className="text-sm text-gray-600">Job #{selectedJob.jobNumber} • {selectedJob.client}</div>
                 </div>
                 <div className="flex items-center gap-3">
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => setShowJobDetails(false)}
+                  >
+                    ← Back to Jobs
+                  </Button>
                   <Button 
                     size="sm" 
                     variant="outline"
@@ -1105,6 +1153,7 @@ export default function JobFolders() {
           </DialogContent>
         </Dialog>
       )}
+      </div>
     </div>
   );
 }
