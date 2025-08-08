@@ -1076,7 +1076,14 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return job;
   }
-  async updateJob(): Promise<Job | undefined> { return undefined; }
+  async updateJob(id: string, updates: Partial<Job>): Promise<Job | undefined> {
+    const [job] = await db
+      .update(jobs)
+      .set(updates)
+      .where(eq(jobs.id, id))
+      .returning();
+    return job;
+  }
 
   async getCutlists(jobId?: string): Promise<Cutlist[]> {
     if (jobId) {

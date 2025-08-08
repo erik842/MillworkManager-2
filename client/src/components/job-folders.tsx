@@ -22,6 +22,8 @@ export default function JobFolders() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [showJobDetails, setShowJobDetails] = useState(false);
+  const [isEditingJob, setIsEditingJob] = useState(false);
+  const [editingJobId, setEditingJobId] = useState<string | null>(null);
   const [newJob, setNewJob] = useState({
     name: "",
     client: "",
@@ -128,7 +130,25 @@ export default function JobFolders() {
     });
   };
 
-  // Create job mutation
+  // Function to start editing a job
+  const handleEditJob = (job: Job) => {
+    setIsEditingJob(true);
+    setEditingJobId(job.id);
+    setNewJob({
+      name: job.name,
+      client: job.client,
+      builder: job.builder || "",
+      dueDate: job.dueDate ? new Date(job.dueDate).toISOString().split('T')[0] : "",
+      budget: job.budget ? job.budget.toString() : "",
+      jobAddress: job.jobAddress || "",
+      scopeStartDate: job.scopeStartDate ? new Date(job.scopeStartDate).toISOString().split('T')[0] : "",
+      scopeEndDate: job.scopeEndDate ? new Date(job.scopeEndDate).toISOString().split('T')[0] : "",
+      workingHours: job.workingHours || "",
+    });
+    setShowJobDetails(false); // Close the details dialog
+  };
+
+  // Create or update job mutation
   const createJobMutation = useMutation({
     mutationFn: async (job: any) => {
       const jobData = {
@@ -142,15 +162,25 @@ export default function JobFolders() {
         progress: 0,
       };
       console.log("Sending job data:", jobData); // Debug log
-      const response = await apiRequest("POST", "/api/jobs", jobData);
-      return response.json();
+      
+      if (isEditingJob && editingJobId) {
+        // Update existing job
+        const response = await apiRequest("PUT", `/api/jobs/${editingJobId}`, jobData);
+        return response.json();
+      } else {
+        // Create new job
+        const response = await apiRequest("POST", "/api/jobs", jobData);
+        return response.json();
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
       toast({
-        title: "Job Created",
-        description: "New job has been created successfully.",
+        title: isEditingJob ? "Job Updated" : "Job Created",
+        description: isEditingJob ? "Job has been updated successfully." : "New job has been created successfully.",
       });
+      
+      // Reset form and editing state
       setNewJob({
         name: "",
         client: "",
@@ -162,11 +192,13 @@ export default function JobFolders() {
         scopeEndDate: "",
         workingHours: "",
       });
+      setIsEditingJob(false);
+      setEditingJobId(null);
     },
     onError: () => {
       toast({
-        title: "Failed to Create Job",
-        description: "Could not create the job. Please try again.",
+        title: isEditingJob ? "Failed to Update Job" : "Failed to Create Job",
+        description: isEditingJob ? "Could not update the job. Please try again." : "Could not create the job. Please try again.",
         variant: "destructive",
       });
     },
@@ -333,7 +365,11 @@ export default function JobFolders() {
                     <Eye size={14} className="mr-1" />
                     View Details
                   </Button>
-                  <Button size="sm" className="flex-1 bg-primary hover:bg-primary-dark">
+                  <Button 
+                    size="sm" 
+                    className="flex-1 bg-primary hover:bg-primary-dark"
+                    onClick={() => handleEditJob(job)}
+                  >
                     <Edit size={14} className="mr-1" />
                     Edit
                   </Button>
@@ -347,7 +383,9 @@ export default function JobFolders() {
       {/* Job Creation Form */}
       <Card>
         <CardContent className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Create New Job</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            {isEditingJob ? "Edit Job" : "Create New Job"}
+          </h3>
           <form onSubmit={handleCreateJob} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -430,8 +468,35 @@ export default function JobFolders() {
             </div>
             <div className="flex justify-end">
               <Button type="submit" disabled={createJobMutation.isPending} className="bg-primary hover:bg-primary-dark">
-                {createJobMutation.isPending ? "Creating..." : "Create Job"}
+                {createJobMutation.isPending 
+                  ? (isEditingJob ? "Updating..." : "Creating...") 
+                  : (isEditingJob ? "Update Job" : "Create Job")
+                }
               </Button>
+              {isEditingJob && (
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setIsEditingJob(false);
+                    setEditingJobId(null);
+                    setNewJob({
+                      name: "",
+                      client: "",
+                      builder: "",
+                      dueDate: "",
+                      budget: "",
+                      jobAddress: "",
+                      scopeStartDate: "",
+                      scopeEndDate: "",
+                      workingHours: "",
+                    });
+                  }}
+                  className="ml-2"
+                >
+                  Cancel
+                </Button>
+              )}
             </div>
           </form>
         </CardContent>
