@@ -243,14 +243,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/jobs", async (req, res) => {
     try {
-      const job = insertJobSchema.parse(req.body);
+      // Convert date strings to Date objects before validation
+      const jobData = {
+        ...req.body,
+        dueDate: req.body.dueDate ? new Date(req.body.dueDate) : null,
+        scopeStartDate: req.body.scopeStartDate ? new Date(req.body.scopeStartDate) : null,
+        scopeEndDate: req.body.scopeEndDate ? new Date(req.body.scopeEndDate) : null,
+        returnDate: req.body.returnDate ? new Date(req.body.returnDate) : null,
+        completedDate: req.body.completedDate ? new Date(req.body.completedDate) : null,
+      };
+      
+      const job = insertJobSchema.parse(jobData);
       const created = await storage.createJob(job);
       res.status(201).json(created);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Validation error:", error.errors);
         res.status(400).json({ message: "Invalid job data", errors: error.errors });
       } else {
-        res.status(500).json({ message: "Failed to create job" });
+        console.error("Error creating job:", error);
+        console.error("Stack trace:", error instanceof Error ? error.stack : "No stack trace");
+        res.status(500).json({ message: "Failed to create job", error: error instanceof Error ? error.message : "Unknown error" });
       }
     }
   });

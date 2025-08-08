@@ -133,12 +133,15 @@ export default function JobFolders() {
     mutationFn: async (job: any) => {
       const jobData = {
         ...job,
-        client: job.builder, // Map builder to client (required field)
-        budget: job.budget ? job.budget : null,
-        dueDate: job.dueDate ? new Date(job.dueDate).toISOString() : null,
+        client: job.builder || job.client, // Map builder to client (required field)
+        budget: job.budget ? parseFloat(job.budget) : null,
+        dueDate: job.dueDate || null,
+        scopeStartDate: job.scopeStartDate || null,
+        scopeEndDate: job.scopeEndDate || null,
         status: "active",
         progress: 0,
       };
+      console.log("Sending job data:", jobData); // Debug log
       const response = await apiRequest("POST", "/api/jobs", jobData);
       return response.json();
     },

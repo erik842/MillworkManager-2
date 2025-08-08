@@ -1058,9 +1058,24 @@ export class DatabaseStorage implements IStorage {
   async clockIn(): Promise<TimeEntry> { throw new Error("Not implemented"); }
   async clockOut(): Promise<TimeEntry | undefined> { return undefined; }
   
-  async getJobs(): Promise<Job[]> { return []; }
+  async getJobs(): Promise<Job[]> {
+    return await db.select().from(jobs);
+  }
   async getJob(): Promise<Job | undefined> { return undefined; }
-  async createJob(): Promise<Job> { throw new Error("Not implemented"); }
+  async createJob(insertJob: InsertJob): Promise<Job> {
+    // Generate a unique job number
+    const existingJobs = await db.select().from(jobs);
+    const jobNumber = `2024-${String(existingJobs.length + 1).padStart(3, '0')}`;
+    
+    const [job] = await db
+      .insert(jobs)
+      .values({
+        ...insertJob,
+        jobNumber,
+      })
+      .returning();
+    return job;
+  }
   async updateJob(): Promise<Job | undefined> { return undefined; }
 
   async getCutlists(jobId?: string): Promise<Cutlist[]> {
