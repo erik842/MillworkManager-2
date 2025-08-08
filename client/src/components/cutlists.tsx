@@ -4832,6 +4832,7 @@ NOTES
 
                               // Parse length to inches for database storage
                               const lengthInInches = parseFractionalInput(piece.length);
+                              console.log(`Piece ${pieceNumber}: input="${piece.length}", parsed=${lengthInInches}`);
                               
                               // Main baseboard piece
                               cutlist.push({
