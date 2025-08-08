@@ -23,8 +23,24 @@ import { t } from "@/lib/translations";
 const parseFractionalInput = (input: string): number => {
   if (!input || input.trim() === '') return 0;
   
+  const cleaned = input.trim();
+  
+  // Handle feet measurements like "5'" or "10'"
+  const feetMatch = cleaned.match(/^(\d+(?:\.\d+)?)'$/);
+  if (feetMatch) {
+    return parseFloat(feetMatch[1]) * 12; // Convert feet to inches
+  }
+  
+  // Handle feet and inches like "5' 6\"" or "5'6\""
+  const feetInchesMatch = cleaned.match(/^(\d+(?:\.\d+)?)'?\s*(\d+(?:\.\d+)?)"?$/);
+  if (feetInchesMatch) {
+    const feet = parseFloat(feetInchesMatch[1]);
+    const inches = parseFloat(feetInchesMatch[2]);
+    return feet * 12 + inches;
+  }
+  
   // Handle mixed numbers like "3 1/2" 
-  const mixedMatch = input.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  const mixedMatch = cleaned.match(/^(\d+)\s+(\d+)\/(\d+)$/);
   if (mixedMatch) {
     const whole = parseInt(mixedMatch[1]);
     const numerator = parseInt(mixedMatch[2]);
@@ -33,7 +49,7 @@ const parseFractionalInput = (input: string): number => {
   }
   
   // Handle fractions like "1/2"
-  const fractionMatch = input.match(/^(\d+)\/(\d+)$/);
+  const fractionMatch = cleaned.match(/^(\d+)\/(\d+)$/);
   if (fractionMatch) {
     const numerator = parseInt(fractionMatch[1]);
     const denominator = parseInt(fractionMatch[2]);
@@ -41,7 +57,7 @@ const parseFractionalInput = (input: string): number => {
   }
   
   // Handle decimal or whole numbers
-  const number = parseFloat(input);
+  const number = parseFloat(cleaned);
   return isNaN(number) ? 0 : number;
 };
 
@@ -4765,7 +4781,6 @@ NOTES
                         id: "baseboard",
                         name: "Baseboard Trim",
                         generator: (params: any) => {
-                          console.log("Baseboard generator received params:", params);
                           const cutlist: any[] = [];
                           const { 
                             material = "Poplar", 
@@ -4776,7 +4791,6 @@ NOTES
                             includeShoe = false,
                             capHeight = 1.5
                           } = params;
-                          console.log("baseboardRooms extracted:", baseboardRooms);
 
 
 
@@ -4786,23 +4800,14 @@ NOTES
                             const roomName = room.name || `Room ${roomIndex + 1}`;
                             const pieces = room.pieces || [];
                             pieces.forEach((piece: any, pieceIndex: number) => {
-                              console.log("Processing piece:", piece);
-                              if (!piece.length || piece.length.trim() === "") {
-                                console.log("Skipping empty piece");
-                                return; // Skip empty pieces
-                              }
+                              if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
                               
                               // Parse piece length to check if under 12"
                               const lengthInches = parseFractionalInput(piece.length.toString());
                               const hasNotes = piece.notes && piece.notes.trim() !== "";
-                              console.log(`Length ${piece.length} = ${lengthInches} inches, hasNotes: ${hasNotes}`);
                               
                               // Skip pieces under 12" unless they have notes
-                              if (lengthInches < 12 && !hasNotes) {
-                                console.log("Skipping piece under 12 inches");
-                                return;
-                              }
-                              console.log("Processing piece - adding to cutlist");
+                              if (lengthInches < 12 && !hasNotes) return;
                               
                               const pieceNumber = pieceIndex + 1;
                               const leftEndText = piece.leftEnd === "miter" ? "miter" :
@@ -4823,7 +4828,6 @@ NOTES
                               const lengthInInches = parseFractionalInput(piece.length);
                               
                               // Main baseboard piece
-                              console.log("Adding main baseboard piece to cutlist");
                               cutlist.push({
                                 description: `${roomName} - Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
                                 length: lengthInInches,
@@ -4833,7 +4837,6 @@ NOTES
                                 material: material,
                                 notes: `${joineryNote}${notesText}`
                               });
-                              console.log("Cutlist length after adding piece:", cutlist.length);
 
                               // Add cap piece if 2-piece base (only if main piece was included)
                               if (baseType === "2_piece") {
@@ -4864,9 +4867,7 @@ NOTES
                           });
 
                           // If no rooms configured, return empty array
-                          console.log("Final cutlist length before return:", cutlist.length);
                           if (cutlist.length === 0) {
-                            console.log("No pieces in cutlist, returning placeholder");
                             return [{
                               description: "No baseboard pieces configured",
                               length: 0,
@@ -4878,7 +4879,6 @@ NOTES
                             }];
                           }
 
-                          console.log("Returning cutlist with pieces:", cutlist);
                           return cutlist;
                         }
                       },
