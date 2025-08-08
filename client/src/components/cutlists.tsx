@@ -1192,12 +1192,13 @@ export default function Cutlists() {
                                 }));
                                 
                                 // Extract parameters from first item if available
-                                const firstItem = items[0];
+                                const itemsArray = Array.isArray(items) ? items : Object.values(items);
+                                const firstItem = itemsArray[0];
                                 let material = firstItem?.material || "Poplar";
                                 let profileHeight = firstItem?.width || 5.5;
                                 let thickness = firstItem?.thickness?.toString() || "3/4";
                                 let baseType = "1_piece";
-                                let includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
+                                let includeShoe = itemsArray.some(item => item.description?.toLowerCase().includes('shoe'));
                                 
                                 console.log("EDIT: About to set generator and show");
                                 // Set generator type first, then parameters with delay to ensure form is ready
