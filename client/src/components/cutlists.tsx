@@ -911,6 +911,16 @@ export default function Cutlists() {
                       {cutlist.type === "baseboard" && (
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
                           <h4 className="text-lg font-semibold text-blue-900 mb-3">Visual Wall Mapping</h4>
+                          
+                          {/* Standard Installation Notes */}
+                          <div className="bg-blue-100 border border-blue-300 rounded p-3 mb-4">
+                            <h5 className="font-medium text-blue-900 mb-2">Standard Installation Notes:</h5>
+                            <p className="text-sm text-blue-800">
+                              • All butt joints: biscuit and glued<br/>
+                              • When flush with casing: biscuits in each joint from baseboard to casing legs<br/>
+                              • Pieces numbered clockwise starting from wall 1 (entry point)
+                            </p>
+                          </div>
                           <div className="space-y-4">
                             {(() => {
                               try {
@@ -4820,10 +4830,6 @@ NOTES
                                                   piece.rightEnd === "square" ? "square" :
                                                   piece.rightEnd === "scribe" ? "scribe" : piece.rightEnd;
 
-                              const endTreatmentNote = `Left: ${leftEndText}, Right: ${rightEndText}`;
-                              const joineryNote = "All butt joints: biscuit and glued. When flush with casing: biscuits in each joint from baseboard to casing legs";
-                              const notesText = piece.notes ? ` - ${piece.notes}` : "";
-
                               // Parse length to inches for database storage
                               const lengthInInches = parseFractionalInput(piece.length);
                               
@@ -4835,7 +4841,7 @@ NOTES
                                 thickness: parseFractionalInput(thickness.toString()),
                                 quantity: 1,
                                 material: material,
-                                notes: `${joineryNote}${notesText}`
+                                notes: piece.notes && piece.notes.trim() !== "" ? piece.notes : ""
                               });
 
                               // Add cap piece if 2-piece base (only if main piece was included)
