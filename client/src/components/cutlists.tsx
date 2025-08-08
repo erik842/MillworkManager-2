@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X, Archive, Trash2, CheckCircle, Clock, Home as InstallIcon } from "lucide-react";
+import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X, Archive, Trash2, CheckCircle, Clock, Home as InstallIcon, Flag } from "lucide-react";
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
@@ -446,7 +446,7 @@ export default function Cutlists() {
       case "completed":
         return "bg-blue-500";
       case "installed":
-        return "bg-red-500";
+        return "bg-gray-800";
       default:
         return "bg-gray-500";
     }
@@ -620,7 +620,8 @@ export default function Cutlists() {
                       </p>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <Badge className={`${getStatusColor(cutlist.status)} text-white`}>
+                      <Badge className={`${getStatusColor(cutlist.status)} text-white flex items-center gap-1`}>
+                        {cutlist.status === "installed" && <Flag size={12} />}
                         {getStatusLabel(cutlist.status)}
                       </Badge>
                       <DropdownMenu>
@@ -648,7 +649,7 @@ export default function Cutlists() {
                             onClick={() => updateCutlistStatusMutation.mutate({ id: cutlist.id, status: "installed" })}
                             disabled={cutlist.status === "installed"}
                           >
-                            <InstallIcon size={16} className="mr-2" />
+                            <Flag size={16} className="mr-2" />
                             Mark Installed
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
