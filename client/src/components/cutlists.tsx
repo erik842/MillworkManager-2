@@ -830,17 +830,9 @@ export default function Cutlists() {
                             });
                           } else if (cutlist.type === "baseboard") {
                             // Reconstruct baseboard configuration from existing configuration
-                            console.log("EDIT DEBUG: Starting baseboard edit mode");
-                            console.log("EDIT DEBUG: Cutlist:", cutlist);
-                            console.log("EDIT DEBUG: Items:", items);
-                            
                             try {
-                              console.log("EDIT DEBUG: Raw configuration:", cutlist.configuration);
                               const config = JSON.parse(cutlist.configuration || '{}');
-                              console.log("EDIT DEBUG: Parsed config:", config);
-                              
                               let baseboardRooms = config.baseboardRooms || [];
-                              console.log("EDIT DEBUG: Original rooms:", baseboardRooms);
                               
                               // Clean up escaped quotes in piece lengths
                               baseboardRooms = baseboardRooms.map((room: any) => ({
@@ -850,8 +842,6 @@ export default function Cutlists() {
                                   length: piece.length.replace(/['"]/g, '') // Remove any quotes
                                 }))
                               }));
-                              
-                              console.log("EDIT DEBUG: Cleaned rooms:", baseboardRooms);
                               
                               // Extract parameters from first item if available
                               const firstItem = items[0];
@@ -874,15 +864,11 @@ export default function Cutlists() {
                               // Check if shoe moulding exists in items
                               includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
                               
-                              console.log("EDIT DEBUG: Parameters:", { material, profileHeight, thickness, baseType, includeShoe });
-                              
                               // Set generator type first, then parameters
-                              console.log("EDIT DEBUG: Setting generator to baseboard");
                               setSelectedGenerator("baseboard");
                               
                               // Use setTimeout to ensure the generator is rendered before setting params
                               setTimeout(() => {
-                                console.log("EDIT DEBUG: Setting parameters with rooms:", baseboardRooms);
                                 setGeneratorParams({
                                   material,
                                   profileHeight,
@@ -896,7 +882,6 @@ export default function Cutlists() {
                                   originalCutlistId: cutlist.id,
                                   originalCutlistName: cutlist.name
                                 });
-                                console.log("EDIT DEBUG: Parameters set successfully");
                               }, 100);
                               
                               toast({
@@ -904,7 +889,7 @@ export default function Cutlists() {
                                 description: `Loaded baseboard configuration with ${baseboardRooms.length} rooms`,
                               });
                             } catch (error) {
-                              console.error("EDIT DEBUG: Error parsing baseboard configuration:", error);
+                              console.error("Error parsing baseboard configuration:", error);
                               toast({
                                 title: "Edit Error",
                                 description: "Could not load previous baseboard configuration",
@@ -960,98 +945,209 @@ export default function Cutlists() {
                                   <div key={room.id || roomIndex} className="bg-white border border-blue-300 rounded-lg p-4">
                                     <h5 className="font-medium text-blue-800 mb-3">{room.name || `Room ${roomIndex + 1}`}</h5>
                                     
-                                    {/* Room Layout Diagram */}
-                                    <div className="relative bg-blue-100 rounded-lg p-4 mb-4">
-                                      <div className="text-xs text-blue-600 mb-2 text-center">Room Layout (Clockwise from Entry)</div>
+                                    {/* Enhanced Room Layout Diagram */}
+                                    <div className="relative bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 mb-4 border border-blue-300">
+                                      <div className="text-sm font-semibold text-blue-800 mb-4 text-center">
+                                        📐 Room Layout Diagram (Clockwise Installation)
+                                      </div>
                                       
-                                      {/* Simple rectangular room representation */}
-                                      <div className="relative mx-auto" style={{width: '280px', height: '200px'}}>
+                                      {/* Enhanced rectangular room representation */}
+                                      <div className="relative mx-auto" style={{width: '320px', height: '240px'}}>
+                                        {/* Room interior */}
+                                        <div className="absolute top-12 left-12 right-12 bottom-12 bg-white/70 rounded border border-gray-300">
+                                          <div className="absolute inset-0 flex items-center justify-center text-xs text-gray-600">
+                                            Room Interior
+                                          </div>
+                                        </div>
+                                        
+                                        {/* Enhanced walls with better styling */}
                                         {/* Top wall */}
-                                        <div className="absolute top-0 left-4 right-4 h-8 bg-blue-200 border-2 border-blue-400 rounded-t flex items-center justify-center">
-                                          <span className="text-xs font-medium text-blue-700">Wall 1</span>
+                                        <div className="absolute top-0 left-12 right-12 h-12 bg-gradient-to-b from-blue-300 to-blue-200 border-2 border-blue-500 rounded-t-lg flex items-center justify-center shadow-sm">
+                                          <span className="text-sm font-bold text-blue-900">Wall 1</span>
                                         </div>
                                         
                                         {/* Right wall */}
-                                        <div className="absolute top-4 right-0 bottom-4 w-8 bg-blue-200 border-2 border-blue-400 flex items-center justify-center">
-                                          <span className="text-xs font-medium text-blue-700 transform -rotate-90">Wall 2</span>
+                                        <div className="absolute top-12 right-0 bottom-12 w-12 bg-gradient-to-l from-blue-300 to-blue-200 border-2 border-blue-500 rounded-r-lg flex items-center justify-center shadow-sm">
+                                          <span className="text-sm font-bold text-blue-900 transform -rotate-90">Wall 2</span>
                                         </div>
                                         
                                         {/* Bottom wall */}
-                                        <div className="absolute bottom-0 left-4 right-4 h-8 bg-blue-200 border-2 border-blue-400 rounded-b flex items-center justify-center">
-                                          <span className="text-xs font-medium text-blue-700">Wall 3</span>
+                                        <div className="absolute bottom-0 left-12 right-12 h-12 bg-gradient-to-t from-blue-300 to-blue-200 border-2 border-blue-500 rounded-b-lg flex items-center justify-center shadow-sm">
+                                          <span className="text-sm font-bold text-blue-900">Wall 3</span>
                                         </div>
                                         
                                         {/* Left wall */}
-                                        <div className="absolute top-4 left-0 bottom-4 w-8 bg-blue-200 border-2 border-blue-400 flex items-center justify-center">
-                                          <span className="text-xs font-medium text-blue-700 transform rotate-90">Wall 4</span>
+                                        <div className="absolute top-12 left-0 bottom-12 w-12 bg-gradient-to-r from-blue-300 to-blue-200 border-2 border-blue-500 rounded-l-lg flex items-center justify-center shadow-sm">
+                                          <span className="text-sm font-bold text-blue-900 transform rotate-90">Wall 4</span>
                                         </div>
                                         
-                                        {/* Entry arrow */}
+                                        {/* Enhanced entry indicator */}
                                         <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2">
-                                          <div className="text-blue-600 text-xs">↑ Entry</div>
+                                          <div className="bg-green-100 border border-green-400 rounded-full px-2 py-1">
+                                            <div className="text-green-700 text-xs font-medium flex items-center">
+                                              🚪 Entry Point
+                                            </div>
+                                          </div>
                                         </div>
                                         
-                                        {/* Piece annotations around the room */}
+                                        {/* Enhanced piece annotations with better styling */}
                                         {room.pieces && room.pieces.map((piece: any, pieceIndex: number) => {
                                           const pieceNumber = pieceIndex + 1;
                                           const positions = [
-                                            { top: '-16px', left: '50%', transform: 'translateX(-50%)', wallSide: 'top' },
-                                            { top: '50%', right: '-16px', transform: 'translateY(-50%)', wallSide: 'right' },
-                                            { bottom: '-16px', left: '50%', transform: 'translateX(-50%)', wallSide: 'bottom' },
-                                            { top: '50%', left: '-16px', transform: 'translateY(-50%)', wallSide: 'left' }
+                                            { top: '-20px', left: '50%', transform: 'translateX(-50%)', wallSide: 'top' },
+                                            { top: '50%', right: '-20px', transform: 'translateY(-50%)', wallSide: 'right' },
+                                            { bottom: '-20px', left: '50%', transform: 'translateX(-50%)', wallSide: 'bottom' },
+                                            { top: '50%', left: '-20px', transform: 'translateY(-50%)', wallSide: 'left' }
                                           ];
                                           
                                           const position = positions[pieceIndex % 4];
+                                          const cleanLength = piece.length.replace(/['"]/g, '');
                                           
                                           return (
-                                            <div
-                                              key={piece.id || pieceIndex}
-                                              className="absolute bg-yellow-300 border border-yellow-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold text-yellow-800"
-                                              style={position}
-                                              title={`Piece ${pieceNumber}: ${piece.length}`}
-                                            >
-                                              {pieceNumber}
+                                            <div key={piece.id || pieceIndex} className="absolute group">
+                                              {/* Enhanced piece marker */}
+                                              <div
+                                                className="relative bg-gradient-to-br from-yellow-300 to-yellow-400 border-2 border-yellow-600 rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold text-yellow-900 shadow-lg hover:scale-110 transition-transform cursor-pointer"
+                                                style={position}
+                                              >
+                                                {pieceNumber}
+                                              </div>
+                                              
+                                              {/* Enhanced tooltip with piece details */}
+                                              <div 
+                                                className="absolute z-10 bg-gray-900 text-white text-xs rounded-lg p-3 shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap"
+                                                style={{
+                                                  ...position,
+                                                  marginTop: position.top ? '32px' : position.bottom ? '-80px' : '0',
+                                                  marginLeft: position.left ? '32px' : position.right ? '-120px' : '0',
+                                                  transform: 'none'
+                                                }}
+                                              >
+                                                <div className="font-semibold text-yellow-300">Piece {pieceNumber}</div>
+                                                <div className="mt-1">
+                                                  <div>📏 Length: {cleanLength}"</div>
+                                                  <div>⬅️ Left: {piece.leftEnd}</div>
+                                                  <div>➡️ Right: {piece.rightEnd}</div>
+                                                  {piece.notes && <div>📝 {piece.notes}</div>}
+                                                </div>
+                                              </div>
                                             </div>
                                           );
                                         })}
+                                        
+                                        {/* Clockwise direction indicator */}
+                                        <div className="absolute top-6 right-6">
+                                          <div className="bg-blue-200 border border-blue-400 rounded-full p-2 shadow-sm">
+                                            <div className="text-blue-800 text-lg">🔄</div>
+                                          </div>
+                                        </div>
                                       </div>
                                       
-                                      <div className="text-xs text-blue-600 mt-2 text-center">
-                                        Yellow numbers show piece installation order (clockwise from wall 1)
+                                      <div className="bg-blue-200 border border-blue-400 rounded-lg p-3 mt-4">
+                                        <div className="text-sm text-blue-800 text-center">
+                                          <span className="font-semibold">Installation Guide:</span> Start at Wall 1 (entry point) and work clockwise. 
+                                          Hover over numbered pieces for detailed specifications.
+                                        </div>
                                       </div>
                                     </div>
                                     
-                                    {/* Piece Details Table */}
-                                    <div className="overflow-x-auto">
-                                      <table className="w-full text-sm">
-                                        <thead>
-                                          <tr className="bg-blue-100 border-b border-blue-300">
-                                            <th className="text-left p-2 text-blue-800">Piece #</th>
-                                            <th className="text-left p-2 text-blue-800">Length</th>
-                                            <th className="text-left p-2 text-blue-800">Left End</th>
-                                            <th className="text-left p-2 text-blue-800">Right End</th>
-                                            <th className="text-left p-2 text-blue-800">Wall Location</th>
-                                            <th className="text-left p-2 text-blue-800">Notes</th>
-                                          </tr>
-                                        </thead>
-                                        <tbody>
-                                          {room.pieces && room.pieces.map((piece: any, pieceIndex: number) => {
-                                            const wallNames = ['Wall 1 (Top)', 'Wall 2 (Right)', 'Wall 3 (Bottom)', 'Wall 4 (Left)'];
-                                            const wallLocation = wallNames[pieceIndex % 4];
-                                            
-                                            return (
-                                              <tr key={piece.id || pieceIndex} className="border-b border-blue-200">
-                                                <td className="p-2 font-medium text-blue-900">Piece {pieceIndex + 1}</td>
-                                                <td className="p-2 text-blue-800">{piece.length}</td>
-                                                <td className="p-2 text-blue-800 capitalize">{piece.leftEnd}</td>
-                                                <td className="p-2 text-blue-800 capitalize">{piece.rightEnd}</td>
-                                                <td className="p-2 text-blue-700 font-medium">{wallLocation}</td>
-                                                <td className="p-2 text-blue-700">{piece.notes || "—"}</td>
-                                              </tr>
-                                            );
-                                          })}
-                                        </tbody>
-                                      </table>
+                                    {/* Enhanced Piece Details Table */}
+                                    <div className="bg-white rounded-lg border border-blue-300 overflow-hidden shadow-sm">
+                                      <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2">
+                                        <h6 className="text-white font-semibold text-sm">📋 Installation Sequence & Specifications</h6>
+                                      </div>
+                                      <div className="overflow-x-auto">
+                                        <table className="w-full text-sm">
+                                          <thead>
+                                            <tr className="bg-gradient-to-r from-blue-100 to-blue-50 border-b-2 border-blue-300">
+                                              <th className="text-left p-3 text-blue-900 font-semibold">🔢 Order</th>
+                                              <th className="text-left p-3 text-blue-900 font-semibold">📏 Length</th>
+                                              <th className="text-left p-3 text-blue-900 font-semibold">⬅️ Left End</th>
+                                              <th className="text-left p-3 text-blue-900 font-semibold">➡️ Right End</th>
+                                              <th className="text-left p-3 text-blue-900 font-semibold">🧱 Wall Location</th>
+                                              <th className="text-left p-3 text-blue-900 font-semibold">📝 Special Notes</th>
+                                            </tr>
+                                          </thead>
+                                          <tbody>
+                                            {room.pieces && room.pieces.map((piece: any, pieceIndex: number) => {
+                                              const wallNames = ['Wall 1 (Top)', 'Wall 2 (Right)', 'Wall 3 (Bottom)', 'Wall 4 (Left)'];
+                                              const wallLocation = wallNames[pieceIndex % 4];
+                                              const cleanLength = piece.length.replace(/['"]/g, '');
+                                              
+                                              // Color coding for different end types
+                                              const getEndBadge = (endType: string) => {
+                                                const badges = {
+                                                  miter: { bg: 'bg-orange-100', text: 'text-orange-800', border: 'border-orange-300', icon: '📐' },
+                                                  cope: { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-300', icon: '🔄' },
+                                                  square: { bg: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-300', icon: '⬜' },
+                                                  scribe: { bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-300', icon: '✏️' }
+                                                };
+                                                const badge = badges[endType as keyof typeof badges] || badges.square;
+                                                return (
+                                                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${badge.bg} ${badge.text} border ${badge.border}`}>
+                                                    <span className="mr-1">{badge.icon}</span>
+                                                    {endType.charAt(0).toUpperCase() + endType.slice(1)}
+                                                  </span>
+                                                );
+                                              };
+                                              
+                                              return (
+                                                <tr key={piece.id || pieceIndex} className="border-b border-blue-100 hover:bg-blue-25 transition-colors">
+                                                  <td className="p-3">
+                                                    <div className="flex items-center">
+                                                      <div className="bg-gradient-to-br from-yellow-300 to-yellow-400 border border-yellow-600 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold text-yellow-900 mr-2">
+                                                        {pieceIndex + 1}
+                                                      </div>
+                                                      <span className="font-semibold text-blue-900">Piece {pieceIndex + 1}</span>
+                                                    </div>
+                                                  </td>
+                                                  <td className="p-3">
+                                                    <span className="font-mono text-blue-900 bg-blue-50 px-2 py-1 rounded border">
+                                                      {cleanLength}"
+                                                    </span>
+                                                  </td>
+                                                  <td className="p-3">{getEndBadge(piece.leftEnd)}</td>
+                                                  <td className="p-3">{getEndBadge(piece.rightEnd)}</td>
+                                                  <td className="p-3">
+                                                    <span className="inline-flex items-center px-3 py-1 rounded-lg text-sm font-medium bg-blue-100 text-blue-800 border border-blue-300">
+                                                      🧱 {wallLocation}
+                                                    </span>
+                                                  </td>
+                                                  <td className="p-3 text-gray-700">
+                                                    {piece.notes ? (
+                                                      <span className="inline-flex items-center px-2 py-1 rounded bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                                                        <span className="mr-1">⚠️</span>
+                                                        {piece.notes}
+                                                      </span>
+                                                    ) : (
+                                                      <span className="text-gray-400 italic">No special notes</span>
+                                                    )}
+                                                  </td>
+                                                </tr>
+                                              );
+                                            })}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                      
+                                      {/* Installation Summary Footer */}
+                                      <div className="bg-gradient-to-r from-blue-50 to-blue-100 border-t border-blue-200 px-4 py-3">
+                                        <div className="flex items-center justify-between text-sm">
+                                          <div className="flex items-center text-blue-700">
+                                            <span className="mr-2">📊</span>
+                                            <strong>Total Pieces:</strong> {room.pieces?.length || 0}
+                                          </div>
+                                          <div className="flex items-center text-blue-700">
+                                            <span className="mr-2">📐</span>
+                                            <strong>Total Linear Feet:</strong> {
+                                              room.pieces?.reduce((total: number, piece: any) => {
+                                                const length = parseFloat(piece.length.replace(/['"]/g, '')) || 0;
+                                                return total + length;
+                                              }, 0)?.toFixed(2) || "0.00"
+                                            }"
+                                          </div>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 ));
