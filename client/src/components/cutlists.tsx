@@ -830,9 +830,17 @@ export default function Cutlists() {
                             });
                           } else if (cutlist.type === "baseboard") {
                             // Reconstruct baseboard configuration from existing configuration
+                            console.log("EDIT DEBUG: Starting baseboard edit mode");
+                            console.log("EDIT DEBUG: Cutlist:", cutlist);
+                            console.log("EDIT DEBUG: Items:", items);
+                            
                             try {
+                              console.log("EDIT DEBUG: Raw configuration:", cutlist.configuration);
                               const config = JSON.parse(cutlist.configuration || '{}');
+                              console.log("EDIT DEBUG: Parsed config:", config);
+                              
                               let baseboardRooms = config.baseboardRooms || [];
+                              console.log("EDIT DEBUG: Original rooms:", baseboardRooms);
                               
                               // Clean up escaped quotes in piece lengths
                               baseboardRooms = baseboardRooms.map((room: any) => ({
@@ -842,6 +850,8 @@ export default function Cutlists() {
                                   length: piece.length.replace(/['"]/g, '') // Remove any quotes
                                 }))
                               }));
+                              
+                              console.log("EDIT DEBUG: Cleaned rooms:", baseboardRooms);
                               
                               // Extract parameters from first item if available
                               const firstItem = items[0];
@@ -864,11 +874,15 @@ export default function Cutlists() {
                               // Check if shoe moulding exists in items
                               includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
                               
+                              console.log("EDIT DEBUG: Parameters:", { material, profileHeight, thickness, baseType, includeShoe });
+                              
                               // Set generator type first, then parameters
+                              console.log("EDIT DEBUG: Setting generator to baseboard");
                               setSelectedGenerator("baseboard");
                               
                               // Use setTimeout to ensure the generator is rendered before setting params
                               setTimeout(() => {
+                                console.log("EDIT DEBUG: Setting parameters with rooms:", baseboardRooms);
                                 setGeneratorParams({
                                   material,
                                   profileHeight,
@@ -882,6 +896,7 @@ export default function Cutlists() {
                                   originalCutlistId: cutlist.id,
                                   originalCutlistName: cutlist.name
                                 });
+                                console.log("EDIT DEBUG: Parameters set successfully");
                               }, 100);
                               
                               toast({
@@ -889,7 +904,7 @@ export default function Cutlists() {
                                 description: `Loaded baseboard configuration with ${baseboardRooms.length} rooms`,
                               });
                             } catch (error) {
-                              console.error("Error parsing baseboard configuration:", error);
+                              console.error("EDIT DEBUG: Error parsing baseboard configuration:", error);
                               toast({
                                 title: "Edit Error",
                                 description: "Could not load previous baseboard configuration",
