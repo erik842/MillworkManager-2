@@ -4765,7 +4765,7 @@ NOTES
                         id: "baseboard",
                         name: "Baseboard Trim",
                         generator: (params: any) => {
-
+                          console.log("Baseboard generator received params:", params);
                           const cutlist: any[] = [];
                           const { 
                             material = "Poplar", 
@@ -4776,6 +4776,7 @@ NOTES
                             includeShoe = false,
                             capHeight = 1.5
                           } = params;
+                          console.log("baseboardRooms extracted:", baseboardRooms);
 
 
 
@@ -4785,14 +4786,23 @@ NOTES
                             const roomName = room.name || `Room ${roomIndex + 1}`;
                             const pieces = room.pieces || [];
                             pieces.forEach((piece: any, pieceIndex: number) => {
-                              if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
+                              console.log("Processing piece:", piece);
+                              if (!piece.length || piece.length.trim() === "") {
+                                console.log("Skipping empty piece");
+                                return; // Skip empty pieces
+                              }
                               
                               // Parse piece length to check if under 12"
                               const lengthInches = parseFractionalInput(piece.length.toString());
                               const hasNotes = piece.notes && piece.notes.trim() !== "";
+                              console.log(`Length ${piece.length} = ${lengthInches} inches, hasNotes: ${hasNotes}`);
                               
                               // Skip pieces under 12" unless they have notes
-                              if (lengthInches < 12 && !hasNotes) return;
+                              if (lengthInches < 12 && !hasNotes) {
+                                console.log("Skipping piece under 12 inches");
+                                return;
+                              }
+                              console.log("Processing piece - adding to cutlist");
                               
                               const pieceNumber = pieceIndex + 1;
                               const leftEndText = piece.leftEnd === "miter" ? "miter" :
@@ -4813,6 +4823,7 @@ NOTES
                               const lengthInInches = parseFractionalInput(piece.length);
                               
                               // Main baseboard piece
+                              console.log("Adding main baseboard piece to cutlist");
                               cutlist.push({
                                 description: `${roomName} - Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
                                 length: lengthInInches,
@@ -4822,6 +4833,7 @@ NOTES
                                 material: material,
                                 notes: `${joineryNote}${notesText}`
                               });
+                              console.log("Cutlist length after adding piece:", cutlist.length);
 
                               // Add cap piece if 2-piece base (only if main piece was included)
                               if (baseType === "2_piece") {
@@ -4852,7 +4864,9 @@ NOTES
                           });
 
                           // If no rooms configured, return empty array
+                          console.log("Final cutlist length before return:", cutlist.length);
                           if (cutlist.length === 0) {
+                            console.log("No pieces in cutlist, returning placeholder");
                             return [{
                               description: "No baseboard pieces configured",
                               length: 0,
@@ -4864,6 +4878,7 @@ NOTES
                             }];
                           }
 
+                          console.log("Returning cutlist with pieces:", cutlist);
                           return cutlist;
                         }
                       },
