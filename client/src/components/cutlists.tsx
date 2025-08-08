@@ -1199,27 +1199,34 @@ export default function Cutlists() {
                                 let baseType = "1_piece";
                                 let includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
                                 
+                                console.log("EDIT: About to set generator and show");
                                 // Set generator type first, then parameters with delay to ensure form is ready
                                 setSelectedGenerator("baseboard");
                                 setShowGenerator(true);
+                                console.log("EDIT: Generator set and shown");
                                 
                                 // Longer timeout to ensure the baseboard generator form is fully rendered
                                 setTimeout(() => {
-                                  const params = {
-                                    material,
-                                    profileHeight: Number(profileHeight),
-                                    thickness,
-                                    baseboardRooms, // This contains all rooms with their pieces
-                                    baseType,
-                                    includeShoe,
-                                    capHeight: 1.5,
-                                    jobId: cutlist.jobId || null,
-                                    editMode: true,
-                                    originalCutlistId: cutlist.id,
-                                    originalCutlistName: cutlist.name
-                                  };
-                                  console.log("EDIT: Setting generator params:", params);
-                                  setGeneratorParams(params);
+                                  try {
+                                    const params = {
+                                      material,
+                                      profileHeight: Number(profileHeight),
+                                      thickness,
+                                      baseboardRooms, // This contains all rooms with their pieces
+                                      baseType,
+                                      includeShoe,
+                                      capHeight: 1.5,
+                                      jobId: cutlist.jobId || null,
+                                      editMode: true,
+                                      originalCutlistId: cutlist.id,
+                                      originalCutlistName: cutlist.name
+                                    };
+                                    console.log("EDIT: Setting generator params:", params);
+                                    setGeneratorParams(params);
+                                    console.log("EDIT: Parameters set successfully");
+                                  } catch (paramError) {
+                                    console.error("EDIT ERROR in setTimeout:", paramError);
+                                  }
                                 }, 200); // Increased timeout for better reliability
                                 
                                 toast({
@@ -1227,10 +1234,11 @@ export default function Cutlists() {
                                   description: `Loading ${baseboardRooms.length} rooms with all pieces for editing`,
                                 });
                               } catch (error) {
-                                console.error("Error parsing baseboard configuration:", error);
+                                console.error("EDIT ERROR: Full error details:", error);
+                                console.error("EDIT ERROR: Stack trace:", error.stack);
                                 toast({
                                   title: "Edit Error",
-                                  description: "Could not load previous baseboard configuration. Please create a new one.",
+                                  description: `Error: ${error.message || 'Unknown error'}`,
                                   variant: "destructive"
                                 });
                               }
