@@ -31,9 +31,9 @@ const parseFractionalInput = (input: string): number => {
     return parseFloat(feetMatch[1]) * 12; // Convert feet to inches
   }
   
-  // Handle feet and inches like "5' 6\"" or "5'6\""
-  const feetInchesMatch = cleaned.match(/^(\d+(?:\.\d+)?)'?\s*(\d+(?:\.\d+)?)"?$/);
-  if (feetInchesMatch) {
+  // Handle feet and inches like "5' 6\"" or "5'6\"" (requires both ' and " marks)
+  const feetInchesMatch = cleaned.match(/^(\d+(?:\.\d+)?)'?\s*(\d+(?:\.\d+)?)"$/);
+  if (feetInchesMatch && cleaned.includes("'")) {
     const feet = parseFloat(feetInchesMatch[1]);
     const inches = parseFloat(feetInchesMatch[2]);
     return feet * 12 + inches;
@@ -4832,7 +4832,6 @@ NOTES
 
                               // Parse length to inches for database storage
                               const lengthInInches = parseFractionalInput(piece.length);
-                              console.log(`Piece ${pieceNumber}: input="${piece.length}", parsed=${lengthInInches}`);
                               
                               // Main baseboard piece
                               cutlist.push({
