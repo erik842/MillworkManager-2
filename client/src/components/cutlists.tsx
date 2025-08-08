@@ -4699,7 +4699,7 @@ NOTES
                                 description: `Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
                                 length: lengthInInches,
                                 width: profileHeight,
-                                thickness: thickness,
+                                thickness: parseFractionalInput(thickness.toString()),
                                 quantity: 1,
                                 material: material,
                                 notes: `${joineryNote}${notesText}`
@@ -4709,9 +4709,9 @@ NOTES
                               if (baseType === "2_piece") {
                                 cutlist.push({
                                   description: `${roomName} - Base Cap ${pieceNumber}`,
-                                  length: piece.length,
+                                  length: lengthInInches,
                                   width: capHeight,
-                                  thickness: thickness,
+                                  thickness: parseFractionalInput(thickness.toString()),
                                   quantity: 1,
                                   material: material,
                                   notes: `Cap for baseboard piece ${pieceNumber} - ${endTreatmentNote} - ${joineryNote}${notesText}`
@@ -4722,9 +4722,9 @@ NOTES
                               if (includeShoe) {
                                 cutlist.push({
                                   description: `${roomName} - Shoe Moulding ${pieceNumber}`,
-                                  length: piece.length,
+                                  length: lengthInInches,
                                   width: 0.75,
-                                  thickness: "1/2",
+                                  thickness: 0.5,
                                   quantity: 1,
                                   material: material,
                                   notes: `Shoe moulding for baseboard piece ${pieceNumber} - ${endTreatmentNote} - ${joineryNote}${notesText}`
@@ -4737,9 +4737,9 @@ NOTES
                           if (cutlist.length === 0) {
                             return [{
                               description: "No baseboard pieces configured",
-                              length: "0",
+                              length: 0,
                               width: profileHeight,
-                              thickness: thickness,
+                              thickness: parseFractionalInput(thickness.toString()),
                               quantity: 0,
                               material: material,
                               notes: "Add rooms and pieces to generate cutlist"
