@@ -812,6 +812,60 @@ export default function Cutlists() {
                               title: "Edit Mode",
                               description: `Loaded ${reconstructedDoors.length} existing doors for editing`,
                             });
+                          } else if (cutlist.type === "baseboard") {
+                            // Reconstruct baseboard configuration from existing configuration
+                            try {
+                              const config = JSON.parse(cutlist.configuration || '{}');
+                              const baseboardRooms = config.baseboardRooms || [];
+                              
+                              // Extract parameters from first item if available
+                              const firstItem = items[0];
+                              let material = "Poplar";
+                              let profileHeight = 5.5;
+                              let thickness = "3/4";
+                              let baseType = "1_piece";
+                              let includeShoe = false;
+                              
+                              if (firstItem?.material) {
+                                material = firstItem.material;
+                              }
+                              if (firstItem?.width) {
+                                profileHeight = firstItem.width;
+                              }
+                              if (firstItem?.thickness) {
+                                thickness = firstItem.thickness.toString();
+                              }
+                              
+                              // Check if shoe moulding exists in items
+                              includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
+                              
+                              setGeneratorParams({
+                                material,
+                                profileHeight,
+                                thickness,
+                                baseboardRooms,
+                                baseType,
+                                includeShoe,
+                                capHeight: 1.5,
+                                jobId: cutlist.jobId,
+                                editMode: true,
+                                originalCutlistId: cutlist.id,
+                                originalCutlistName: cutlist.name
+                              });
+                              setSelectedGenerator("baseboard");
+                              
+                              toast({
+                                title: "Edit Mode", 
+                                description: `Loaded baseboard configuration with ${baseboardRooms.length} rooms`,
+                              });
+                            } catch (error) {
+                              console.error("Error parsing baseboard configuration:", error);
+                              toast({
+                                title: "Edit Error",
+                                description: "Could not load previous baseboard configuration",
+                                variant: "destructive"
+                              });
+                            }
                           } else {
                             // For other cutlist types, open a generic edit mode
                             setGeneratorParams({
@@ -4605,16 +4659,7 @@ NOTES
                             capHeight = 1.5
                           } = params;
 
-                          // Add measuring instructions at the top
-                          cutlist.push({
-                            description: "MEASURING INSTRUCTIONS",
-                            length: 0,
-                            width: 0,
-                            thickness: 0,
-                            quantity: 0,
-                            material: "INSTRUCTIONS",
-                            notes: "Measure by walking into room going to 1st wall on the left, work clockwise. Pieces under 12\" will be cut in place unless noted. Numbers entered are the exact lengths needed on the cutlist (pieces are made slightly long for on-site cutting)."
-                          });
+
 
                           // Generate cutlist from room-by-room configuration
                           baseboardRooms.forEach((room: any, roomIndex: number) => {
