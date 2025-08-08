@@ -271,14 +271,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/jobs/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const updates = req.body;
+      
+      // Convert date strings to Date objects before updating
+      const updates = {
+        ...req.body,
+        dueDate: req.body.dueDate ? new Date(req.body.dueDate) : null,
+        scopeStartDate: req.body.scopeStartDate ? new Date(req.body.scopeStartDate) : null,
+        scopeEndDate: req.body.scopeEndDate ? new Date(req.body.scopeEndDate) : null,
+        returnDate: req.body.returnDate ? new Date(req.body.returnDate) : null,
+        completedDate: req.body.completedDate ? new Date(req.body.completedDate) : null,
+      };
+      
       const updated = await storage.updateJob(id, updates);
       if (!updated) {
         return res.status(404).json({ message: "Job not found" });
       }
       res.json(updated);
     } catch (error) {
-      res.status(500).json({ message: "Failed to update job" });
+      console.error("Error updating job:", error);
+      console.error("Stack trace:", error instanceof Error ? error.stack : "No stack trace");
+      res.status(500).json({ message: "Failed to update job", error: error instanceof Error ? error.message : "Unknown error" });
     }
   });
 
