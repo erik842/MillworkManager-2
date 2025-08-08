@@ -1159,6 +1159,112 @@ export default function Cutlists() {
                         </div>
                       )}
 
+                      {/* Edit Button for Active Cutlists */}
+                      <div className="flex justify-center mb-6">
+                        <Button 
+                          variant="outline"
+                          className="bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100"
+                          onClick={async () => {
+                            console.log("EDIT DEBUG: Edit button clicked for active cutlist:", cutlist.type, cutlist.id, cutlist.status);
+                            const items = await apiRequest("GET", `/api/cutlists/${cutlist.id}/items`);
+                            console.log("EDIT DEBUG: Retrieved", items.length, "items");
+                            
+                            if (cutlist.type === "baseboard") {
+                              // Reconstruct baseboard configuration from existing configuration
+                              try {
+                                console.log("EDIT DEBUG: Processing baseboard type");
+                                const config = JSON.parse(cutlist.configuration || '{}');
+                                let baseboardRooms = config.baseboardRooms || [];
+                                
+                                // Clean up escaped quotes in piece lengths
+                                baseboardRooms = baseboardRooms.map((room: any) => ({
+                                  ...room,
+                                  pieces: (room.pieces || []).map((piece: any) => ({
+                                    ...piece,
+                                    length: piece.length.replace(/['"]/g, '') // Remove any quotes
+                                  }))
+                                }));
+                                
+                                // Extract parameters from first item if available
+                                const firstItem = items[0];
+                                let material = "Poplar";
+                                let profileHeight = 5.5;
+                                let thickness = "3/4";
+                                let baseType = "1_piece";
+                                let includeShoe = false;
+                                
+                                if (firstItem?.material) {
+                                  material = firstItem.material;
+                                }
+                                if (firstItem?.width) {
+                                  profileHeight = firstItem.width;
+                                }
+                                if (firstItem?.thickness) {
+                                  thickness = firstItem.thickness.toString();
+                                }
+                                
+                                // Check if shoe moulding exists in items
+                                includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
+                                
+                                console.log("EDIT DEBUG: Setting generator and parameters");
+                                // Set generator type first, then parameters
+                                setSelectedGenerator("baseboard");
+                                
+                                // Use setTimeout to ensure the generator is rendered before setting params
+                                setTimeout(() => {
+                                  setGeneratorParams({
+                                    material,
+                                    profileHeight,
+                                    thickness,
+                                    baseboardRooms,
+                                    baseType,
+                                    includeShoe,
+                                    capHeight: 1.5,
+                                    jobId: cutlist.jobId,
+                                    editMode: true,
+                                    originalCutlistId: cutlist.id,
+                                    originalCutlistName: cutlist.name
+                                  });
+                                  console.log("EDIT DEBUG: Parameters set, opening generator");
+                                }, 100);
+                                
+                                setShowGenerator(true);
+                                
+                                toast({
+                                  title: "Edit Mode", 
+                                  description: `Loaded baseboard configuration with ${baseboardRooms.length} rooms`,
+                                });
+                              } catch (error) {
+                                console.error("EDIT DEBUG: Error parsing baseboard configuration:", error);
+                                toast({
+                                  title: "Edit Error",
+                                  description: "Could not load previous baseboard configuration",
+                                  variant: "destructive"
+                                });
+                              }
+                            } else {
+                              // For other cutlist types, open a generic edit mode
+                              setGeneratorParams({
+                                existingItems: items,
+                                jobId: cutlist.jobId,
+                                editMode: true,
+                                originalCutlistId: cutlist.id,
+                                originalCutlistName: cutlist.name
+                              });
+                              setSelectedGenerator(cutlist.type);
+                              setShowGenerator(true);
+                              
+                              toast({
+                                title: "Edit Mode",
+                                description: `Loaded ${items.length} existing items for editing`,
+                              });
+                            }
+                          }}
+                        >
+                          ✏️ Edit Cutlist Configuration
+                        </Button>
+                      </div>
+
                       {/* Simple Quantity & Length Summary - Shows for all cutlists */}
                       <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
                         <h4 className="text-lg font-semibold text-green-900 mb-3">Quantity & Length Summary</h4>
