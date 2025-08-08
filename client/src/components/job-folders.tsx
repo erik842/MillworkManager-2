@@ -170,10 +170,10 @@ export default function JobFolders() {
 
   const handleCreateJob = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newJob.name || !newJob.client) {
+    if (!newJob.name || !newJob.builder) {
       toast({
         title: "Missing Information",
-        description: "Please fill in job name and client.",
+        description: "Please fill in homeowner name and builder/customer.",
         variant: "destructive",
       });
       return;
