@@ -512,9 +512,22 @@ export default function JobFolders() {
                   <span className="text-xl font-bold">{selectedJob.name}</span>
                   <div className="text-sm text-gray-600">Job #{selectedJob.jobNumber} • {selectedJob.client}</div>
                 </div>
-                <Badge className={`${getStatusColor(selectedJob.status)} text-white`}>
-                  {getStatusLabel(selectedJob.status)}
-                </Badge>
+                <div className="flex items-center gap-3">
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => {
+                      handleEditJob(selectedJob);
+                      setShowJobDetails(false); // Close the dialog when editing
+                    }}
+                  >
+                    <Edit size={14} className="mr-1" />
+                    Edit Job
+                  </Button>
+                  <Badge className={`${getStatusColor(selectedJob.status)} text-white`}>
+                    {getStatusLabel(selectedJob.status)}
+                  </Badge>
+                </div>
               </DialogTitle>
             </DialogHeader>
 
