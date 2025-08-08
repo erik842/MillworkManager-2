@@ -891,6 +891,123 @@ export default function Cutlists() {
                     </div>
                   ) : (
                     <>
+                      {/* Visual Wall Mapping - Show for baseboard cutlists */}
+                      {cutlist.type === "baseboard" && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                          <h4 className="text-lg font-semibold text-blue-900 mb-3">Visual Wall Mapping</h4>
+                          <div className="space-y-4">
+                            {(() => {
+                              try {
+                                const config = JSON.parse(cutlist.configuration || '{}');
+                                const baseboardRooms = config.baseboardRooms || [];
+                                
+                                return baseboardRooms.map((room: any, roomIndex: number) => (
+                                  <div key={room.id || roomIndex} className="bg-white border border-blue-300 rounded-lg p-4">
+                                    <h5 className="font-medium text-blue-800 mb-3">{room.name || `Room ${roomIndex + 1}`}</h5>
+                                    
+                                    {/* Room Layout Diagram */}
+                                    <div className="relative bg-blue-100 rounded-lg p-4 mb-4">
+                                      <div className="text-xs text-blue-600 mb-2 text-center">Room Layout (Clockwise from Entry)</div>
+                                      
+                                      {/* Simple rectangular room representation */}
+                                      <div className="relative mx-auto" style={{width: '280px', height: '200px'}}>
+                                        {/* Top wall */}
+                                        <div className="absolute top-0 left-4 right-4 h-8 bg-blue-200 border-2 border-blue-400 rounded-t flex items-center justify-center">
+                                          <span className="text-xs font-medium text-blue-700">Wall 1</span>
+                                        </div>
+                                        
+                                        {/* Right wall */}
+                                        <div className="absolute top-4 right-0 bottom-4 w-8 bg-blue-200 border-2 border-blue-400 flex items-center justify-center">
+                                          <span className="text-xs font-medium text-blue-700 transform -rotate-90">Wall 2</span>
+                                        </div>
+                                        
+                                        {/* Bottom wall */}
+                                        <div className="absolute bottom-0 left-4 right-4 h-8 bg-blue-200 border-2 border-blue-400 rounded-b flex items-center justify-center">
+                                          <span className="text-xs font-medium text-blue-700">Wall 3</span>
+                                        </div>
+                                        
+                                        {/* Left wall */}
+                                        <div className="absolute top-4 left-0 bottom-4 w-8 bg-blue-200 border-2 border-blue-400 flex items-center justify-center">
+                                          <span className="text-xs font-medium text-blue-700 transform rotate-90">Wall 4</span>
+                                        </div>
+                                        
+                                        {/* Entry arrow */}
+                                        <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2">
+                                          <div className="text-blue-600 text-xs">↑ Entry</div>
+                                        </div>
+                                        
+                                        {/* Piece annotations around the room */}
+                                        {room.pieces && room.pieces.map((piece: any, pieceIndex: number) => {
+                                          const pieceNumber = pieceIndex + 1;
+                                          const positions = [
+                                            { top: '-16px', left: '50%', transform: 'translateX(-50%)', wallSide: 'top' },
+                                            { top: '50%', right: '-16px', transform: 'translateY(-50%)', wallSide: 'right' },
+                                            { bottom: '-16px', left: '50%', transform: 'translateX(-50%)', wallSide: 'bottom' },
+                                            { top: '50%', left: '-16px', transform: 'translateY(-50%)', wallSide: 'left' }
+                                          ];
+                                          
+                                          const position = positions[pieceIndex % 4];
+                                          
+                                          return (
+                                            <div
+                                              key={piece.id || pieceIndex}
+                                              className="absolute bg-yellow-300 border border-yellow-500 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold text-yellow-800"
+                                              style={position}
+                                              title={`Piece ${pieceNumber}: ${piece.length}`}
+                                            >
+                                              {pieceNumber}
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                      
+                                      <div className="text-xs text-blue-600 mt-2 text-center">
+                                        Yellow numbers show piece installation order (clockwise from wall 1)
+                                      </div>
+                                    </div>
+                                    
+                                    {/* Piece Details Table */}
+                                    <div className="overflow-x-auto">
+                                      <table className="w-full text-sm">
+                                        <thead>
+                                          <tr className="bg-blue-100 border-b border-blue-300">
+                                            <th className="text-left p-2 text-blue-800">Piece #</th>
+                                            <th className="text-left p-2 text-blue-800">Length</th>
+                                            <th className="text-left p-2 text-blue-800">Left End</th>
+                                            <th className="text-left p-2 text-blue-800">Right End</th>
+                                            <th className="text-left p-2 text-blue-800">Wall Location</th>
+                                            <th className="text-left p-2 text-blue-800">Notes</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {room.pieces && room.pieces.map((piece: any, pieceIndex: number) => {
+                                            const wallNames = ['Wall 1 (Top)', 'Wall 2 (Right)', 'Wall 3 (Bottom)', 'Wall 4 (Left)'];
+                                            const wallLocation = wallNames[pieceIndex % 4];
+                                            
+                                            return (
+                                              <tr key={piece.id || pieceIndex} className="border-b border-blue-200">
+                                                <td className="p-2 font-medium text-blue-900">Piece {pieceIndex + 1}</td>
+                                                <td className="p-2 text-blue-800">{piece.length}</td>
+                                                <td className="p-2 text-blue-800 capitalize">{piece.leftEnd}</td>
+                                                <td className="p-2 text-blue-800 capitalize">{piece.rightEnd}</td>
+                                                <td className="p-2 text-blue-700 font-medium">{wallLocation}</td>
+                                                <td className="p-2 text-blue-700">{piece.notes || "—"}</td>
+                                              </tr>
+                                            );
+                                          })}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  </div>
+                                ));
+                              } catch (error) {
+                                return <div className="text-blue-600 text-sm">Configuration data not available for visual mapping.</div>;
+                              }
+                            })()}
+                          </div>
+                        </div>
+                      )}
+
                       {/* Simple Quantity & Length Summary - Shows for all cutlists */}
                       <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
                         <h4 className="text-lg font-semibold text-green-900 mb-3">Quantity & Length Summary</h4>
@@ -4667,27 +4784,15 @@ NOTES
                           baseboardRooms.forEach((room: any, roomIndex: number) => {
                             const roomName = room.name || `Room ${roomIndex + 1}`;
                             const pieces = room.pieces || [];
-                            console.log(`Processing room ${roomName} with pieces:`, pieces);
-
                             pieces.forEach((piece: any, pieceIndex: number) => {
-                              console.log(`Processing piece ${pieceIndex + 1}:`, piece);
-                              if (!piece.length || piece.length.trim() === "") {
-                                console.log("Skipping empty piece");
-                                return; // Skip empty pieces
-                              }
+                              if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
                               
                               // Parse piece length to check if under 12"
                               const lengthInches = parseFractionalInput(piece.length.toString());
                               const hasNotes = piece.notes && piece.notes.trim() !== "";
-                              console.log(`Piece length: ${piece.length} = ${lengthInches} inches, hasNotes: ${hasNotes}`);
                               
                               // Skip pieces under 12" unless they have notes
-                              if (lengthInches < 12 && !hasNotes) {
-                                console.log(`Skipping piece under 12" without notes: ${lengthInches}"`);
-                                return;
-                              }
-                              
-                              console.log(`Processing piece ${pieceIndex + 1} - ${piece.length}`);
+                              if (lengthInches < 12 && !hasNotes) return;
                               
                               const pieceNumber = pieceIndex + 1;
                               const leftEndText = piece.leftEnd === "miter" ? "miter" :
@@ -4707,7 +4812,6 @@ NOTES
                               // Parse length to inches for database storage
                               const lengthInInches = parseFractionalInput(piece.length);
                               
-                              console.log(`About to add piece ${pieceNumber} to cutlist`);
                               // Main baseboard piece
                               cutlist.push({
                                 description: `${roomName} - Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
@@ -4718,7 +4822,6 @@ NOTES
                                 material: material,
                                 notes: `${joineryNote}${notesText}`
                               });
-                              console.log(`Added piece ${pieceNumber} to cutlist, new length:`, cutlist.length);
 
                               // Add cap piece if 2-piece base (only if main piece was included)
                               if (baseType === "2_piece") {
@@ -4749,9 +4852,7 @@ NOTES
                           });
 
                           // If no rooms configured, return empty array
-                          console.log("Final cutlist length:", cutlist.length);
                           if (cutlist.length === 0) {
-                            console.log("No pieces generated, returning placeholder");
                             return [{
                               description: "No baseboard pieces configured",
                               length: 0,
@@ -4763,7 +4864,6 @@ NOTES
                             }];
                           }
 
-                          console.log("Returning cutlist with", cutlist.length, "items");
                           return cutlist;
                         }
                       },
