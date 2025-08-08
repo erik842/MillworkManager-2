@@ -834,65 +834,57 @@ export default function Cutlists() {
                               const config = JSON.parse(cutlist.configuration || '{}');
                               let baseboardRooms = config.baseboardRooms || [];
                               
-                              // Clean up escaped quotes in piece lengths
+                              // Clean up escaped quotes in piece lengths and ensure proper format
                               baseboardRooms = baseboardRooms.map((room: any) => ({
                                 ...room,
                                 pieces: (room.pieces || []).map((piece: any) => ({
                                   ...piece,
-                                  length: piece.length.replace(/['"]/g, '') // Remove any quotes
+                                  // Clean length and ensure it's in the right format for editing
+                                  length: piece.length.replace(/\\"|"/g, ''),
+                                  leftEnd: piece.leftEnd || 'miter',
+                                  rightEnd: piece.rightEnd || 'miter',
+                                  notes: piece.notes || ''
                                 }))
                               }));
                               
                               // Extract parameters from first item if available
-                              const firstItem = items[0];
-                              let material = "Poplar";
-                              let profileHeight = 5.5;
-                              let thickness = "3/4";
+                              const itemsArray = Array.isArray(items) ? items : Object.values(items);
+                              const firstItem = itemsArray[0];
+                              let material = firstItem?.material || "Poplar";
+                              let profileHeight = firstItem?.width || 5.5;
+                              let thickness = firstItem?.thickness?.toString() || "3/4";
                               let baseType = "1_piece";
-                              let includeShoe = false;
+                              let includeShoe = itemsArray.some(item => item.description?.toLowerCase().includes('shoe'));
                               
-                              if (firstItem?.material) {
-                                material = firstItem.material;
-                              }
-                              if (firstItem?.width) {
-                                profileHeight = firstItem.width;
-                              }
-                              if (firstItem?.thickness) {
-                                thickness = firstItem.thickness.toString();
-                              }
-                              
-                              // Check if shoe moulding exists in items
-                              includeShoe = items.some(item => item.description.toLowerCase().includes('shoe'));
-                              
-                              // Set generator type first, then parameters
+                              // Set generator type first, then parameters with delay to ensure form is ready
                               setSelectedGenerator("baseboard");
                               
-                              // Use setTimeout to ensure the generator is rendered before setting params
+                              // Use setTimeout to ensure the baseboard generator form is fully rendered
                               setTimeout(() => {
                                 setGeneratorParams({
                                   material,
-                                  profileHeight,
+                                  profileHeight: Number(profileHeight),
                                   thickness,
-                                  baseboardRooms,
+                                  baseboardRooms, // This contains all rooms with their pieces
                                   baseType,
                                   includeShoe,
                                   capHeight: 1.5,
-                                  jobId: cutlist.jobId,
+                                  jobId: cutlist.jobId || null,
                                   editMode: true,
                                   originalCutlistId: cutlist.id,
                                   originalCutlistName: cutlist.name
                                 });
-                              }, 100);
+                              }, 200); // Increased timeout for better reliability
                               
                               toast({
-                                title: "Edit Mode", 
-                                description: `Loaded baseboard configuration with ${baseboardRooms.length} rooms`,
+                                title: "Edit Mode Active", 
+                                description: `Loading ${baseboardRooms.length} rooms with all pieces for editing`,
                               });
                             } catch (error) {
-                              console.error("Error parsing baseboard configuration:", error);
+                              console.error("EDIT ERROR: Full error details:", error);
                               toast({
                                 title: "Edit Error",
-                                description: "Could not load previous baseboard configuration",
+                                description: `Error: ${error.message || 'Unknown error'}`,
                                 variant: "destructive"
                               });
                             }
@@ -1165,18 +1157,13 @@ export default function Cutlists() {
                           variant="outline"
                           className="bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100"
                           onClick={async () => {
-                            console.log("EDIT: Starting edit process for cutlist:", cutlist.id);
                             const items = await apiRequest("GET", `/api/cutlists/${cutlist.id}/items`);
-                            console.log("EDIT: Retrieved items:", items);
                             
                             if (cutlist.type === "baseboard") {
                               // Reconstruct baseboard configuration from existing configuration
                               try {
-                                console.log("EDIT: Raw configuration:", cutlist.configuration);
                                 const config = JSON.parse(cutlist.configuration || '{}');
-                                console.log("EDIT: Parsed config:", config);
                                 let baseboardRooms = config.baseboardRooms || [];
-                                console.log("EDIT: Baseboard rooms:", baseboardRooms);
                                 
                                 // Clean up escaped quotes in piece lengths and ensure proper format
                                 baseboardRooms = baseboardRooms.map((room: any) => ({
@@ -1200,34 +1187,25 @@ export default function Cutlists() {
                                 let baseType = "1_piece";
                                 let includeShoe = itemsArray.some(item => item.description?.toLowerCase().includes('shoe'));
                                 
-                                console.log("EDIT: About to set generator and show");
                                 // Set generator type first, then parameters with delay to ensure form is ready
                                 setSelectedGenerator("baseboard");
                                 setShowGenerator(true);
-                                console.log("EDIT: Generator set and shown");
                                 
                                 // Longer timeout to ensure the baseboard generator form is fully rendered
                                 setTimeout(() => {
-                                  try {
-                                    const params = {
-                                      material,
-                                      profileHeight: Number(profileHeight),
-                                      thickness,
-                                      baseboardRooms, // This contains all rooms with their pieces
-                                      baseType,
-                                      includeShoe,
-                                      capHeight: 1.5,
-                                      jobId: cutlist.jobId || null,
-                                      editMode: true,
-                                      originalCutlistId: cutlist.id,
-                                      originalCutlistName: cutlist.name
-                                    };
-                                    console.log("EDIT: Setting generator params:", params);
-                                    setGeneratorParams(params);
-                                    console.log("EDIT: Parameters set successfully");
-                                  } catch (paramError) {
-                                    console.error("EDIT ERROR in setTimeout:", paramError);
-                                  }
+                                  setGeneratorParams({
+                                    material,
+                                    profileHeight: Number(profileHeight),
+                                    thickness,
+                                    baseboardRooms, // This contains all rooms with their pieces
+                                    baseType,
+                                    includeShoe,
+                                    capHeight: 1.5,
+                                    jobId: cutlist.jobId || null,
+                                    editMode: true,
+                                    originalCutlistId: cutlist.id,
+                                    originalCutlistName: cutlist.name
+                                  });
                                 }, 200); // Increased timeout for better reliability
                                 
                                 toast({
