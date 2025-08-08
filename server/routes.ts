@@ -318,6 +318,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/cutlists/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      console.log("Updating cutlist:", id, updates);
+      const updated = await storage.updateCutlist(id, updates);
+      if (!updated) {
+        return res.status(404).json({ message: "Cutlist not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating cutlist:", error);
+      res.status(500).json({ message: "Failed to update cutlist", error: error.message });
+    }
+  });
+
+  app.delete("/api/cutlists/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      console.log("Deleting cutlist:", id);
+      const success = await storage.deleteCutlist(id);
+      if (!success) {
+        return res.status(404).json({ message: "Cutlist not found" });
+      }
+      res.json({ message: "Cutlist deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting cutlist:", error);
+      res.status(500).json({ message: "Failed to delete cutlist", error: error.message });
+    }
+  });
+
   // Cutlist item routes
   app.get("/api/cutlists/:cutlistId/items", async (req, res) => {
     try {

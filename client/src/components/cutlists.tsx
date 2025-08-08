@@ -13,7 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X, Archive, Trash2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculator, Ruler, Package, Settings, Layers, Grid, Home, Crown, Scissors, BarChart3, Maximize2, X, Archive, Trash2, CheckCircle, Clock, Home as InstallIcon } from "lucide-react";
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
@@ -197,6 +198,54 @@ export default function Cutlists() {
       return itemsMap;
     },
     enabled: cutlists.length > 0,
+  });
+
+  // Update cutlist status mutation
+  const updateCutlistStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return await apiRequest(`/api/cutlists/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
+      toast({
+        title: "Status Updated",
+        description: "Cutlist status has been updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update cutlist status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete cutlist mutation
+  const deleteCutlistMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest(`/api/cutlists/${id}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
+      toast({
+        title: "Cutlist Deleted",
+        description: "Cutlist has been deleted successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete cutlist",
+        variant: "destructive",
+      });
+    },
   });
 
   // Create cutlist mutation
@@ -580,9 +629,48 @@ export default function Cutlists() {
                       <Badge className={`${getStatusColor(cutlist.status)} text-white`}>
                         {getStatusLabel(cutlist.status)}
                       </Badge>
-                      <Button variant="ghost" size="sm">
-                        <MoreVertical size={16} />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm">
+                            <MoreVertical size={16} />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => updateCutlistStatusMutation.mutate({ id: cutlist.id, status: "active" })}
+                            disabled={cutlist.status === "active"}
+                          >
+                            <Clock size={16} className="mr-2" />
+                            Set Active
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => updateCutlistStatusMutation.mutate({ id: cutlist.id, status: "completed" })}
+                            disabled={cutlist.status === "completed"}
+                          >
+                            <CheckCircle size={16} className="mr-2" />
+                            Mark Completed
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => updateCutlistStatusMutation.mutate({ id: cutlist.id, status: "installed" })}
+                            disabled={cutlist.status === "installed"}
+                          >
+                            <InstallIcon size={16} className="mr-2" />
+                            Mark Installed
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            onClick={() => {
+                              if (confirm("Are you sure you want to delete this cutlist? This action cannot be undone.")) {
+                                deleteCutlistMutation.mutate(cutlist.id);
+                              }
+                            }}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 size={16} className="mr-2" />
+                            Delete Cutlist
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </div>
                   
