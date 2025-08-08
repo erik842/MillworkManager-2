@@ -831,8 +831,11 @@ export default function Cutlists() {
                           } else if (cutlist.type === "baseboard") {
                             // Reconstruct baseboard configuration from existing configuration
                             try {
+                              console.log("Raw configuration:", cutlist.configuration);
                               const config = JSON.parse(cutlist.configuration || '{}');
+                              console.log("Parsed config:", config);
                               const baseboardRooms = config.baseboardRooms || [];
+                              console.log("Baseboard rooms:", baseboardRooms);
                               
                               // Extract parameters from first item if available
                               const firstItem = items[0];
