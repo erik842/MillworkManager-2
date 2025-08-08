@@ -4670,14 +4670,24 @@ NOTES
                             console.log(`Processing room ${roomName} with pieces:`, pieces);
 
                             pieces.forEach((piece: any, pieceIndex: number) => {
-                              if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
+                              console.log(`Processing piece ${pieceIndex + 1}:`, piece);
+                              if (!piece.length || piece.length.trim() === "") {
+                                console.log("Skipping empty piece");
+                                return; // Skip empty pieces
+                              }
                               
                               // Parse piece length to check if under 12"
                               const lengthInches = parseFractionalInput(piece.length.toString());
                               const hasNotes = piece.notes && piece.notes.trim() !== "";
+                              console.log(`Piece length: ${piece.length} = ${lengthInches} inches, hasNotes: ${hasNotes}`);
                               
                               // Skip pieces under 12" unless they have notes
-                              if (lengthInches < 12 && !hasNotes) return;
+                              if (lengthInches < 12 && !hasNotes) {
+                                console.log(`Skipping piece under 12" without notes: ${lengthInches}"`);
+                                return;
+                              }
+                              
+                              console.log(`Processing piece ${pieceIndex + 1} - ${piece.length}`);
                               
                               const pieceNumber = pieceIndex + 1;
                               const leftEndText = piece.leftEnd === "miter" ? "miter" :
@@ -4697,9 +4707,10 @@ NOTES
                               // Parse length to inches for database storage
                               const lengthInInches = parseFractionalInput(piece.length);
                               
+                              console.log(`About to add piece ${pieceNumber} to cutlist`);
                               // Main baseboard piece
                               cutlist.push({
-                                description: `Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
+                                description: `${roomName} - Piece ${pieceNumber}, ${piece.length} left ${leftEndText}, right ${rightEndText}`,
                                 length: lengthInInches,
                                 width: profileHeight,
                                 thickness: parseFractionalInput(thickness.toString()),
@@ -4707,6 +4718,7 @@ NOTES
                                 material: material,
                                 notes: `${joineryNote}${notesText}`
                               });
+                              console.log(`Added piece ${pieceNumber} to cutlist, new length:`, cutlist.length);
 
                               // Add cap piece if 2-piece base (only if main piece was included)
                               if (baseType === "2_piece") {
