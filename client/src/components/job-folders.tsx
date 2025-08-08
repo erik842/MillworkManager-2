@@ -133,6 +133,7 @@ export default function JobFolders() {
     mutationFn: async (job: any) => {
       const jobData = {
         ...job,
+        client: job.builder, // Map builder to client (required field)
         budget: job.budget ? job.budget : null,
         dueDate: job.dueDate ? new Date(job.dueDate).toISOString() : null,
         status: "active",
