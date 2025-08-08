@@ -441,12 +441,12 @@ export default function Cutlists() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
+      case "active":
+        return "bg-green-500";
       case "completed":
-        return "bg-success";
-      case "in_progress":
-        return "bg-warning";
-      case "draft":
-        return "bg-gray-500";
+        return "bg-blue-500";
+      case "installed":
+        return "bg-red-500";
       default:
         return "bg-gray-500";
     }
@@ -454,12 +454,12 @@ export default function Cutlists() {
 
   const getStatusLabel = (status: string) => {
     switch (status) {
+      case "active":
+        return "Active";
       case "completed":
         return "Completed";
-      case "in_progress":
-        return "In Progress";
-      case "draft":
-        return "Draft";
+      case "installed":
+        return "Installed";
       default:
         return status;
     }
