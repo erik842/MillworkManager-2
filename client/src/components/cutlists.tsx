@@ -4648,7 +4648,7 @@ NOTES
                         id: "baseboard",
                         name: "Baseboard Trim",
                         generator: (params: any) => {
-                          console.log("Baseboard generator called with params:", params);
+
                           const cutlist: any[] = [];
                           const { 
                             material = "Poplar", 
@@ -4659,7 +4659,7 @@ NOTES
                             includeShoe = false,
                             capHeight = 1.5
                           } = params;
-                          console.log("Extracted baseboardRooms:", baseboardRooms);
+
 
 
 
