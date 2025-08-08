@@ -203,7 +203,7 @@ export default function Cutlists() {
   // Update cutlist status mutation
   const updateCutlistStatusMutation = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      return await apiRequest(`/api/cutlists/${id}`, "PATCH", { status });
+      return await apiRequest("PATCH", `/api/cutlists/${id}`, { status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
@@ -224,7 +224,7 @@ export default function Cutlists() {
   // Delete cutlist mutation
   const deleteCutlistMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/cutlists/${id}`, "DELETE");
+      return await apiRequest("DELETE", `/api/cutlists/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
