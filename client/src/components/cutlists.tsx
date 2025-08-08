@@ -834,8 +834,19 @@ export default function Cutlists() {
                               console.log("Raw configuration:", cutlist.configuration);
                               const config = JSON.parse(cutlist.configuration || '{}');
                               console.log("Parsed config:", config);
-                              const baseboardRooms = config.baseboardRooms || [];
-                              console.log("Baseboard rooms:", baseboardRooms);
+                              let baseboardRooms = config.baseboardRooms || [];
+                              console.log("Baseboard rooms before cleanup:", baseboardRooms);
+                              
+                              // Clean up escaped quotes in piece lengths
+                              baseboardRooms = baseboardRooms.map((room: any) => ({
+                                ...room,
+                                pieces: (room.pieces || []).map((piece: any) => ({
+                                  ...piece,
+                                  length: piece.length.replace(/['"]/g, '') // Remove any quotes
+                                }))
+                              }));
+                              
+                              console.log("Baseboard rooms after cleanup:", baseboardRooms);
                               
                               // Extract parameters from first item if available
                               const firstItem = items[0];
