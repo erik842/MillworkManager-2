@@ -1165,13 +1165,18 @@ export default function Cutlists() {
                           variant="outline"
                           className="bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100"
                           onClick={async () => {
+                            console.log("EDIT: Starting edit process for cutlist:", cutlist.id);
                             const items = await apiRequest("GET", `/api/cutlists/${cutlist.id}/items`);
+                            console.log("EDIT: Retrieved items:", items);
                             
                             if (cutlist.type === "baseboard") {
                               // Reconstruct baseboard configuration from existing configuration
                               try {
+                                console.log("EDIT: Raw configuration:", cutlist.configuration);
                                 const config = JSON.parse(cutlist.configuration || '{}');
+                                console.log("EDIT: Parsed config:", config);
                                 let baseboardRooms = config.baseboardRooms || [];
+                                console.log("EDIT: Baseboard rooms:", baseboardRooms);
                                 
                                 // Clean up escaped quotes in piece lengths and ensure proper format
                                 baseboardRooms = baseboardRooms.map((room: any) => ({
@@ -1200,7 +1205,7 @@ export default function Cutlists() {
                                 
                                 // Longer timeout to ensure the baseboard generator form is fully rendered
                                 setTimeout(() => {
-                                  setGeneratorParams({
+                                  const params = {
                                     material,
                                     profileHeight: Number(profileHeight),
                                     thickness,
@@ -1212,7 +1217,9 @@ export default function Cutlists() {
                                     editMode: true,
                                     originalCutlistId: cutlist.id,
                                     originalCutlistName: cutlist.name
-                                  });
+                                  };
+                                  console.log("EDIT: Setting generator params:", params);
+                                  setGeneratorParams(params);
                                 }, 200); // Increased timeout for better reliability
                                 
                                 toast({
