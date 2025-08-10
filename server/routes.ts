@@ -1022,6 +1022,165 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Workflow Recommendation Engine API Routes
+  app.get("/api/workflow/recommendations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { status } = req.query;
+      const recommendations = await storage.getWorkflowRecommendations(userId, status);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error fetching workflow recommendations:", error);
+      res.status(500).json({ error: "Failed to fetch workflow recommendations" });
+    }
+  });
+
+  app.post("/api/workflow/recommendations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recommendationData = { ...req.body, userId };
+      const recommendation = await storage.createWorkflowRecommendation(recommendationData);
+      res.status(201).json(recommendation);
+    } catch (error) {
+      console.error("Error creating workflow recommendation:", error);
+      res.status(500).json({ error: "Failed to create workflow recommendation" });
+    }
+  });
+
+  app.put("/api/workflow/recommendations/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const recommendation = await storage.updateWorkflowRecommendation(id, req.body);
+      
+      if (!recommendation) {
+        return res.status(404).json({ error: "Recommendation not found" });
+      }
+      
+      res.json(recommendation);
+    } catch (error) {
+      console.error("Error updating workflow recommendation:", error);
+      res.status(500).json({ error: "Failed to update workflow recommendation" });
+    }
+  });
+
+  app.delete("/api/workflow/recommendations/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteWorkflowRecommendation(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Recommendation not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting workflow recommendation:", error);
+      res.status(500).json({ error: "Failed to delete workflow recommendation" });
+    }
+  });
+
+  app.get("/api/workflow/patterns", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const patterns = await storage.getWorkflowPatterns(userId);
+      res.json(patterns);
+    } catch (error) {
+      console.error("Error fetching workflow patterns:", error);
+      res.status(500).json({ error: "Failed to fetch workflow patterns" });
+    }
+  });
+
+  app.post("/api/workflow/patterns", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const patternData = { ...req.body, userId };
+      const pattern = await storage.createWorkflowPattern(patternData);
+      res.status(201).json(pattern);
+    } catch (error) {
+      console.error("Error creating workflow pattern:", error);
+      res.status(500).json({ error: "Failed to create workflow pattern" });
+    }
+  });
+
+  app.get("/api/workflow/metrics", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { jobId } = req.query;
+      const metrics = await storage.getWorkflowMetrics(userId, jobId);
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching workflow metrics:", error);
+      res.status(500).json({ error: "Failed to fetch workflow metrics" });
+    }
+  });
+
+  app.post("/api/workflow/metrics", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const metricData = { ...req.body, userId };
+      const metric = await storage.createWorkflowMetric(metricData);
+      res.status(201).json(metric);
+    } catch (error) {
+      console.error("Error creating workflow metric:", error);
+      res.status(500).json({ error: "Failed to create workflow metric" });
+    }
+  });
+
+  app.get("/api/workflow/optimizations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const optimizations = await storage.getWorkflowOptimizations(userId);
+      res.json(optimizations);
+    } catch (error) {
+      console.error("Error fetching workflow optimizations:", error);
+      res.status(500).json({ error: "Failed to fetch workflow optimizations" });
+    }
+  });
+
+  app.post("/api/workflow/optimizations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const optimizationData = { ...req.body, userId };
+      const optimization = await storage.createWorkflowOptimization(optimizationData);
+      res.status(201).json(optimization);
+    } catch (error) {
+      console.error("Error creating workflow optimization:", error);
+      res.status(500).json({ error: "Failed to create workflow optimization" });
+    }
+  });
+
+  app.put("/api/workflow/optimizations/:id/activate", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const optimization = await storage.activateWorkflowOptimization(id);
+      
+      if (!optimization) {
+        return res.status(404).json({ error: "Optimization not found" });
+      }
+      
+      res.json(optimization);
+    } catch (error) {
+      console.error("Error activating workflow optimization:", error);
+      res.status(500).json({ error: "Failed to activate workflow optimization" });
+    }
+  });
+
+  app.put("/api/workflow/optimizations/:id/deactivate", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const optimization = await storage.deactivateWorkflowOptimization(id);
+      
+      if (!optimization) {
+        return res.status(404).json({ error: "Optimization not found" });
+      }
+      
+      res.json(optimization);
+    } catch (error) {
+      console.error("Error deactivating workflow optimization:", error);
+      res.status(500).json({ error: "Failed to deactivate workflow optimization" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -25,6 +25,14 @@ import {
   type InsertJobCommunication,
   type JobSchedule,
   type InsertJobSchedule,
+  type WorkflowPattern,
+  type InsertWorkflowPattern,
+  type WorkflowRecommendation,
+  type InsertWorkflowRecommendation,
+  type WorkflowMetric,
+  type InsertWorkflowMetric,
+  type WorkflowOptimization,
+  type InsertWorkflowOptimization,
   type User,
   type UpsertUser,
   users,
@@ -40,7 +48,11 @@ import {
   communicationTemplates,
   clientPreferences,
   jobCommunications,
-  jobSchedule
+  jobSchedule,
+  workflowPatterns,
+  workflowRecommendations,
+  workflowMetrics,
+  workflowOptimizations
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
@@ -143,6 +155,26 @@ export interface IStorage {
   createJobScheduleEvent(event: InsertJobSchedule): Promise<JobSchedule>;
   updateJobScheduleEvent(id: string, event: Partial<JobSchedule>): Promise<JobSchedule | undefined>;
   deleteJobScheduleEvent(id: string): Promise<boolean>;
+
+  // Workflow recommendation engine methods
+  getWorkflowPatterns(userId: string): Promise<WorkflowPattern[]>;
+  createWorkflowPattern(pattern: InsertWorkflowPattern): Promise<WorkflowPattern>;
+  updateWorkflowPattern(id: string, pattern: Partial<WorkflowPattern>): Promise<WorkflowPattern | undefined>;
+  deleteWorkflowPattern(id: string): Promise<boolean>;
+
+  getWorkflowRecommendations(userId: string, status?: string): Promise<WorkflowRecommendation[]>;
+  createWorkflowRecommendation(recommendation: InsertWorkflowRecommendation): Promise<WorkflowRecommendation>;
+  updateWorkflowRecommendation(id: string, recommendation: Partial<WorkflowRecommendation>): Promise<WorkflowRecommendation | undefined>;
+  deleteWorkflowRecommendation(id: string): Promise<boolean>;
+
+  getWorkflowMetrics(userId: string, jobId?: string): Promise<WorkflowMetric[]>;
+  createWorkflowMetric(metric: InsertWorkflowMetric): Promise<WorkflowMetric>;
+
+  getWorkflowOptimizations(userId: string): Promise<WorkflowOptimization[]>;
+  createWorkflowOptimization(optimization: InsertWorkflowOptimization): Promise<WorkflowOptimization>;
+  updateWorkflowOptimization(id: string, optimization: Partial<WorkflowOptimization>): Promise<WorkflowOptimization | undefined>;
+  activateWorkflowOptimization(id: string): Promise<WorkflowOptimization | undefined>;
+  deactivateWorkflowOptimization(id: string): Promise<WorkflowOptimization | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -1239,6 +1271,132 @@ export class DatabaseStorage implements IStorage {
       .delete(jobSchedule)
       .where(eq(jobSchedule.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Workflow recommendation engine methods - DatabaseStorage implementations
+  async getWorkflowPatterns(userId: string): Promise<WorkflowPattern[]> {
+    return await db.select().from(workflowPatterns)
+      .where(eq(workflowPatterns.userId, userId))
+      .orderBy(workflowPatterns.lastObserved);
+  }
+
+  async createWorkflowPattern(pattern: InsertWorkflowPattern): Promise<WorkflowPattern> {
+    const [workflowPattern] = await db
+      .insert(workflowPatterns)
+      .values(pattern)
+      .returning();
+    return workflowPattern;
+  }
+
+  async updateWorkflowPattern(id: string, pattern: Partial<WorkflowPattern>): Promise<WorkflowPattern | undefined> {
+    const [workflowPattern] = await db
+      .update(workflowPatterns)
+      .set({ ...pattern, updatedAt: new Date() })
+      .where(eq(workflowPatterns.id, id))
+      .returning();
+    return workflowPattern;
+  }
+
+  async deleteWorkflowPattern(id: string): Promise<boolean> {
+    const result = await db
+      .delete(workflowPatterns)
+      .where(eq(workflowPatterns.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async getWorkflowRecommendations(userId: string, status?: string): Promise<WorkflowRecommendation[]> {
+    let query = db.select().from(workflowRecommendations)
+      .where(eq(workflowRecommendations.userId, userId));
+    
+    if (status) {
+      query = query.where(eq(workflowRecommendations.status, status));
+    }
+    
+    return await query.orderBy(workflowRecommendations.createdAt);
+  }
+
+  async createWorkflowRecommendation(recommendation: InsertWorkflowRecommendation): Promise<WorkflowRecommendation> {
+    const [workflowRecommendation] = await db
+      .insert(workflowRecommendations)
+      .values(recommendation)
+      .returning();
+    return workflowRecommendation;
+  }
+
+  async updateWorkflowRecommendation(id: string, recommendation: Partial<WorkflowRecommendation>): Promise<WorkflowRecommendation | undefined> {
+    const [workflowRecommendation] = await db
+      .update(workflowRecommendations)
+      .set({ ...recommendation, updatedAt: new Date() })
+      .where(eq(workflowRecommendations.id, id))
+      .returning();
+    return workflowRecommendation;
+  }
+
+  async deleteWorkflowRecommendation(id: string): Promise<boolean> {
+    const result = await db
+      .delete(workflowRecommendations)
+      .where(eq(workflowRecommendations.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async getWorkflowMetrics(userId: string, jobId?: string): Promise<WorkflowMetric[]> {
+    let query = db.select().from(workflowMetrics)
+      .where(eq(workflowMetrics.userId, userId));
+    
+    if (jobId) {
+      query = query.where(eq(workflowMetrics.jobId, jobId));
+    }
+    
+    return await query.orderBy(workflowMetrics.recordedAt);
+  }
+
+  async createWorkflowMetric(metric: InsertWorkflowMetric): Promise<WorkflowMetric> {
+    const [workflowMetric] = await db
+      .insert(workflowMetrics)
+      .values(metric)
+      .returning();
+    return workflowMetric;
+  }
+
+  async getWorkflowOptimizations(userId: string): Promise<WorkflowOptimization[]> {
+    return await db.select().from(workflowOptimizations)
+      .where(eq(workflowOptimizations.userId, userId))
+      .orderBy(workflowOptimizations.createdAt);
+  }
+
+  async createWorkflowOptimization(optimization: InsertWorkflowOptimization): Promise<WorkflowOptimization> {
+    const [workflowOptimization] = await db
+      .insert(workflowOptimizations)
+      .values(optimization)
+      .returning();
+    return workflowOptimization;
+  }
+
+  async updateWorkflowOptimization(id: string, optimization: Partial<WorkflowOptimization>): Promise<WorkflowOptimization | undefined> {
+    const [workflowOptimization] = await db
+      .update(workflowOptimizations)
+      .set({ ...optimization, updatedAt: new Date() })
+      .where(eq(workflowOptimizations.id, id))
+      .returning();
+    return workflowOptimization;
+  }
+
+  async activateWorkflowOptimization(id: string): Promise<WorkflowOptimization | undefined> {
+    const [workflowOptimization] = await db
+      .update(workflowOptimizations)
+      .set({ isActive: true, activatedAt: new Date(), updatedAt: new Date() })
+      .where(eq(workflowOptimizations.id, id))
+      .returning();
+    return workflowOptimization;
+  }
+
+  async deactivateWorkflowOptimization(id: string): Promise<WorkflowOptimization | undefined> {
+    const [workflowOptimization] = await db
+      .update(workflowOptimizations)
+      .set({ isActive: false, deactivatedAt: new Date(), updatedAt: new Date() })
+      .where(eq(workflowOptimizations.id, id))
+      .returning();
+    return workflowOptimization;
   }
 }
 

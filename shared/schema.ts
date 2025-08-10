@@ -417,6 +417,102 @@ export const upsertUserSchema = createInsertSchema(users).omit({
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+// Workflow Recommendation Engine Tables
+export const workflowPatterns = pgTable("workflow_patterns", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  patternType: text("pattern_type").notNull(), // 'task_sequence', 'time_preference', 'job_structure', 'material_ordering'
+  patternData: jsonb("pattern_data").notNull(), // Flexible JSON structure for pattern details
+  frequency: integer("frequency").notNull().default(1), // How often this pattern occurs
+  successRate: decimal("success_rate", { precision: 5, scale: 2 }).notNull().default("0"), // 0-100%
+  lastObserved: timestamp("last_observed").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const workflowRecommendations = pgTable("workflow_recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  recommendationType: text("recommendation_type").notNull(), // 'task_optimization', 'schedule_improvement', 'resource_allocation', 'process_enhancement'
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  actionableSteps: jsonb("actionable_steps").notNull(), // Array of specific steps
+  priority: text("priority").notNull().default("medium"), // low, medium, high, critical
+  estimatedImpact: text("estimated_impact").notNull(), // time_savings, cost_reduction, quality_improvement, etc.
+  impactMetrics: jsonb("impact_metrics"), // Predicted savings/improvements
+  basedOnPatterns: text("based_on_patterns").array(), // Array of pattern IDs this recommendation is based on
+  status: text("status").notNull().default("pending"), // pending, accepted, dismissed, implemented
+  implementedAt: timestamp("implemented_at"),
+  feedbackScore: integer("feedback_score"), // 1-5 rating from user
+  feedbackNotes: text("feedback_notes"),
+  expiresAt: timestamp("expires_at"), // Some recommendations may have time limits
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const workflowMetrics = pgTable("workflow_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  jobId: varchar("job_id").references(() => jobs.id),
+  metricType: text("metric_type").notNull(), // 'task_completion_time', 'schedule_adherence', 'quality_score', 'efficiency_rating'
+  metricValue: decimal("metric_value", { precision: 10, scale: 2 }).notNull(),
+  contextData: jsonb("context_data"), // Additional context about the metric
+  recordedAt: timestamp("recorded_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const workflowOptimizations = pgTable("workflow_optimizations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  optimizationType: text("optimization_type").notNull(), // 'process_reorder', 'time_block_adjustment', 'resource_reallocation'
+  originalProcess: jsonb("original_process").notNull(),
+  optimizedProcess: jsonb("optimized_process").notNull(),
+  performanceGain: decimal("performance_gain", { precision: 5, scale: 2 }), // Percentage improvement
+  implementationComplexity: text("implementation_complexity").notNull().default("medium"), // low, medium, high
+  isActive: boolean("is_active").notNull().default(false),
+  activatedAt: timestamp("activated_at"),
+  deactivatedAt: timestamp("deactivated_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Zod schemas for workflow recommendation engine
+export const insertWorkflowPatternSchema = createInsertSchema(workflowPatterns).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertWorkflowRecommendationSchema = createInsertSchema(workflowRecommendations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertWorkflowMetricSchema = createInsertSchema(workflowMetrics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertWorkflowOptimizationSchema = createInsertSchema(workflowOptimizations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Types for workflow recommendation engine
+export type WorkflowPattern = typeof workflowPatterns.$inferSelect;
+export type InsertWorkflowPattern = z.infer<typeof insertWorkflowPatternSchema>;
+
+export type WorkflowRecommendation = typeof workflowRecommendations.$inferSelect;
+export type InsertWorkflowRecommendation = z.infer<typeof insertWorkflowRecommendationSchema>;
+
+export type WorkflowMetric = typeof workflowMetrics.$inferSelect;
+export type InsertWorkflowMetric = z.infer<typeof insertWorkflowMetricSchema>;
+
+export type WorkflowOptimization = typeof workflowOptimizations.$inferSelect;
+export type InsertWorkflowOptimization = z.infer<typeof insertWorkflowOptimizationSchema>;
+
 // Client Communication Tables
 export const clientMessages = pgTable("client_messages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Hammer, Clock, Folder, ListChecks, Wrench, Bell, User, MessageCircle } from "lucide-react";
+import { Hammer, Clock, Folder, ListChecks, Wrench, Bell, User, MessageCircle, Lightbulb } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
 import EmployeeHours from "@/components/employee-hours";
 import JobFolders from "@/components/job-folders";
 import Cutlists from "@/components/cutlists";
@@ -46,6 +48,12 @@ export default function Home() {
             
             <div className="flex items-center space-x-4">
               <LanguageSwitcher />
+              <Link href="/workflow">
+                <Button variant="outline" size="sm" className="flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4" />
+                  Workflow AI
+                </Button>
+              </Link>
               <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
                 <Bell size={20} />
               </button>
