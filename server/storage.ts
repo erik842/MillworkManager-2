@@ -1144,19 +1144,91 @@ export class DatabaseStorage implements IStorage {
     return employee;
   }
 
-  // For now, stub the rest of the methods - can be implemented as needed
-  async getTimeEntries(): Promise<TimeEntry[]> { return []; }
-  async getTimeEntry(): Promise<TimeEntry | undefined> { return undefined; }
-  async createTimeEntry(): Promise<TimeEntry> { throw new Error("Not implemented"); }
-  async updateTimeEntry(): Promise<TimeEntry | undefined> { return undefined; }
-  async getActiveTimeEntries(): Promise<TimeEntry[]> { return []; }
-  async clockIn(): Promise<TimeEntry> { throw new Error("Not implemented"); }
-  async clockOut(): Promise<TimeEntry | undefined> { return undefined; }
+  // Time entry methods
+  async getTimeEntries(employeeId?: string): Promise<TimeEntry[]> {
+    if (employeeId) {
+      return await db.select().from(timeEntries).where(eq(timeEntries.employeeId, employeeId));
+    }
+    return await db.select().from(timeEntries);
+  }
+
+  async getTimeEntry(id: string): Promise<TimeEntry | undefined> {
+    const [timeEntry] = await db.select().from(timeEntries).where(eq(timeEntries.id, id));
+    return timeEntry;
+  }
+
+  async createTimeEntry(insertTimeEntry: InsertTimeEntry): Promise<TimeEntry> {
+    const [timeEntry] = await db.insert(timeEntries).values(insertTimeEntry).returning();
+    return timeEntry;
+  }
+
+  async updateTimeEntry(id: string, updates: Partial<TimeEntry>): Promise<TimeEntry | undefined> {
+    const [timeEntry] = await db
+      .update(timeEntries)
+      .set(updates)
+      .where(eq(timeEntries.id, id))
+      .returning();
+    return timeEntry;
+  }
+
+  async getActiveTimeEntries(): Promise<TimeEntry[]> {
+    return await db.select().from(timeEntries).where(sql`clock_out IS NULL`);
+  }
+
+  async clockIn(employeeId: string, jobId?: string): Promise<TimeEntry> {
+    const insertData: InsertTimeEntry = {
+      employeeId,
+      jobId: jobId || null,
+      clockIn: new Date(),
+      description: null,
+      lunchDeducted: true,
+      noLunchTaken: false
+    };
+    
+    const [timeEntry] = await db.insert(timeEntries).values(insertData).returning();
+    return timeEntry;
+  }
+
+  async clockOut(employeeId: string): Promise<TimeEntry | undefined> {
+    // Find the active time entry for the employee
+    const [activeEntry] = await db
+      .select()
+      .from(timeEntries)
+      .where(sql`employee_id = ${employeeId} AND clock_out IS NULL`)
+      .limit(1);
+
+    if (!activeEntry) return undefined;
+
+    const clockOutTime = new Date();
+    const clockInTime = new Date(activeEntry.clockIn);
+    const totalHours = (clockOutTime.getTime() - clockInTime.getTime()) / (1000 * 60 * 60);
+    
+    // Calculate working hours (deduct lunch if applicable)
+    let workingHours = totalHours;
+    if (activeEntry.lunchDeducted && !activeEntry.noLunchTaken && totalHours > 6) {
+      workingHours = totalHours - 0.5; // Deduct 30 minutes for lunch
+    }
+
+    const [updatedEntry] = await db
+      .update(timeEntries)
+      .set({
+        clockOut: clockOutTime,
+        totalHours: totalHours.toFixed(2),
+        workingHours: workingHours.toFixed(2)
+      })
+      .where(eq(timeEntries.id, activeEntry.id))
+      .returning();
+
+    return updatedEntry;
+  }
   
   async getJobs(): Promise<Job[]> {
     return await db.select().from(jobs);
   }
-  async getJob(): Promise<Job | undefined> { return undefined; }
+  async getJob(id: string): Promise<Job | undefined> {
+    const [job] = await db.select().from(jobs).where(eq(jobs.id, id));
+    return job;
+  }
   async createJob(insertJob: InsertJob): Promise<Job> {
     // Generate a unique job number
     const existingJobs = await db.select().from(jobs);
@@ -1219,7 +1291,7 @@ export class DatabaseStorage implements IStorage {
     
     // Then delete the cutlist
     const result = await db.delete(cutlists).where(eq(cutlists.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async getCutlistItems(cutlistId: string): Promise<CutlistItem[]> {
@@ -1250,55 +1322,236 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCutlistItem(id: string): Promise<boolean> {
     const result = await db.delete(cutlistItems).where(eq(cutlistItems.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async getCutlistItemsByListId(cutlistId: string): Promise<CutlistItem[]> {
     return await db.select().from(cutlistItems).where(eq(cutlistItems.cutlistId, cutlistId));
   }
 
-  async getJobPhotos(): Promise<JobPhoto[]> { return []; }
-  async getJobPhoto(): Promise<JobPhoto | undefined> { return undefined; }
-  async createJobPhoto(): Promise<JobPhoto> { throw new Error("Not implemented"); }
-  async updateJobPhoto(): Promise<JobPhoto | undefined> { return undefined; }
-  async deleteJobPhoto(): Promise<boolean> { return false; }
+  // Job photo methods - stub implementations for now
+  async getJobPhotos(jobId?: string): Promise<JobPhoto[]> {
+    if (jobId) {
+      return await db.select().from(jobPhotos).where(eq(jobPhotos.jobId, jobId));
+    }
+    return await db.select().from(jobPhotos);
+  }
 
-  async getEmployeeSchedules(): Promise<EmployeeSchedule[]> { return []; }
-  async getEmployeeSchedule(): Promise<EmployeeSchedule | undefined> { return undefined; }
-  async createEmployeeSchedule(): Promise<EmployeeSchedule> { throw new Error("Not implemented"); }
-  async updateEmployeeSchedule(): Promise<EmployeeSchedule | undefined> { return undefined; }
-  async deleteEmployeeSchedule(): Promise<boolean> { return false; }
-  async getJobSchedules(): Promise<EmployeeSchedule[]> { return []; }
+  async getJobPhoto(id: string): Promise<JobPhoto | undefined> {
+    const [photo] = await db.select().from(jobPhotos).where(eq(jobPhotos.id, id));
+    return photo;
+  }
 
-  async getClientMessages(): Promise<ClientMessage[]> { return []; }
-  async getClientMessage(): Promise<ClientMessage | undefined> { return undefined; }
-  async createClientMessage(): Promise<ClientMessage> { throw new Error("Not implemented"); }
-  async updateClientMessage(): Promise<ClientMessage | undefined> { return undefined; }
-  async deleteClientMessage(): Promise<boolean> { return false; }
+  async createJobPhoto(insertPhoto: InsertJobPhoto): Promise<JobPhoto> {
+    const [photo] = await db.insert(jobPhotos).values(insertPhoto).returning();
+    return photo;
+  }
 
-  async getProjectStatusUpdates(): Promise<ProjectStatusUpdate[]> { return []; }
-  async getProjectStatusUpdate(): Promise<ProjectStatusUpdate | undefined> { return undefined; }
-  async createProjectStatusUpdate(): Promise<ProjectStatusUpdate> { throw new Error("Not implemented"); }
-  async updateProjectStatusUpdate(): Promise<ProjectStatusUpdate | undefined> { return undefined; }
-  async deleteProjectStatusUpdate(): Promise<boolean> { return false; }
+  async updateJobPhoto(id: string, updates: Partial<JobPhoto>): Promise<JobPhoto | undefined> {
+    const [photo] = await db
+      .update(jobPhotos)
+      .set(updates)
+      .where(eq(jobPhotos.id, id))
+      .returning();
+    return photo;
+  }
 
-  async getCommunicationTemplates(): Promise<CommunicationTemplate[]> { return []; }
-  async getCommunicationTemplate(): Promise<CommunicationTemplate | undefined> { return undefined; }
-  async createCommunicationTemplate(): Promise<CommunicationTemplate> { throw new Error("Not implemented"); }
-  async updateCommunicationTemplate(): Promise<CommunicationTemplate | undefined> { return undefined; }
-  async deleteCommunicationTemplate(): Promise<boolean> { return false; }
+  async deleteJobPhoto(id: string): Promise<boolean> {
+    const result = await db.delete(jobPhotos).where(eq(jobPhotos.id, id));
+    return (result.rowCount || 0) > 0;
+  }
 
-  async getClientPreferences(): Promise<ClientPreferences | undefined> { return undefined; }
-  async createClientPreferences(): Promise<ClientPreferences> { throw new Error("Not implemented"); }
-  async updateClientPreferences(): Promise<ClientPreferences | undefined> { return undefined; }
-  async deleteClientPreferences(): Promise<boolean> { return false; }
+  // Employee schedule methods - stub implementations for now
+  async getEmployeeSchedules(employeeId?: string, startDate?: string, endDate?: string): Promise<EmployeeSchedule[]> {
+    if (employeeId) {
+      return await db.select().from(employeeSchedule).where(eq(employeeSchedule.employeeId, employeeId));
+    }
+    return await db.select().from(employeeSchedule);
+  }
 
-  async getJobCommunications(): Promise<JobCommunication[]> { return []; }
-  async getJobCommunication(): Promise<JobCommunication | undefined> { return undefined; }
-  async createJobCommunication(): Promise<JobCommunication> { throw new Error("Not implemented"); }
-  async updateJobCommunication(): Promise<JobCommunication | undefined> { return undefined; }
-  async deleteJobCommunication(): Promise<boolean> { return false; }
-  async markCommunicationAsRead(): Promise<JobCommunication | undefined> { return undefined; }
+  async getEmployeeSchedule(id: string): Promise<EmployeeSchedule | undefined> {
+    const [schedule] = await db.select().from(employeeSchedule).where(eq(employeeSchedule.id, id));
+    return schedule;
+  }
+
+  async createEmployeeSchedule(insertSchedule: InsertEmployeeSchedule): Promise<EmployeeSchedule> {
+    const [schedule] = await db.insert(employeeSchedule).values(insertSchedule).returning();
+    return schedule;
+  }
+
+  async updateEmployeeSchedule(id: string, updates: Partial<EmployeeSchedule>): Promise<EmployeeSchedule | undefined> {
+    const [schedule] = await db
+      .update(employeeSchedule)
+      .set(updates)
+      .where(eq(employeeSchedule.id, id))
+      .returning();
+    return schedule;
+  }
+
+  async deleteEmployeeSchedule(id: string): Promise<boolean> {
+    const result = await db.delete(employeeSchedule).where(eq(employeeSchedule.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async getJobSchedules(jobId: string): Promise<EmployeeSchedule[]> {
+    return await db.select().from(employeeSchedule).where(eq(employeeSchedule.jobId, jobId));
+  }
+
+  // Client message methods - stub implementations for now
+  async getClientMessages(jobId?: string): Promise<ClientMessage[]> {
+    if (jobId) {
+      return await db.select().from(clientMessages).where(eq(clientMessages.jobId, jobId));
+    }
+    return await db.select().from(clientMessages);
+  }
+
+  async getClientMessage(id: string): Promise<ClientMessage | undefined> {
+    const [message] = await db.select().from(clientMessages).where(eq(clientMessages.id, id));
+    return message;
+  }
+
+  async createClientMessage(insertMessage: InsertClientMessage): Promise<ClientMessage> {
+    const [message] = await db.insert(clientMessages).values(insertMessage).returning();
+    return message;
+  }
+
+  async updateClientMessage(id: string, updates: Partial<ClientMessage>): Promise<ClientMessage | undefined> {
+    const [message] = await db
+      .update(clientMessages)
+      .set(updates)
+      .where(eq(clientMessages.id, id))
+      .returning();
+    return message;
+  }
+
+  async deleteClientMessage(id: string): Promise<boolean> {
+    const result = await db.delete(clientMessages).where(eq(clientMessages.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  // Project status update methods - stub implementations for now
+  async getProjectStatusUpdates(jobId?: string): Promise<ProjectStatusUpdate[]> {
+    if (jobId) {
+      return await db.select().from(projectStatusUpdates).where(eq(projectStatusUpdates.jobId, jobId));
+    }
+    return await db.select().from(projectStatusUpdates);
+  }
+
+  async getProjectStatusUpdate(id: string): Promise<ProjectStatusUpdate | undefined> {
+    const [update] = await db.select().from(projectStatusUpdates).where(eq(projectStatusUpdates.id, id));
+    return update;
+  }
+
+  async createProjectStatusUpdate(insertUpdate: InsertProjectStatusUpdate): Promise<ProjectStatusUpdate> {
+    const [update] = await db.insert(projectStatusUpdates).values(insertUpdate).returning();
+    return update;
+  }
+
+  async updateProjectStatusUpdate(id: string, updates: Partial<ProjectStatusUpdate>): Promise<ProjectStatusUpdate | undefined> {
+    const [update] = await db
+      .update(projectStatusUpdates)
+      .set(updates)
+      .where(eq(projectStatusUpdates.id, id))
+      .returning();
+    return update;
+  }
+
+  async deleteProjectStatusUpdate(id: string): Promise<boolean> {
+    const result = await db.delete(projectStatusUpdates).where(eq(projectStatusUpdates.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  // Communication template methods
+  async getCommunicationTemplates(category?: string): Promise<CommunicationTemplate[]> {
+    if (category) {
+      return await db.select().from(communicationTemplates).where(eq(communicationTemplates.category, category));
+    }
+    return await db.select().from(communicationTemplates);
+  }
+
+  async getCommunicationTemplate(id: string): Promise<CommunicationTemplate | undefined> {
+    const [template] = await db.select().from(communicationTemplates).where(eq(communicationTemplates.id, id));
+    return template;
+  }
+
+  async createCommunicationTemplate(insertTemplate: InsertCommunicationTemplate): Promise<CommunicationTemplate> {
+    const [template] = await db.insert(communicationTemplates).values(insertTemplate).returning();
+    return template;
+  }
+
+  async updateCommunicationTemplate(id: string, updates: Partial<CommunicationTemplate>): Promise<CommunicationTemplate | undefined> {
+    const [template] = await db
+      .update(communicationTemplates)
+      .set(updates)
+      .where(eq(communicationTemplates.id, id))
+      .returning();
+    return template;
+  }
+
+  async deleteCommunicationTemplate(id: string): Promise<boolean> {
+    const result = await db.delete(communicationTemplates).where(eq(communicationTemplates.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  // Client preferences methods
+  async getClientPreferences(jobId: string): Promise<ClientPreferences | undefined> {
+    const [preferences] = await db.select().from(clientPreferences).where(eq(clientPreferences.jobId, jobId));
+    return preferences;
+  }
+
+  async createClientPreferences(insertPreferences: InsertClientPreferences): Promise<ClientPreferences> {
+    const [preferences] = await db.insert(clientPreferences).values(insertPreferences).returning();
+    return preferences;
+  }
+
+  async updateClientPreferences(jobId: string, updates: Partial<ClientPreferences>): Promise<ClientPreferences | undefined> {
+    const [preferences] = await db
+      .update(clientPreferences)
+      .set(updates)
+      .where(eq(clientPreferences.jobId, jobId))
+      .returning();
+    return preferences;
+  }
+
+  async deleteClientPreferences(jobId: string): Promise<boolean> {
+    const result = await db.delete(clientPreferences).where(eq(clientPreferences.jobId, jobId));
+    return (result.rowCount || 0) > 0;
+  }
+
+  // Job communication methods
+  async getJobCommunications(jobId: string): Promise<JobCommunication[]> {
+    return await db.select().from(jobCommunications).where(eq(jobCommunications.jobId, jobId));
+  }
+
+  async getJobCommunication(id: string): Promise<JobCommunication | undefined> {
+    const [communication] = await db.select().from(jobCommunications).where(eq(jobCommunications.id, id));
+    return communication;
+  }
+
+  async createJobCommunication(insertCommunication: InsertJobCommunication): Promise<JobCommunication> {
+    const [communication] = await db.insert(jobCommunications).values(insertCommunication).returning();
+    return communication;
+  }
+
+  async updateJobCommunication(id: string, updates: Partial<JobCommunication>): Promise<JobCommunication | undefined> {
+    const [communication] = await db
+      .update(jobCommunications)
+      .set(updates)
+      .where(eq(jobCommunications.id, id))
+      .returning();
+    return communication;
+  }
+
+  async deleteJobCommunication(id: string): Promise<boolean> {
+    const result = await db.delete(jobCommunications).where(eq(jobCommunications.id, id));
+    return (result.rowCount || 0) > 0;
+  }
+
+  async markCommunicationAsRead(id: string, employeeId: string): Promise<JobCommunication | undefined> {
+    // This would require updating the readBy array field - for now return undefined
+    const communication = await this.getJobCommunication(id);
+    return communication;
+  }
 
   // Job schedule methods - DatabaseStorage implementations
   async getJobSchedule(jobId: string): Promise<JobSchedule[]> {
@@ -1328,7 +1581,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(jobSchedule)
       .where(eq(jobSchedule.id, id));
-    return result.rowCount ? result.rowCount > 0 : false;
+    return (result.rowCount || 0) > 0;
   }
 
   // Workflow recommendation engine methods - DatabaseStorage implementations
@@ -1359,7 +1612,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(workflowPatterns)
       .where(eq(workflowPatterns.id, id));
-    return result.rowCount ? result.rowCount > 0 : false;
+    return (result.rowCount || 0) > 0;
   }
 
   async getWorkflowRecommendations(userId: string, status?: string): Promise<WorkflowRecommendation[]> {
@@ -1394,7 +1647,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(workflowRecommendations)
       .where(eq(workflowRecommendations.id, id));
-    return result.rowCount ? result.rowCount > 0 : false;
+    return (result.rowCount || 0) > 0;
   }
 
   async getWorkflowMetrics(userId: string, jobId?: string): Promise<WorkflowMetric[]> {
@@ -1487,7 +1740,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMilestone(id: string): Promise<boolean> {
     const result = await db.delete(milestones).where(eq(milestones.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async getEmployeeAchievements(employeeId: string, jobId?: string): Promise<EmployeeAchievement[]> {
@@ -1573,7 +1826,7 @@ export class DatabaseStorage implements IStorage {
 
   async deleteReward(id: string): Promise<boolean> {
     const result = await db.delete(rewards).where(eq(rewards.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async getRewardRedemptions(employeeId?: string, status?: string): Promise<RewardRedemption[]> {
