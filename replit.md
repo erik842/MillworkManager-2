@@ -65,3 +65,9 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - Cabinet plans now appear under Shop → Shop Drawings instead of Job → Plans
 - Updated schema to consolidate cabinet_plan type into shop_drawing type
 - Enhanced shop interface with dedicated shop drawings tab for better organization
+- **Streamlined Job Information**: Removed redundant client field from job management since it was always the same as builder
+- Job forms now only show "Customer (Builder)" field instead of separate client/builder fields
+- Updated job display to show builder information as "Customer" for clarity
+- **Improved Messaging Interface**: Redesigned job communication layout for better usability
+- Moved attachment and emoji buttons outside text area to prevent typing interference
+- Created larger, cleaner text input with organized toolbar below for type and priority selection

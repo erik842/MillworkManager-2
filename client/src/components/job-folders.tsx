@@ -29,7 +29,6 @@ export default function JobFolders() {
   const [editingJobId, setEditingJobId] = useState<string | null>(null);
   const [newJob, setNewJob] = useState({
     name: "",
-    client: "",
     builder: "",
     dueDate: "",
     budget: "",
@@ -271,8 +270,7 @@ export default function JobFolders() {
     setEditingJobId(job.id);
     setNewJob({
       name: job.name,
-      client: job.client,
-      builder: job.builder || "",
+      builder: job.client || job.builder || "", // Use client as builder for backwards compatibility
       dueDate: job.dueDate ? new Date(job.dueDate).toISOString().split('T')[0] : "",
       budget: job.budget ? job.budget.toString() : "",
       jobAddress: job.jobAddress || "",
@@ -289,7 +287,7 @@ export default function JobFolders() {
     mutationFn: async (job: any) => {
       const jobData = {
         ...job,
-        client: job.builder || job.client, // Map builder to client (required field)
+        client: job.builder, // Use builder as client
         budget: job.budget ? parseFloat(job.budget) : null,
         dueDate: job.dueDate || null,
         scopeStartDate: job.scopeStartDate || null,
@@ -320,7 +318,6 @@ export default function JobFolders() {
       // Reset form and editing state
       setNewJob({
         name: "",
-        client: "",
         builder: "",
         dueDate: "",
         budget: "",
@@ -445,8 +442,7 @@ export default function JobFolders() {
   const filteredJobs = jobs.filter((job) => {
     const matchesSearch = job.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         job.jobNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (job.builder && job.builder.toLowerCase().includes(searchTerm.toLowerCase()));
+                         job.jobNumber.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || job.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -802,15 +798,9 @@ export default function JobFolders() {
                       </h4>
                       <div className="space-y-2 text-sm">
                         <div className="flex justify-between">
-                          <span className="text-gray-600">Client:</span>
-                          <span>{selectedJob.client}</span>
+                          <span className="text-gray-600">Builder:</span>
+                          <span>{selectedJob.client || selectedJob.builder}</span>
                         </div>
-                        {selectedJob.builder && (
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Builder:</span>
-                            <span>{selectedJob.builder}</span>
-                          </div>
-                        )}
                         <div className="flex justify-between">
                           <span className="text-gray-600">Address:</span>
                           <span>{selectedJob.jobAddress || "Not set"}</span>
