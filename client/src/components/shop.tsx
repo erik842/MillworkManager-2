@@ -10,8 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Plus, Package, AlertTriangle, Calendar, Truck, Calculator, Download, Home, Grid } from "lucide-react";
-import type { ShopMaterial, MaterialRequest, ShopSchedule, Employee } from "@shared/schema";
+import { Search, Plus, Package, AlertTriangle, Calendar, Truck, Calculator, Download, Home, Grid, FileText, Eye } from "lucide-react";
+import type { ShopMaterial, MaterialRequest, ShopSchedule, Employee, JobPlan } from "@shared/schema";
 
 export default function Shop() {
   const { toast } = useToast();
@@ -36,6 +36,11 @@ export default function Shop() {
   // Fetch employees for assignments
   const { data: employees = [] } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
+  });
+
+  // Fetch shop drawings (cabinet plans)
+  const { data: shopDrawings = [] } = useQuery<JobPlan[]>({
+    queryKey: ["/api/shop/drawings"],
   });
 
   const getStockStatusColor = (current: number, minimum: number) => {
@@ -163,10 +168,11 @@ export default function Shop() {
       </div>
 
       <Tabs defaultValue="materials" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="materials">Materials & Inventory</TabsTrigger>
           <TabsTrigger value="requests">Material Requests</TabsTrigger>
           <TabsTrigger value="schedule">Shop Schedule</TabsTrigger>
+          <TabsTrigger value="drawings">Shop Drawings</TabsTrigger>
           <TabsTrigger value="cutlists">Cabinetry Cutlists</TabsTrigger>
         </TabsList>
 
@@ -378,6 +384,108 @@ export default function Shop() {
                   )}
                 </TableBody>
               </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="drawings" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-semibold">Shop Drawings</h3>
+            <Button className="bg-primary hover:bg-primary-dark">
+              <Plus size={16} className="mr-2" />
+              Upload Drawing
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Card>
+              <CardContent className="p-4">
+                <h5 className="font-medium mb-3 flex items-center">
+                  <Home size={14} className="mr-2" />
+                  Cabinet Plans
+                </h5>
+                <p className="text-sm text-gray-500 mb-4">Detailed cabinet construction drawings and specifications</p>
+                <div className="space-y-2">
+                  {shopDrawings.filter(plan => plan.title.toLowerCase().includes('cabinet')).length === 0 ? (
+                    <p className="text-sm text-gray-500">No cabinet plans uploaded</p>
+                  ) : (
+                    shopDrawings.filter(plan => plan.title.toLowerCase().includes('cabinet')).map(plan => (
+                      <div key={plan.id} className="flex items-center justify-between">
+                        <span className="text-sm truncate">{plan.title}</span>
+                        <Button variant="ghost" size="sm">
+                          <Eye size={12} />
+                        </Button>
+                      </div>
+                    ))
+                  )}
+                </div>
+                <Button variant="outline" size="sm" className="w-full mt-3">
+                  Upload Cabinet Plans
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <h5 className="font-medium mb-3 flex items-center">
+                  <Grid size={14} className="mr-2" />
+                  Millwork Details
+                </h5>
+                <p className="text-sm text-gray-500 mb-4">Custom millwork and trim detail drawings</p>
+                <div className="space-y-2">
+                  <p className="text-sm text-gray-500">No millwork details uploaded</p>
+                </div>
+                <Button variant="outline" size="sm" className="w-full mt-3">
+                  Upload Millwork Details
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <h5 className="font-medium mb-3 flex items-center">
+                  <Package size={14} className="mr-2" />
+                  Assembly Drawings
+                </h5>
+                <p className="text-sm text-gray-500 mb-4">Step-by-step assembly and installation guides</p>
+                <div className="space-y-2">
+                  <p className="text-sm text-gray-500">No assembly drawings uploaded</p>
+                </div>
+                <Button variant="outline" size="sm" className="w-full mt-3">
+                  Upload Assembly Drawings
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Recent Drawings */}
+          <Card>
+            <CardContent className="p-4">
+              <h4 className="font-medium mb-4">Recent Shop Drawings</h4>
+              {shopDrawings.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  No shop drawings uploaded yet. Upload your first drawing to get started.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {shopDrawings.slice(0, 5).map((drawing) => (
+                    <div key={drawing.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <FileText size={16} className="text-primary" />
+                        <div>
+                          <p className="font-medium text-sm">{drawing.title}</p>
+                          <p className="text-xs text-gray-500">
+                            {new Date(drawing.uploadedAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="sm">
+                        <Eye size={14} />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

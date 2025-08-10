@@ -1102,7 +1102,7 @@ export default function JobFolders() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {["architectural", "shop_drawing", "cabinet_plan"].map((planType) => {
+                  {["architectural", "shop_drawing"].map((planType) => {
                     const typePlans = jobPlans.filter(plan => plan.planType === planType);
                     const typeLabel = planType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
                     

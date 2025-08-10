@@ -47,7 +47,9 @@ import {
   type InsertLeaderboard,
   type User,
   type UpsertUser,
+  type JobPlan,
   users,
+  jobPlans,
   employees,
   timeEntries,
   jobs,
@@ -105,6 +107,9 @@ export interface IStorage {
   getJob(id: string): Promise<Job | undefined>;
   createJob(job: InsertJob): Promise<Job>;
   updateJob(id: string, job: Partial<Job>): Promise<Job | undefined>;
+
+  // Shop drawings methods
+  getShopDrawings(): Promise<JobPlan[]>;
 
   // Cutlist methods
   getCutlists(jobId?: string): Promise<Cutlist[]>;
@@ -1173,6 +1178,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(jobs.id, id))
       .returning();
     return job;
+  }
+
+  async getShopDrawings(): Promise<JobPlan[]> {
+    return await db.select().from(jobPlans).where(eq(jobPlans.planType, "shop_drawing"));
   }
 
   async getCutlists(jobId?: string): Promise<Cutlist[]> {

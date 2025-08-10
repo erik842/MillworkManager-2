@@ -57,3 +57,11 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - **Payroll Integration**: BizChecks format (export functionality)
 - **Mapping/Geolocation**: Used for automatic address lookup and geofencing during punch-in/out.
 - **NPM Packages**: `wouter`, `shadcn/ui`, `radix-ui/react-*-*`, `tailwindcss`, `tanstack/react-query`, `vite`, `express`, `drizzle-orm`, `drizzle-kit`, `connect-pg-simple`, `tsx`, `zod`, `esbuild`.
+
+## Recent Changes
+
+### August 10, 2025
+- **Reorganized Plan Management**: Moved cabinet plans from job plans section to shop drawings section in shop management
+- Cabinet plans now appear under Shop → Shop Drawings instead of Job → Plans
+- Updated schema to consolidate cabinet_plan type into shop_drawing type
+- Enhanced shop interface with dedicated shop drawings tab for better organization

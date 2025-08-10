@@ -1351,6 +1351,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Shop Drawings route
+  app.get("/api/shop/drawings", async (req, res) => {
+    try {
+      const shopDrawings = await storage.getShopDrawings();
+      res.json(shopDrawings);
+    } catch (error) {
+      console.error("Error fetching shop drawings:", error);
+      res.status(500).json({ error: "Failed to fetch shop drawings" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
