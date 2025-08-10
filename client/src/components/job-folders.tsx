@@ -1461,108 +1461,111 @@ export default function JobFolders() {
                   )}
                 </div>
 
-                {/* Slack-style message input */}
+                {/* Improved message input */}
                 <div className="border-t bg-white p-4">
-                  <form onSubmit={handleSendMessage} className="space-y-2">
-                    {/* Type and priority selectors - minimal */}
-                    <div className="flex items-center space-x-2 text-xs">
-                      <Select value={messageType} onValueChange={setMessageType}>
-                        <SelectTrigger className="w-auto h-6 text-xs border-none shadow-none">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="general">💬 General</SelectItem>
-                          <SelectItem value="update">📢 Update</SelectItem>
-                          <SelectItem value="issue">⚠️ Issue</SelectItem>
-                          <SelectItem value="question">❓ Question</SelectItem>
-                          <SelectItem value="note">📝 Note</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      {messagePriority !== "normal" && (
-                        <Select value={messagePriority} onValueChange={setMessagePriority}>
-                          <SelectTrigger className="w-auto h-6 text-xs border-none shadow-none">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="low">🔵 Low</SelectItem>
-                            <SelectItem value="normal">⚪ Normal</SelectItem>
-                            <SelectItem value="high">🟡 High</SelectItem>
-                            <SelectItem value="urgent">🔴 Urgent</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </div>
-                    
-                    {/* Message input */}
-                    <div className="relative border rounded-lg">
-                      <Textarea
-                        value={newMessage}
-                        onChange={(e) => setNewMessage(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            handleSendMessage(e);
-                          }
-                        }}
-                        placeholder={`Message #${selectedJob.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-                        className="border-none resize-none min-h-[44px] max-h-32 pr-16 shadow-none focus-visible:ring-0"
-                        rows={1}
-                      />
-                      
-                      {/* Bottom toolbar */}
-                      <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
-                          <Button 
-                            type="button" 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-6 w-6 p-0 text-gray-500 hover:text-gray-700"
-                          >
-                            <Paperclip size={14} />
-                          </Button>
-                          <Button 
-                            type="button" 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-6 w-6 p-0 text-gray-500 hover:text-gray-700"
-                          >
-                            <Smile size={14} />
-                          </Button>
-                          {messagePriority === "normal" && (
-                            <Button 
-                              type="button" 
-                              variant="ghost" 
-                              size="sm" 
-                              className="h-6 text-xs text-gray-500 hover:text-gray-700"
-                              onClick={() => setMessagePriority("high")}
-                            >
-                              Priority
-                            </Button>
-                          )}
-                        </div>
-                        
-                        <Button 
-                          type="submit" 
-                          disabled={!newMessage.trim() || createCommunicationMutation.isPending}
-                          size="sm"
-                          className="h-6 w-6 p-0 bg-green-600 hover:bg-green-700"
-                        >
-                          <Send size={12} />
-                        </Button>
+                  <form onSubmit={handleSendMessage} className="space-y-3">
+                    {/* Clean message input area */}
+                    <div className="flex items-end space-x-3">
+                      <div className="flex-1">
+                        <Textarea
+                          value={newMessage}
+                          onChange={(e) => setNewMessage(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              handleSendMessage(e);
+                            }
+                          }}
+                          placeholder={`Message #${selectedJob.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                          className="resize-none min-h-[60px] max-h-32 border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                          rows={2}
+                        />
                       </div>
+                      
+                      <Button 
+                        type="submit" 
+                        disabled={!newMessage.trim() || createCommunicationMutation.isPending}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 h-auto"
+                      >
+                        <Send size={16} className="mr-1" />
+                        Send
+                      </Button>
                     </div>
-                    
-                    <div className="flex items-center justify-between text-xs text-gray-500">
+
+                    {/* Action toolbar - below input, not interfering */}
+                    <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
-                        <span>Press ⏎ to send, Shift+⏎ for new line</span>
+                        {/* Message type selector */}
+                        <div className="flex items-center space-x-2">
+                          <label className="text-xs text-gray-600">Type:</label>
+                          <Select value={messageType} onValueChange={setMessageType}>
+                            <SelectTrigger className="w-32 h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="general">💬 General</SelectItem>
+                              <SelectItem value="update">📢 Update</SelectItem>
+                              <SelectItem value="issue">⚠️ Issue</SelectItem>
+                              <SelectItem value="question">❓ Question</SelectItem>
+                              <SelectItem value="note">📝 Note</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Priority selector */}
+                        <div className="flex items-center space-x-2">
+                          <label className="text-xs text-gray-600">Priority:</label>
+                          <Select value={messagePriority} onValueChange={setMessagePriority}>
+                            <SelectTrigger className="w-24 h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="low">🔵 Low</SelectItem>
+                              <SelectItem value="normal">⚪ Normal</SelectItem>
+                              <SelectItem value="high">🟡 High</SelectItem>
+                              <SelectItem value="urgent">🔴 Urgent</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Action buttons */}
+                        <div className="flex items-center space-x-1">
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700"
+                            title="Attach file"
+                          >
+                            <Paperclip size={16} />
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="sm" 
+                            className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700"
+                            title="Add emoji"
+                          >
+                            <Smile size={16} />
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Character count and status */}
+                      <div className="flex items-center space-x-3 text-xs text-gray-500">
+                        {newMessage.length > 0 && (
+                          <span>{newMessage.length} characters</span>
+                        )}
                         <div className="flex items-center space-x-1">
                           <span className="text-green-600">📱</span>
-                          <span>{employees.filter(emp => emp.phoneNumber && emp.isActive).length} team members will be notified via SMS</span>
+                          <span>{employees.filter(emp => emp.phoneNumber && emp.isActive).length} team members</span>
                         </div>
                       </div>
-                      {newMessage.length > 0 && (
-                        <span>{newMessage.length} characters</span>
-                      )}
+                    </div>
+                    
+                    {/* Help text */}
+                    <div className="text-xs text-gray-500">
+                      Press Enter to send, Shift+Enter for new line
                     </div>
                   </form>
                 </div>
