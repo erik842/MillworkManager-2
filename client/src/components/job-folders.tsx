@@ -35,6 +35,7 @@ export default function JobFolders() {
     scopeStartDate: "",
     scopeEndDate: "",
     workingHours: "",
+    lockboxCode: "",
   });
 
   // Schedule state
@@ -276,6 +277,7 @@ export default function JobFolders() {
       scopeStartDate: job.scopeStartDate ? new Date(job.scopeStartDate).toISOString().split('T')[0] : "",
       scopeEndDate: job.scopeEndDate ? new Date(job.scopeEndDate).toISOString().split('T')[0] : "",
       workingHours: job.workingHours || "",
+      lockboxCode: job.lockboxCode || "",
     });
     setShowJobDetails(false); // Close the details dialog
   };
@@ -290,6 +292,7 @@ export default function JobFolders() {
         dueDate: job.dueDate || null,
         scopeStartDate: job.scopeStartDate || null,
         scopeEndDate: job.scopeEndDate || null,
+        lockboxCode: job.lockboxCode || null,
         status: "active",
         progress: 0,
       };
@@ -323,6 +326,7 @@ export default function JobFolders() {
         scopeStartDate: "",
         scopeEndDate: "",
         workingHours: "",
+        lockboxCode: "",
       });
       setIsEditingJob(false);
       setEditingJobId(null);
@@ -591,6 +595,16 @@ export default function JobFolders() {
                 />
               </div>
               <div>
+                <Label htmlFor="lockbox-code">Lockbox Code</Label>
+                <Input
+                  id="lockbox-code"
+                  type="text"
+                  placeholder="Enter lockbox code..."
+                  value={newJob.lockboxCode}
+                  onChange={(e) => setNewJob(prev => ({ ...prev, lockboxCode: e.target.value }))}
+                />
+              </div>
+              <div>
                 <Label htmlFor="job-working-hours">Working Hours</Label>
                 <Input
                   id="job-working-hours"
@@ -662,6 +676,7 @@ export default function JobFolders() {
                       scopeStartDate: "",
                       scopeEndDate: "",
                       workingHours: "",
+                      lockboxCode: "",
                     });
                   }}
                   className="ml-2"
