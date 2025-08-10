@@ -551,7 +551,7 @@ export default function JobFolders() {
                 <div className="space-y-3 mb-4">
                   {job.builder && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Customer:</span>
+                      <span className="text-gray-600">Builder:</span>
                       <span className="font-medium">{job.builder}</span>
                     </div>
                   )}
@@ -627,7 +627,7 @@ export default function JobFolders() {
                 />
               </div>
               <div>
-                <Label htmlFor="job-builder">Customer (Builder) *</Label>
+                <Label htmlFor="job-builder">Builder *</Label>
                 <Input
                   id="job-builder"
                   type="text"
