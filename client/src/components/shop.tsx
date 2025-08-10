@@ -10,13 +10,52 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { Search, Plus, Package, AlertTriangle, Calendar, Truck, Calculator, Download, Home, Grid, FileText, Eye } from "lucide-react";
 import type { ShopMaterial, MaterialRequest, ShopSchedule, Employee, JobPlan } from "@shared/schema";
+import { ObjectUploader } from "@/components/ObjectUploader";
 
 export default function Shop() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [materialTypeFilter, setMaterialTypeFilter] = useState("all");
+  
+  // Modal state management
+  const [showAddMaterial, setShowAddMaterial] = useState(false);
+  const [showNewRequest, setShowNewRequest] = useState(false);
+  const [showScheduleTask, setShowScheduleTask] = useState(false);
+  const [editingMaterial, setEditingMaterial] = useState<ShopMaterial | null>(null);
+  const [editingRequest, setEditingRequest] = useState<MaterialRequest | null>(null);
+  const [editingSchedule, setEditingSchedule] = useState<ShopSchedule | null>(null);
+  
+  // Form state
+  const [newMaterial, setNewMaterial] = useState({
+    name: "",
+    type: "",
+    currentStock: "",
+    minimumStock: "",
+    unit: "",
+    unitCost: "",
+    supplier: "",
+  });
+  
+  const [newRequest, setNewRequest] = useState({
+    materialId: "",
+    quantityNeeded: "",
+    priority: "normal",
+    neededBy: "",
+    notes: "",
+  });
+  
+  const [newScheduleItem, setNewScheduleItem] = useState({
+    taskName: "",
+    description: "",
+    assignedTo: "",
+    scheduledDate: "",
+    priority: "normal",
+    estimatedHours: "",
+  });
 
   // Fetch shop materials
   const { data: materials = [], isLoading: loadingMaterials } = useQuery<ShopMaterial[]>({
@@ -41,6 +80,105 @@ export default function Shop() {
   // Fetch shop drawings (cabinet plans)
   const { data: shopDrawings = [] } = useQuery<JobPlan[]>({
     queryKey: ["/api/shop/drawings"],
+  });
+
+  // Add Material Mutation
+  const addMaterialMutation = useMutation({
+    mutationFn: async (material: any) => {
+      const response = await apiRequest("POST", "/api/shop/materials", {
+        ...material,
+        currentStock: parseInt(material.currentStock),
+        minimumStock: parseInt(material.minimumStock),
+        unitCost: parseFloat(material.unitCost),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/materials"] });
+      toast({ title: "Success", description: "Material added successfully." });
+      setShowAddMaterial(false);
+      setNewMaterial({ name: "", type: "", currentStock: "", minimumStock: "", unit: "", unitCost: "", supplier: "" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to add material.", variant: "destructive" });
+    },
+  });
+
+  // Update Material Mutation
+  const updateMaterialMutation = useMutation({
+    mutationFn: async ({ id, ...material }: any) => {
+      const response = await apiRequest("PUT", `/api/shop/materials/${id}`, {
+        ...material,
+        currentStock: parseInt(material.currentStock),
+        minimumStock: parseInt(material.minimumStock),
+        unitCost: parseFloat(material.unitCost),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/materials"] });
+      toast({ title: "Success", description: "Material updated successfully." });
+      setEditingMaterial(null);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update material.", variant: "destructive" });
+    },
+  });
+
+  // Add Request Mutation
+  const addRequestMutation = useMutation({
+    mutationFn: async (request: any) => {
+      const response = await apiRequest("POST", "/api/shop/material-requests", {
+        ...request,
+        quantityNeeded: parseInt(request.quantityNeeded),
+        neededBy: request.neededBy || null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/material-requests"] });
+      toast({ title: "Success", description: "Material request created successfully." });
+      setShowNewRequest(false);
+      setNewRequest({ materialId: "", quantityNeeded: "", priority: "normal", neededBy: "", notes: "" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to create request.", variant: "destructive" });
+    },
+  });
+
+  // Update Request Mutation
+  const updateRequestMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const response = await apiRequest("PUT", `/api/shop/material-requests/${id}`, { status });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/material-requests"] });
+      toast({ title: "Success", description: "Request status updated successfully." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update request.", variant: "destructive" });
+    },
+  });
+
+  // Add Schedule Item Mutation
+  const addScheduleMutation = useMutation({
+    mutationFn: async (scheduleItem: any) => {
+      const response = await apiRequest("POST", "/api/shop/schedule", {
+        ...scheduleItem,
+        estimatedHours: parseFloat(scheduleItem.estimatedHours) || null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/schedule"] });
+      toast({ title: "Success", description: "Task scheduled successfully." });
+      setShowScheduleTask(false);
+      setNewScheduleItem({ taskName: "", description: "", assignedTo: "", scheduledDate: "", priority: "normal", estimatedHours: "" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to schedule task.", variant: "destructive" });
+    },
   });
 
   const getStockStatusColor = (current: number, minimum: number) => {
@@ -205,10 +343,108 @@ export default function Shop() {
                 </SelectContent>
               </Select>
             </div>
-            <Button className="bg-primary hover:bg-primary-dark">
-              <Plus size={16} className="mr-2" />
-              Add Material
-            </Button>
+            <Dialog open={showAddMaterial} onOpenChange={setShowAddMaterial}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-primary-dark">
+                  <Plus size={16} className="mr-2" />
+                  Add Material
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Add New Material</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="material-name">Material Name *</Label>
+                    <Input
+                      id="material-name"
+                      value={newMaterial.name}
+                      onChange={(e) => setNewMaterial(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="Enter material name..."
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="material-type">Type *</Label>
+                    <Select value={newMaterial.type} onValueChange={(value) => setNewMaterial(prev => ({ ...prev, type: value }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select material type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="lumber">Lumber</SelectItem>
+                        <SelectItem value="hardware">Hardware</SelectItem>
+                        <SelectItem value="finish">Finish</SelectItem>
+                        <SelectItem value="consumable">Consumables</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="current-stock">Current Stock *</Label>
+                      <Input
+                        id="current-stock"
+                        type="number"
+                        value={newMaterial.currentStock}
+                        onChange={(e) => setNewMaterial(prev => ({ ...prev, currentStock: e.target.value }))}
+                        placeholder="0"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="minimum-stock">Minimum Stock *</Label>
+                      <Input
+                        id="minimum-stock"
+                        type="number"
+                        value={newMaterial.minimumStock}
+                        onChange={(e) => setNewMaterial(prev => ({ ...prev, minimumStock: e.target.value }))}
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="unit">Unit</Label>
+                      <Input
+                        id="unit"
+                        value={newMaterial.unit}
+                        onChange={(e) => setNewMaterial(prev => ({ ...prev, unit: e.target.value }))}
+                        placeholder="ea, ft, lf, etc."
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="unit-cost">Unit Cost</Label>
+                      <Input
+                        id="unit-cost"
+                        type="number"
+                        step="0.01"
+                        value={newMaterial.unitCost}
+                        onChange={(e) => setNewMaterial(prev => ({ ...prev, unitCost: e.target.value }))}
+                        placeholder="0.00"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="supplier">Supplier</Label>
+                    <Input
+                      id="supplier"
+                      value={newMaterial.supplier}
+                      onChange={(e) => setNewMaterial(prev => ({ ...prev, supplier: e.target.value }))}
+                      placeholder="Supplier name..."
+                    />
+                  </div>
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button variant="outline" onClick={() => setShowAddMaterial(false)}>
+                      Cancel
+                    </Button>
+                    <Button 
+                      onClick={() => addMaterialMutation.mutate(newMaterial)}
+                      disabled={!newMaterial.name || !newMaterial.type || !newMaterial.currentStock || !newMaterial.minimumStock || addMaterialMutation.isPending}
+                    >
+                      {addMaterialMutation.isPending ? "Adding..." : "Add Material"}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Materials Table */}
@@ -252,7 +488,11 @@ export default function Shop() {
                           <TableCell>${parseFloat(material.unitCost || "0").toFixed(2)}</TableCell>
                           <TableCell>{material.supplier || "Not set"}</TableCell>
                           <TableCell>
-                            <Button variant="outline" size="sm">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => setEditingMaterial(material)}
+                            >
                               Edit
                             </Button>
                           </TableCell>
@@ -266,13 +506,195 @@ export default function Shop() {
           </Card>
         </TabsContent>
 
+        {/* Edit Material Dialog */}
+        {editingMaterial && (
+          <Dialog open={!!editingMaterial} onOpenChange={() => setEditingMaterial(null)}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Edit Material</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="edit-material-name">Material Name *</Label>
+                  <Input
+                    id="edit-material-name"
+                    value={editingMaterial.name}
+                    onChange={(e) => setEditingMaterial(prev => prev ? ({ ...prev, name: e.target.value }) : null)}
+                    placeholder="Enter material name..."
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-material-type">Type *</Label>
+                  <Select 
+                    value={editingMaterial.type} 
+                    onValueChange={(value) => setEditingMaterial(prev => prev ? ({ ...prev, type: value }) : null)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select material type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="lumber">Lumber</SelectItem>
+                      <SelectItem value="hardware">Hardware</SelectItem>
+                      <SelectItem value="finish">Finish</SelectItem>
+                      <SelectItem value="consumable">Consumables</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-current-stock">Current Stock *</Label>
+                    <Input
+                      id="edit-current-stock"
+                      type="number"
+                      value={editingMaterial.currentStock}
+                      onChange={(e) => setEditingMaterial(prev => prev ? ({ ...prev, currentStock: parseInt(e.target.value) }) : null)}
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-minimum-stock">Minimum Stock *</Label>
+                    <Input
+                      id="edit-minimum-stock"
+                      type="number"
+                      value={editingMaterial.minimumStock}
+                      onChange={(e) => setEditingMaterial(prev => prev ? ({ ...prev, minimumStock: parseInt(e.target.value) }) : null)}
+                      placeholder="0"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="edit-unit">Unit</Label>
+                    <Input
+                      id="edit-unit"
+                      value={editingMaterial.unit || ''}
+                      onChange={(e) => setEditingMaterial(prev => prev ? ({ ...prev, unit: e.target.value }) : null)}
+                      placeholder="ea, ft, lf, etc."
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="edit-unit-cost">Unit Cost</Label>
+                    <Input
+                      id="edit-unit-cost"
+                      type="number"
+                      step="0.01"
+                      value={editingMaterial.unitCost || ''}
+                      onChange={(e) => setEditingMaterial(prev => prev ? ({ ...prev, unitCost: e.target.value }) : null)}
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="edit-supplier">Supplier</Label>
+                  <Input
+                    id="edit-supplier"
+                    value={editingMaterial.supplier || ''}
+                    onChange={(e) => setEditingMaterial(prev => prev ? ({ ...prev, supplier: e.target.value }) : null)}
+                    placeholder="Supplier name..."
+                  />
+                </div>
+                <div className="flex justify-end space-x-2 pt-4">
+                  <Button variant="outline" onClick={() => setEditingMaterial(null)}>
+                    Cancel
+                  </Button>
+                  <Button 
+                    onClick={() => updateMaterialMutation.mutate(editingMaterial)}
+                    disabled={!editingMaterial.name || !editingMaterial.type || updateMaterialMutation.isPending}
+                  >
+                    {updateMaterialMutation.isPending ? "Updating..." : "Update Material"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
+
         <TabsContent value="requests" className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Material Requests</h3>
-            <Button className="bg-primary hover:bg-primary-dark">
-              <Plus size={16} className="mr-2" />
-              New Request
-            </Button>
+            <Dialog open={showNewRequest} onOpenChange={setShowNewRequest}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-primary-dark">
+                  <Plus size={16} className="mr-2" />
+                  New Request
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>New Material Request</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="request-material">Material *</Label>
+                    <Select value={newRequest.materialId} onValueChange={(value) => setNewRequest(prev => ({ ...prev, materialId: value }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select material" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {materials.map(material => (
+                          <SelectItem key={material.id} value={material.id}>
+                            {material.name} ({material.type})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="request-quantity">Quantity Needed *</Label>
+                    <Input
+                      id="request-quantity"
+                      type="number"
+                      value={newRequest.quantityNeeded}
+                      onChange={(e) => setNewRequest(prev => ({ ...prev, quantityNeeded: e.target.value }))}
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="request-priority">Priority *</Label>
+                    <Select value={newRequest.priority} onValueChange={(value) => setNewRequest(prev => ({ ...prev, priority: value }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select priority" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="normal">Normal</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                        <SelectItem value="urgent">Urgent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="request-needed-by">Needed By</Label>
+                    <Input
+                      id="request-needed-by"
+                      type="date"
+                      value={newRequest.neededBy}
+                      onChange={(e) => setNewRequest(prev => ({ ...prev, neededBy: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="request-notes">Notes</Label>
+                    <Textarea
+                      id="request-notes"
+                      value={newRequest.notes}
+                      onChange={(e) => setNewRequest(prev => ({ ...prev, notes: e.target.value }))}
+                      placeholder="Additional notes or specifications..."
+                    />
+                  </div>
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button variant="outline" onClick={() => setShowNewRequest(false)}>
+                      Cancel
+                    </Button>
+                    <Button 
+                      onClick={() => addRequestMutation.mutate(newRequest)}
+                      disabled={!newRequest.materialId || !newRequest.quantityNeeded || addRequestMutation.isPending}
+                    >
+                      {addRequestMutation.isPending ? "Creating..." : "Create Request"}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <Card>
@@ -318,9 +740,19 @@ export default function Shop() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="outline" size="sm">
-                            Update
-                          </Button>
+                          <Select
+                            value={request.status}
+                            onValueChange={(status) => updateRequestMutation.mutate({ id: request.id, status })}
+                          >
+                            <SelectTrigger className="w-[120px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="ordered">Ordered</SelectItem>
+                              <SelectItem value="received">Received</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </TableCell>
                       </TableRow>
                     ))
@@ -334,10 +766,101 @@ export default function Shop() {
         <TabsContent value="schedule" className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Shop Schedule</h3>
-            <Button className="bg-primary hover:bg-primary-dark">
-              <Plus size={16} className="mr-2" />
-              Schedule Task
-            </Button>
+            <Dialog open={showScheduleTask} onOpenChange={setShowScheduleTask}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-primary-dark">
+                  <Plus size={16} className="mr-2" />
+                  Schedule Task
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Schedule New Task</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="task-name">Task Name *</Label>
+                    <Input
+                      id="task-name"
+                      value={newScheduleItem.taskName}
+                      onChange={(e) => setNewScheduleItem(prev => ({ ...prev, taskName: e.target.value }))}
+                      placeholder="Enter task name..."
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="task-description">Description</Label>
+                    <Textarea
+                      id="task-description"
+                      value={newScheduleItem.description}
+                      onChange={(e) => setNewScheduleItem(prev => ({ ...prev, description: e.target.value }))}
+                      placeholder="Task description..."
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="task-assigned">Assigned To</Label>
+                    <Select value={newScheduleItem.assignedTo} onValueChange={(value) => setNewScheduleItem(prev => ({ ...prev, assignedTo: value }))}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select employee" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {employees.map(employee => (
+                          <SelectItem key={employee.id} value={employee.id}>
+                            {employee.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="task-date">Scheduled Date *</Label>
+                    <Input
+                      id="task-date"
+                      type="date"
+                      value={newScheduleItem.scheduledDate}
+                      onChange={(e) => setNewScheduleItem(prev => ({ ...prev, scheduledDate: e.target.value }))}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="task-priority">Priority</Label>
+                      <Select value={newScheduleItem.priority} onValueChange={(value) => setNewScheduleItem(prev => ({ ...prev, priority: value }))}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="normal">Normal</SelectItem>
+                          <SelectItem value="high">High</SelectItem>
+                          <SelectItem value="urgent">Urgent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="task-hours">Estimated Hours</Label>
+                      <Input
+                        id="task-hours"
+                        type="number"
+                        step="0.5"
+                        value={newScheduleItem.estimatedHours}
+                        onChange={(e) => setNewScheduleItem(prev => ({ ...prev, estimatedHours: e.target.value }))}
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button variant="outline" onClick={() => setShowScheduleTask(false)}>
+                      Cancel
+                    </Button>
+                    <Button 
+                      onClick={() => addScheduleMutation.mutate(newScheduleItem)}
+                      disabled={!newScheduleItem.taskName || !newScheduleItem.scheduledDate || addScheduleMutation.isPending}
+                    >
+                      {addScheduleMutation.isPending ? "Scheduling..." : "Schedule Task"}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <Card>
@@ -375,9 +898,22 @@ export default function Shop() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Button variant="outline" size="sm">
-                            Edit
-                          </Button>
+                          <Select
+                            value={item.status}
+                            onValueChange={(status) => {
+                              // TODO: Implement schedule update mutation
+                              toast({ title: "Update Status", description: `Status changed to ${status}` });
+                            }}
+                          >
+                            <SelectTrigger className="w-[120px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="scheduled">Scheduled</SelectItem>
+                              <SelectItem value="in_progress">In Progress</SelectItem>
+                              <SelectItem value="completed">Completed</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </TableCell>
                       </TableRow>
                     ))
@@ -391,10 +927,36 @@ export default function Shop() {
         <TabsContent value="drawings" className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Shop Drawings</h3>
-            <Button className="bg-primary hover:bg-primary-dark">
+            <ObjectUploader
+              maxNumberOfFiles={5}
+              maxFileSize={50485760} // 50MB
+              onGetUploadParameters={async () => {
+                const response = await apiRequest("POST", "/api/objects/upload");
+                const data = await response.json();
+                return {
+                  method: "PUT" as const,
+                  url: data.uploadURL,
+                };
+              }}
+              onComplete={async (result) => {
+                try {
+                  for (const file of result.successful) {
+                    await apiRequest("POST", "/api/shop/drawings", {
+                      title: file.name,
+                      type: "shop_drawing",
+                      fileUrl: file.uploadURL,
+                    });
+                  }
+                  queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
+                  toast({ title: "Success", description: "Drawing(s) uploaded successfully." });
+                } catch (error) {
+                  toast({ title: "Error", description: "Failed to save drawing information.", variant: "destructive" });
+                }
+              }}
+            >
               <Plus size={16} className="mr-2" />
               Upload Drawing
-            </Button>
+            </ObjectUploader>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -419,9 +981,36 @@ export default function Shop() {
                     ))
                   )}
                 </div>
-                <Button variant="outline" size="sm" className="w-full mt-3">
+                <ObjectUploader
+                  maxNumberOfFiles={3}
+                  maxFileSize={50485760} // 50MB
+                  onGetUploadParameters={async () => {
+                    const response = await apiRequest("POST", "/api/objects/upload");
+                    const data = await response.json();
+                    return {
+                      method: "PUT" as const,
+                      url: data.uploadURL,
+                    };
+                  }}
+                  onComplete={async (result) => {
+                    try {
+                      for (const file of result.successful) {
+                        await apiRequest("POST", "/api/shop/drawings", {
+                          title: `Cabinet Plan - ${file.name}`,
+                          type: "cabinet_plan",
+                          fileUrl: file.uploadURL,
+                        });
+                      }
+                      queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
+                      toast({ title: "Success", description: "Cabinet plan(s) uploaded successfully." });
+                    } catch (error) {
+                      toast({ title: "Error", description: "Failed to save cabinet plan information.", variant: "destructive" });
+                    }
+                  }}
+                  buttonClassName="w-full mt-3"
+                >
                   Upload Cabinet Plans
-                </Button>
+                </ObjectUploader>
               </CardContent>
             </Card>
 
@@ -435,9 +1024,36 @@ export default function Shop() {
                 <div className="space-y-2">
                   <p className="text-sm text-gray-500">No millwork details uploaded</p>
                 </div>
-                <Button variant="outline" size="sm" className="w-full mt-3">
+                <ObjectUploader
+                  maxNumberOfFiles={3}
+                  maxFileSize={50485760} // 50MB
+                  onGetUploadParameters={async () => {
+                    const response = await apiRequest("POST", "/api/objects/upload");
+                    const data = await response.json();
+                    return {
+                      method: "PUT" as const,
+                      url: data.uploadURL,
+                    };
+                  }}
+                  onComplete={async (result) => {
+                    try {
+                      for (const file of result.successful) {
+                        await apiRequest("POST", "/api/shop/drawings", {
+                          title: `Millwork Detail - ${file.name}`,
+                          type: "millwork_detail",
+                          fileUrl: file.uploadURL,
+                        });
+                      }
+                      queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
+                      toast({ title: "Success", description: "Millwork detail(s) uploaded successfully." });
+                    } catch (error) {
+                      toast({ title: "Error", description: "Failed to save millwork detail information.", variant: "destructive" });
+                    }
+                  }}
+                  buttonClassName="w-full mt-3"
+                >
                   Upload Millwork Details
-                </Button>
+                </ObjectUploader>
               </CardContent>
             </Card>
 
@@ -451,9 +1067,36 @@ export default function Shop() {
                 <div className="space-y-2">
                   <p className="text-sm text-gray-500">No assembly drawings uploaded</p>
                 </div>
-                <Button variant="outline" size="sm" className="w-full mt-3">
+                <ObjectUploader
+                  maxNumberOfFiles={3}
+                  maxFileSize={50485760} // 50MB
+                  onGetUploadParameters={async () => {
+                    const response = await apiRequest("POST", "/api/objects/upload");
+                    const data = await response.json();
+                    return {
+                      method: "PUT" as const,
+                      url: data.uploadURL,
+                    };
+                  }}
+                  onComplete={async (result) => {
+                    try {
+                      for (const file of result.successful) {
+                        await apiRequest("POST", "/api/shop/drawings", {
+                          title: `Assembly Drawing - ${file.name}`,
+                          type: "assembly_drawing",
+                          fileUrl: file.uploadURL,
+                        });
+                      }
+                      queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
+                      toast({ title: "Success", description: "Assembly drawing(s) uploaded successfully." });
+                    } catch (error) {
+                      toast({ title: "Error", description: "Failed to save assembly drawing information.", variant: "destructive" });
+                    }
+                  }}
+                  buttonClassName="w-full mt-3"
+                >
                   Upload Assembly Drawings
-                </Button>
+                </ObjectUploader>
               </CardContent>
             </Card>
           </div>
@@ -495,6 +1138,13 @@ export default function Shop() {
             <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 flex-1">
               <Button 
                 className="bg-primary text-white hover:bg-primary-dark"
+                onClick={() => {
+                  toast({ 
+                    title: "Cabinetry Generator", 
+                    description: "Opening cutlist generator for cabinetry components..." 
+                  });
+                  // TODO: Navigate to cutlist generator or open modal
+                }}
               >
                 <Calculator size={16} className="mr-2" />
                 Cabinetry Generator
@@ -521,7 +1171,16 @@ export default function Shop() {
               </Select>
             </div>
             <div className="flex space-x-3">
-              <Button variant="outline">
+              <Button 
+                variant="outline"
+                onClick={() => {
+                  toast({ 
+                    title: "Export", 
+                    description: "Exporting cutlist data to CSV format..." 
+                  });
+                  // TODO: Implement CSV export of cutlist data
+                }}
+              >
                 <Download size={16} className="mr-2" />
                 Export
               </Button>

@@ -1368,6 +1368,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create shop drawing
+  app.post("/api/shop/drawings", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const { title, type, fileUrl } = req.body;
+      
+      const drawing = await storage.addJobPlan({
+        jobId: null,
+        title,
+        type,
+        fileUrl,
+        uploadedBy: userId,
+        uploadedAt: new Date(),
+      });
+      
+      res.status(201).json(drawing);
+    } catch (error) {
+      console.error("Error creating shop drawing:", error);
+      res.status(500).json({ error: "Failed to create shop drawing" });
+    }
+  });
+
   // Object Storage routes for PDF uploads
   
   // Serve private objects (plans) with authentication
