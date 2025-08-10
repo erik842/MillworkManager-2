@@ -33,6 +33,18 @@ import {
   type InsertWorkflowMetric,
   type WorkflowOptimization,
   type InsertWorkflowOptimization,
+  type Milestone,
+  type InsertMilestone,
+  type EmployeeAchievement,
+  type InsertEmployeeAchievement,
+  type EmployeeStats,
+  type InsertEmployeeStats,
+  type Reward,
+  type InsertReward,
+  type RewardRedemption,
+  type InsertRewardRedemption,
+  type Leaderboard,
+  type InsertLeaderboard,
   type User,
   type UpsertUser,
   users,
@@ -52,7 +64,13 @@ import {
   workflowPatterns,
   workflowRecommendations,
   workflowMetrics,
-  workflowOptimizations
+  workflowOptimizations,
+  milestones,
+  employeeAchievements,
+  employeeStats,
+  rewards,
+  rewardRedemptions,
+  leaderboards
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
@@ -175,6 +193,37 @@ export interface IStorage {
   updateWorkflowOptimization(id: string, optimization: Partial<WorkflowOptimization>): Promise<WorkflowOptimization | undefined>;
   activateWorkflowOptimization(id: string): Promise<WorkflowOptimization | undefined>;
   deactivateWorkflowOptimization(id: string): Promise<WorkflowOptimization | undefined>;
+
+  // Gamification milestone rewards system methods
+  getMilestones(isActive?: boolean): Promise<Milestone[]>;
+  getMilestone(id: string): Promise<Milestone | undefined>;
+  createMilestone(milestone: InsertMilestone): Promise<Milestone>;
+  updateMilestone(id: string, milestone: Partial<Milestone>): Promise<Milestone | undefined>;
+  deleteMilestone(id: string): Promise<boolean>;
+
+  getEmployeeAchievements(employeeId: string, jobId?: string): Promise<EmployeeAchievement[]>;
+  createEmployeeAchievement(achievement: InsertEmployeeAchievement): Promise<EmployeeAchievement>;
+  getAchievementsByMilestone(milestoneId: string): Promise<EmployeeAchievement[]>;
+
+  getEmployeeStats(employeeId: string): Promise<EmployeeStats | undefined>;
+  createEmployeeStats(stats: InsertEmployeeStats): Promise<EmployeeStats>;
+  updateEmployeeStats(employeeId: string, stats: Partial<EmployeeStats>): Promise<EmployeeStats | undefined>;
+  incrementEmployeePoints(employeeId: string, points: number): Promise<EmployeeStats | undefined>;
+
+  getRewards(isAvailable?: boolean): Promise<Reward[]>;
+  getReward(id: string): Promise<Reward | undefined>;
+  createReward(reward: InsertReward): Promise<Reward>;
+  updateReward(id: string, reward: Partial<Reward>): Promise<Reward | undefined>;
+  deleteReward(id: string): Promise<boolean>;
+
+  getRewardRedemptions(employeeId?: string, status?: string): Promise<RewardRedemption[]>;
+  createRewardRedemption(redemption: InsertRewardRedemption): Promise<RewardRedemption>;
+  updateRewardRedemption(id: string, redemption: Partial<RewardRedemption>): Promise<RewardRedemption | undefined>;
+  approveRewardRedemption(id: string, approvedBy: string): Promise<RewardRedemption | undefined>;
+
+  getLeaderboard(period: string, category: string): Promise<Leaderboard[]>;
+  updateLeaderboard(data: InsertLeaderboard[]): Promise<boolean>;
+  calculateLeaderboardRankings(period: string, category: string): Promise<Leaderboard[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -1397,6 +1446,188 @@ export class DatabaseStorage implements IStorage {
       .where(eq(workflowOptimizations.id, id))
       .returning();
     return workflowOptimization;
+  }
+
+  // Gamification milestone rewards system implementations
+  async getMilestones(isActive?: boolean): Promise<Milestone[]> {
+    let query = db.select().from(milestones);
+    if (isActive !== undefined) {
+      query = query.where(eq(milestones.isActive, isActive));
+    }
+    return await query;
+  }
+
+  async getMilestone(id: string): Promise<Milestone | undefined> {
+    const [milestone] = await db.select().from(milestones).where(eq(milestones.id, id));
+    return milestone;
+  }
+
+  async createMilestone(milestone: InsertMilestone): Promise<Milestone> {
+    const [created] = await db.insert(milestones).values(milestone).returning();
+    return created;
+  }
+
+  async updateMilestone(id: string, milestone: Partial<Milestone>): Promise<Milestone | undefined> {
+    const [updated] = await db
+      .update(milestones)
+      .set(milestone)
+      .where(eq(milestones.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteMilestone(id: string): Promise<boolean> {
+    const result = await db.delete(milestones).where(eq(milestones.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getEmployeeAchievements(employeeId: string, jobId?: string): Promise<EmployeeAchievement[]> {
+    let query = db.select().from(employeeAchievements).where(eq(employeeAchievements.employeeId, employeeId));
+    if (jobId) {
+      query = query.where(eq(employeeAchievements.jobId, jobId));
+    }
+    return await query;
+  }
+
+  async createEmployeeAchievement(achievement: InsertEmployeeAchievement): Promise<EmployeeAchievement> {
+    const [created] = await db.insert(employeeAchievements).values(achievement).returning();
+    return created;
+  }
+
+  async getAchievementsByMilestone(milestoneId: string): Promise<EmployeeAchievement[]> {
+    return await db.select().from(employeeAchievements).where(eq(employeeAchievements.milestoneId, milestoneId));
+  }
+
+  async getEmployeeStats(employeeId: string): Promise<EmployeeStats | undefined> {
+    const [stats] = await db.select().from(employeeStats).where(eq(employeeStats.employeeId, employeeId));
+    return stats;
+  }
+
+  async createEmployeeStats(stats: InsertEmployeeStats): Promise<EmployeeStats> {
+    const [created] = await db.insert(employeeStats).values(stats).returning();
+    return created;
+  }
+
+  async updateEmployeeStats(employeeId: string, stats: Partial<EmployeeStats>): Promise<EmployeeStats | undefined> {
+    const [updated] = await db
+      .update(employeeStats)
+      .set({ ...stats, updatedAt: new Date() })
+      .where(eq(employeeStats.employeeId, employeeId))
+      .returning();
+    return updated;
+  }
+
+  async incrementEmployeePoints(employeeId: string, points: number): Promise<EmployeeStats | undefined> {
+    // First ensure employee stats exist
+    let stats = await this.getEmployeeStats(employeeId);
+    if (!stats) {
+      stats = await this.createEmployeeStats({ employeeId, totalPoints: 0 });
+    }
+
+    const [updated] = await db
+      .update(employeeStats)
+      .set({ 
+        totalPoints: stats.totalPoints + points,
+        updatedAt: new Date() 
+      })
+      .where(eq(employeeStats.employeeId, employeeId))
+      .returning();
+    return updated;
+  }
+
+  async getRewards(isAvailable?: boolean): Promise<Reward[]> {
+    let query = db.select().from(rewards);
+    if (isAvailable !== undefined) {
+      query = query.where(eq(rewards.isAvailable, isAvailable));
+    }
+    return await query;
+  }
+
+  async getReward(id: string): Promise<Reward | undefined> {
+    const [reward] = await db.select().from(rewards).where(eq(rewards.id, id));
+    return reward;
+  }
+
+  async createReward(reward: InsertReward): Promise<Reward> {
+    const [created] = await db.insert(rewards).values(reward).returning();
+    return created;
+  }
+
+  async updateReward(id: string, reward: Partial<Reward>): Promise<Reward | undefined> {
+    const [updated] = await db
+      .update(rewards)
+      .set(reward)
+      .where(eq(rewards.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteReward(id: string): Promise<boolean> {
+    const result = await db.delete(rewards).where(eq(rewards.id, id));
+    return result.rowCount > 0;
+  }
+
+  async getRewardRedemptions(employeeId?: string, status?: string): Promise<RewardRedemption[]> {
+    let query = db.select().from(rewardRedemptions);
+    if (employeeId) {
+      query = query.where(eq(rewardRedemptions.employeeId, employeeId));
+    }
+    if (status) {
+      query = query.where(eq(rewardRedemptions.status, status));
+    }
+    return await query;
+  }
+
+  async createRewardRedemption(redemption: InsertRewardRedemption): Promise<RewardRedemption> {
+    const [created] = await db.insert(rewardRedemptions).values(redemption).returning();
+    return created;
+  }
+
+  async updateRewardRedemption(id: string, redemption: Partial<RewardRedemption>): Promise<RewardRedemption | undefined> {
+    const [updated] = await db
+      .update(rewardRedemptions)
+      .set(redemption)
+      .where(eq(rewardRedemptions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async approveRewardRedemption(id: string, approvedBy: string): Promise<RewardRedemption | undefined> {
+    const [updated] = await db
+      .update(rewardRedemptions)
+      .set({ 
+        status: 'approved',
+        approvedBy,
+        fulfilledAt: new Date()
+      })
+      .where(eq(rewardRedemptions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getLeaderboard(period: string, category: string): Promise<Leaderboard[]> {
+    return await db
+      .select()
+      .from(leaderboards)
+      .where(eq(leaderboards.period, period))
+      .where(eq(leaderboards.category, category))
+      .orderBy(leaderboards.rank);
+  }
+
+  async updateLeaderboard(data: InsertLeaderboard[]): Promise<boolean> {
+    try {
+      await db.insert(leaderboards).values(data);
+      return true;
+    } catch (error) {
+      console.error('Error updating leaderboard:', error);
+      return false;
+    }
+  }
+
+  async calculateLeaderboardRankings(period: string, category: string): Promise<Leaderboard[]> {
+    // This method would calculate rankings based on the category
+    // For now, return empty array - will implement calculation logic later
+    return [];
   }
 }
 

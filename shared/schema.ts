@@ -673,4 +673,129 @@ export const insertEmployeeScheduleSchema = createInsertSchema(employeeSchedule)
 export type EmployeeSchedule = typeof employeeSchedule.$inferSelect;
 export type InsertEmployeeSchedule = z.infer<typeof insertEmployeeScheduleSchema>;
 
+// Gamification Tables for Milestone Rewards System
+export const milestones = pgTable("milestones", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: text("type").notNull(), // project_completion, time_based, task_completion, quality_achievement
+  targetValue: decimal("target_value", { precision: 10, scale: 2 }), // target metric value
+  points: integer("points").notNull().default(0), // points awarded for completing milestone
+  badge: text("badge"), // badge icon/image identifier
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const employeeAchievements = pgTable("employee_achievements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull().references(() => employees.id),
+  milestoneId: varchar("milestone_id").notNull().references(() => milestones.id),
+  jobId: varchar("job_id").references(() => jobs.id), // optional - job-specific achievements
+  achievedValue: decimal("achieved_value", { precision: 10, scale: 2 }), // actual metric achieved
+  pointsEarned: integer("points_earned").notNull(),
+  achievedAt: timestamp("achieved_at").notNull().defaultNow(),
+  notes: text("notes"),
+});
+
+export const employeeStats = pgTable("employee_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull().references(() => employees.id).unique(),
+  totalPoints: integer("total_points").notNull().default(0),
+  currentLevel: integer("current_level").notNull().default(1),
+  totalAchievements: integer("total_achievements").notNull().default(0),
+  projectsCompleted: integer("projects_completed").notNull().default(0),
+  onTimeCompletions: integer("on_time_completions").notNull().default(0),
+  qualityScore: decimal("quality_score", { precision: 5, scale: 2 }).default('0.00'), // average quality rating
+  streak: integer("streak").notNull().default(0), // consecutive achievements or days
+  lastActivityDate: timestamp("last_activity_date"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const rewards = pgTable("rewards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  type: text("type").notNull(), // monetary, time_off, recognition, gift_card, equipment
+  value: decimal("value", { precision: 10, scale: 2 }), // monetary value or equivalent
+  pointsCost: integer("points_cost").notNull(), // points required to redeem
+  isAvailable: boolean("is_available").notNull().default(true),
+  maxRedemptions: integer("max_redemptions"), // null for unlimited
+  currentRedemptions: integer("current_redemptions").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const rewardRedemptions = pgTable("reward_redemptions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").notNull().references(() => employees.id),
+  rewardId: varchar("reward_id").notNull().references(() => rewards.id),
+  pointsSpent: integer("points_spent").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, fulfilled, cancelled
+  redeemedAt: timestamp("redeemed_at").notNull().defaultNow(),
+  fulfilledAt: timestamp("fulfilled_at"),
+  approvedBy: varchar("approved_by").references(() => employees.id),
+  notes: text("notes"),
+});
+
+export const leaderboards = pgTable("leaderboards", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  period: text("period").notNull(), // weekly, monthly, quarterly, yearly, all_time
+  category: text("category").notNull(), // total_points, achievements, projects_completed, quality_score
+  employeeId: varchar("employee_id").notNull().references(() => employees.id),
+  rank: integer("rank").notNull(),
+  score: decimal("score", { precision: 10, scale: 2 }).notNull(),
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Insert schemas for gamification tables
+export const insertMilestoneSchema = createInsertSchema(milestones).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertEmployeeAchievementSchema = createInsertSchema(employeeAchievements).omit({
+  id: true,
+  achievedAt: true,
+});
+
+export const insertEmployeeStatsSchema = createInsertSchema(employeeStats).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertRewardSchema = createInsertSchema(rewards).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertRewardRedemptionSchema = createInsertSchema(rewardRedemptions).omit({
+  id: true,
+  redeemedAt: true,
+});
+
+export const insertLeaderboardSchema = createInsertSchema(leaderboards).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Gamification types
+export type Milestone = typeof milestones.$inferSelect;
+export type InsertMilestone = z.infer<typeof insertMilestoneSchema>;
+
+export type EmployeeAchievement = typeof employeeAchievements.$inferSelect;
+export type InsertEmployeeAchievement = z.infer<typeof insertEmployeeAchievementSchema>;
+
+export type EmployeeStats = typeof employeeStats.$inferSelect;
+export type InsertEmployeeStats = z.infer<typeof insertEmployeeStatsSchema>;
+
+export type Reward = typeof rewards.$inferSelect;
+export type InsertReward = z.infer<typeof insertRewardSchema>;
+
+export type RewardRedemption = typeof rewardRedemptions.$inferSelect;
+export type InsertRewardRedemption = z.infer<typeof insertRewardRedemptionSchema>;
+
+export type Leaderboard = typeof leaderboards.$inferSelect;
+export type InsertLeaderboard = z.infer<typeof insertLeaderboardSchema>;
+
 // User types removed - already defined above

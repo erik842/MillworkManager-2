@@ -1181,6 +1181,176 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Gamification API Routes
+
+  // Milestones
+  app.get("/api/milestones", isAuthenticated, async (req, res) => {
+    try {
+      const { isActive } = req.query;
+      const milestones = await storage.getMilestones(isActive === 'true');
+      res.json(milestones);
+    } catch (error) {
+      console.error("Error fetching milestones:", error);
+      res.status(500).json({ error: "Failed to fetch milestones" });
+    }
+  });
+
+  app.post("/api/milestones", isAuthenticated, async (req, res) => {
+    try {
+      const milestone = await storage.createMilestone(req.body);
+      res.status(201).json(milestone);
+    } catch (error) {
+      console.error("Error creating milestone:", error);
+      res.status(500).json({ error: "Failed to create milestone" });
+    }
+  });
+
+  app.put("/api/milestones/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const milestone = await storage.updateMilestone(id, req.body);
+      if (!milestone) {
+        return res.status(404).json({ error: "Milestone not found" });
+      }
+      res.json(milestone);
+    } catch (error) {
+      console.error("Error updating milestone:", error);
+      res.status(500).json({ error: "Failed to update milestone" });
+    }
+  });
+
+  // Employee Achievements
+  app.get("/api/achievements", isAuthenticated, async (req: any, res) => {
+    try {
+      const employeeId = req.user.claims.sub;
+      const { jobId } = req.query;
+      const achievements = await storage.getEmployeeAchievements(employeeId, jobId);
+      res.json(achievements);
+    } catch (error) {
+      console.error("Error fetching achievements:", error);
+      res.status(500).json({ error: "Failed to fetch achievements" });
+    }
+  });
+
+  app.post("/api/achievements", isAuthenticated, async (req: any, res) => {
+    try {
+      const employeeId = req.user.claims.sub;
+      const achievementData = { ...req.body, employeeId };
+      const achievement = await storage.createEmployeeAchievement(achievementData);
+      
+      // Also increment employee points
+      await storage.incrementEmployeePoints(employeeId, achievement.pointsEarned);
+      
+      res.status(201).json(achievement);
+    } catch (error) {
+      console.error("Error creating achievement:", error);
+      res.status(500).json({ error: "Failed to create achievement" });
+    }
+  });
+
+  // Employee Stats
+  app.get("/api/stats", isAuthenticated, async (req: any, res) => {
+    try {
+      const employeeId = req.user.claims.sub;
+      let stats = await storage.getEmployeeStats(employeeId);
+      
+      // Create default stats if none exist
+      if (!stats) {
+        stats = await storage.createEmployeeStats({ employeeId, totalPoints: 0 });
+      }
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching employee stats:", error);
+      res.status(500).json({ error: "Failed to fetch employee stats" });
+    }
+  });
+
+  app.put("/api/stats", isAuthenticated, async (req: any, res) => {
+    try {
+      const employeeId = req.user.claims.sub;
+      const stats = await storage.updateEmployeeStats(employeeId, req.body);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error updating employee stats:", error);
+      res.status(500).json({ error: "Failed to update employee stats" });
+    }
+  });
+
+  // Rewards
+  app.get("/api/rewards", isAuthenticated, async (req, res) => {
+    try {
+      const { isAvailable } = req.query;
+      const rewards = await storage.getRewards(isAvailable === 'true');
+      res.json(rewards);
+    } catch (error) {
+      console.error("Error fetching rewards:", error);
+      res.status(500).json({ error: "Failed to fetch rewards" });
+    }
+  });
+
+  app.post("/api/rewards", isAuthenticated, async (req, res) => {
+    try {
+      const reward = await storage.createReward(req.body);
+      res.status(201).json(reward);
+    } catch (error) {
+      console.error("Error creating reward:", error);
+      res.status(500).json({ error: "Failed to create reward" });
+    }
+  });
+
+  // Reward Redemptions
+  app.get("/api/redemptions", isAuthenticated, async (req: any, res) => {
+    try {
+      const employeeId = req.user.claims.sub;
+      const { status } = req.query;
+      const redemptions = await storage.getRewardRedemptions(employeeId, status);
+      res.json(redemptions);
+    } catch (error) {
+      console.error("Error fetching redemptions:", error);
+      res.status(500).json({ error: "Failed to fetch redemptions" });
+    }
+  });
+
+  app.post("/api/redemptions", isAuthenticated, async (req: any, res) => {
+    try {
+      const employeeId = req.user.claims.sub;
+      const redemptionData = { ...req.body, employeeId };
+      const redemption = await storage.createRewardRedemption(redemptionData);
+      res.status(201).json(redemption);
+    } catch (error) {
+      console.error("Error creating redemption:", error);
+      res.status(500).json({ error: "Failed to create redemption" });
+    }
+  });
+
+  app.put("/api/redemptions/:id/approve", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const approvedBy = req.user.claims.sub;
+      const redemption = await storage.approveRewardRedemption(id, approvedBy);
+      if (!redemption) {
+        return res.status(404).json({ error: "Redemption not found" });
+      }
+      res.json(redemption);
+    } catch (error) {
+      console.error("Error approving redemption:", error);
+      res.status(500).json({ error: "Failed to approve redemption" });
+    }
+  });
+
+  // Leaderboard
+  app.get("/api/leaderboard", isAuthenticated, async (req, res) => {
+    try {
+      const { period = 'weekly', category = 'total_points' } = req.query;
+      const leaderboard = await storage.getLeaderboard(period as string, category as string);
+      res.json(leaderboard);
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      res.status(500).json({ error: "Failed to fetch leaderboard" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Hammer, Clock, Folder, ListChecks, Wrench, Bell, User, MessageCircle, Lightbulb } from "lucide-react";
+import { Hammer, Clock, Folder, ListChecks, Wrench, Bell, User, MessageCircle, Lightbulb, Trophy } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
@@ -10,6 +10,7 @@ import JobFolders from "@/components/job-folders";
 import Cutlists from "@/components/cutlists";
 import Shop from "@/components/shop";
 import ClientCommunication from "@/components/client-communication";
+import GamificationSystem from "@/components/gamification";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("hours");
@@ -24,6 +25,7 @@ export default function Home() {
     { id: "shop", label: t("shop", displayLang), icon: Wrench, component: Shop },
     { id: "cutlists", label: t("cutlists", displayLang), icon: ListChecks, component: Cutlists },
     { id: "communication", label: t("clientCommunication", displayLang), icon: MessageCircle, component: ClientCommunication },
+    { id: "rewards", label: "Milestone Rewards", icon: Trophy, component: GamificationSystem },
   ];
 
   const ActiveComponent = tabs.find(tab => tab.id === activeTab)?.component || EmployeeHours;
