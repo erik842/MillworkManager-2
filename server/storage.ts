@@ -23,6 +23,8 @@ import {
   type InsertClientPreferences,
   type JobCommunication,
   type InsertJobCommunication,
+  type JobSchedule,
+  type InsertJobSchedule,
   type User,
   type UpsertUser,
   users,
@@ -37,7 +39,8 @@ import {
   projectStatusUpdates,
   communicationTemplates,
   clientPreferences,
-  jobCommunications
+  jobCommunications,
+  jobSchedule
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
@@ -134,6 +137,12 @@ export interface IStorage {
   updateJobCommunication(id: string, communication: Partial<JobCommunication>): Promise<JobCommunication | undefined>;
   deleteJobCommunication(id: string): Promise<boolean>;
   markCommunicationAsRead(id: string, employeeId: string): Promise<JobCommunication | undefined>;
+
+  // Job schedule methods
+  getJobSchedule(jobId: string): Promise<JobSchedule[]>;
+  createJobScheduleEvent(event: InsertJobSchedule): Promise<JobSchedule>;
+  updateJobScheduleEvent(id: string, event: Partial<JobSchedule>): Promise<JobSchedule | undefined>;
+  deleteJobScheduleEvent(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -1200,6 +1209,37 @@ export class DatabaseStorage implements IStorage {
   async updateJobCommunication(): Promise<JobCommunication | undefined> { return undefined; }
   async deleteJobCommunication(): Promise<boolean> { return false; }
   async markCommunicationAsRead(): Promise<JobCommunication | undefined> { return undefined; }
+
+  // Job schedule methods - DatabaseStorage implementations
+  async getJobSchedule(jobId: string): Promise<JobSchedule[]> {
+    return await db.select().from(jobSchedule)
+      .where(eq(jobSchedule.jobId, jobId))
+      .orderBy(jobSchedule.scheduledDate);
+  }
+  
+  async createJobScheduleEvent(event: InsertJobSchedule): Promise<JobSchedule> {
+    const [scheduleEvent] = await db
+      .insert(jobSchedule)
+      .values(event)
+      .returning();
+    return scheduleEvent;
+  }
+  
+  async updateJobScheduleEvent(id: string, event: Partial<JobSchedule>): Promise<JobSchedule | undefined> {
+    const [scheduleEvent] = await db
+      .update(jobSchedule)
+      .set(event)
+      .where(eq(jobSchedule.id, id))
+      .returning();
+    return scheduleEvent;
+  }
+  
+  async deleteJobScheduleEvent(id: string): Promise<boolean> {
+    const result = await db
+      .delete(jobSchedule)
+      .where(eq(jobSchedule.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
 }
 
 export const storage = new DatabaseStorage();

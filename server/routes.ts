@@ -14,7 +14,8 @@ import {
   insertProjectStatusUpdateSchema,
   insertCommunicationTemplateSchema,
   insertClientPreferencesSchema,
-  insertJobCommunicationSchema
+  insertJobCommunicationSchema,
+  insertJobScheduleSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -932,6 +933,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error marking communication as read:", error);
       res.status(500).json({ error: "Failed to mark communication as read" });
+    }
+  });
+
+  // Job schedule routes
+  app.get("/api/jobs/:jobId/schedule", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const schedule = await storage.getJobSchedule(jobId);
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error fetching job schedule:", error);
+      res.status(500).json({ error: "Failed to fetch job schedule" });
+    }
+  });
+
+  app.post("/api/jobs/:jobId/schedule", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const result = insertJobScheduleSchema.safeParse({
+        ...req.body,
+        jobId
+      });
+
+      if (!result.success) {
+        return res.status(400).json({ error: result.error });
+      }
+
+      const scheduleEvent = await storage.createJobScheduleEvent(result.data);
+      res.status(201).json(scheduleEvent);
+    } catch (error) {
+      console.error("Error creating job schedule event:", error);
+      res.status(500).json({ error: "Failed to create job schedule event" });
+    }
+  });
+
+  app.put("/api/schedule/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const result = insertJobScheduleSchema.partial().safeParse(req.body);
+
+      if (!result.success) {
+        return res.status(400).json({ error: result.error });
+      }
+
+      const scheduleEvent = await storage.updateJobScheduleEvent(id, result.data);
+      
+      if (!scheduleEvent) {
+        return res.status(404).json({ error: "Schedule event not found" });
+      }
+
+      res.json(scheduleEvent);
+    } catch (error) {
+      console.error("Error updating job schedule event:", error);
+      res.status(500).json({ error: "Failed to update job schedule event" });
+    }
+  });
+
+  app.delete("/api/schedule/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteJobScheduleEvent(id);
+      
+      if (!success) {
+        return res.status(404).json({ error: "Schedule event not found" });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting job schedule event:", error);
+      res.status(500).json({ error: "Failed to delete job schedule event" });
     }
   });
 

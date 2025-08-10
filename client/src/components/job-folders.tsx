@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User } from "lucide-react";
 import { Link } from "wouter";
-import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee } from "@shared/schema";
+import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule } from "@shared/schema";
 
 export default function JobFolders() {
   const { toast } = useToast();
@@ -36,6 +36,17 @@ export default function JobFolders() {
     scopeEndDate: "",
     workingHours: "",
   });
+
+  // Schedule state
+  const [newScheduleEvent, setNewScheduleEvent] = useState({
+    eventType: "",
+    eventName: "",
+    description: "",
+    scheduledDate: "",
+    priority: "medium",
+  });
+  const [showScheduleForm, setShowScheduleForm] = useState(false);
+  const [editingScheduleId, setEditingScheduleId] = useState<string | null>(null);
 
   // Fetch jobs
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
@@ -77,6 +88,12 @@ export default function JobFolders() {
     queryKey: ["/api/employees"],
   });
 
+  // Fetch job schedule
+  const { data: jobSchedule = [] } = useQuery<JobSchedule[]>({
+    queryKey: ["/api/jobs", selectedJob?.id, "schedule"],
+    enabled: !!selectedJob?.id,
+  });
+
   // Communication state
   const [newMessage, setNewMessage] = useState("");
   const [messageType, setMessageType] = useState("general");
@@ -107,6 +124,74 @@ export default function JobFolders() {
     },
   });
 
+  // Schedule mutations
+  const createScheduleEventMutation = useMutation({
+    mutationFn: async (event: any) => {
+      const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/schedule`, event);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "schedule"] });
+      setNewScheduleEvent({ eventType: "", eventName: "", description: "", scheduledDate: "", priority: "medium" });
+      setShowScheduleForm(false);
+      toast({
+        title: "Schedule Event Created",
+        description: "New schedule event has been added successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Create Event",
+        description: "Could not create the schedule event. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateScheduleEventMutation = useMutation({
+    mutationFn: async ({ id, ...event }: any) => {
+      const response = await apiRequest("PUT", `/api/schedule/${id}`, event);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "schedule"] });
+      setEditingScheduleId(null);
+      setShowScheduleForm(false);
+      toast({
+        title: "Schedule Event Updated",
+        description: "Schedule event has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Update Event",
+        description: "Could not update the schedule event. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteScheduleEventMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("DELETE", `/api/schedule/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "schedule"] });
+      toast({
+        title: "Schedule Event Deleted",
+        description: "Schedule event has been removed successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Delete Event",
+        description: "Could not delete the schedule event. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newMessage.trim() || !selectedJob) return;
@@ -129,6 +214,52 @@ export default function JobFolders() {
       priority: messagePriority,
       authorId
     });
+  };
+
+  // Schedule event handlers
+  const handleCreateScheduleEvent = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newScheduleEvent.eventName || !newScheduleEvent.eventType || !newScheduleEvent.scheduledDate) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (editingScheduleId) {
+      updateScheduleEventMutation.mutate({
+        id: editingScheduleId,
+        ...newScheduleEvent,
+      });
+    } else {
+      createScheduleEventMutation.mutate(newScheduleEvent);
+    }
+  };
+
+  const handleEditScheduleEvent = (event: JobSchedule) => {
+    setEditingScheduleId(event.id);
+    setNewScheduleEvent({
+      eventType: event.eventType,
+      eventName: event.eventName,
+      description: event.description || "",
+      scheduledDate: event.scheduledDate ? new Date(event.scheduledDate).toISOString().split('T')[0] : "",
+      priority: event.priority,
+    });
+    setShowScheduleForm(true);
+  };
+
+  const handleDeleteScheduleEvent = (id: string) => {
+    if (confirm("Are you sure you want to delete this schedule event?")) {
+      deleteScheduleEventMutation.mutate(id);
+    }
+  };
+
+  const handleCancelScheduleEdit = () => {
+    setEditingScheduleId(null);
+    setNewScheduleEvent({ eventType: "", eventName: "", description: "", scheduledDate: "", priority: "medium" });
+    setShowScheduleForm(false);
   };
 
   // Function to start editing a job
@@ -660,49 +791,243 @@ export default function JobFolders() {
               </TabsContent>
 
               <TabsContent value="schedule" className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex justify-between items-center">
+                  <h4 className="font-semibold">Project Schedule</h4>
+                  <Button 
+                    size="sm" 
+                    className="bg-primary hover:bg-primary-dark"
+                    onClick={() => setShowScheduleForm(true)}
+                  >
+                    <Plus size={14} className="mr-1" />
+                    Add Schedule Event
+                  </Button>
+                </div>
+
+                {/* Original project timeline overview */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                   <Card>
                     <CardContent className="p-4">
-                      <h4 className="font-semibold mb-3 flex items-center">
-                        <Calendar size={16} className="mr-2" />
-                        Project Timeline
-                      </h4>
-                      <div className="space-y-3">
-                        <div>
-                          <Label className="text-sm text-gray-600">Scope Start Date</Label>
-                          <p className="font-medium">
-                            {selectedJob.scopeStartDate ? new Date(selectedJob.scopeStartDate).toLocaleDateString() : "Not scheduled"}
-                          </p>
-                        </div>
-                        <div>
-                          <Label className="text-sm text-gray-600">Scope End Date</Label>
-                          <p className="font-medium">
-                            {selectedJob.scopeEndDate ? new Date(selectedJob.scopeEndDate).toLocaleDateString() : "Not scheduled"}
-                          </p>
-                        </div>
-                        <div>
-                          <Label className="text-sm text-gray-600">Return/Punch List Date</Label>
-                          <p className="font-medium">
-                            {selectedJob.returnDate ? new Date(selectedJob.returnDate).toLocaleDateString() : "Not scheduled"}
-                          </p>
-                        </div>
+                      <div className="text-center">
+                        <Calendar size={20} className="mx-auto text-blue-600 mb-2" />
+                        <Label className="text-xs text-gray-600 block">Scope Start</Label>
+                        <p className="font-medium text-sm">
+                          {selectedJob.scopeStartDate ? new Date(selectedJob.scopeStartDate).toLocaleDateString() : "Not set"}
+                        </p>
                       </div>
                     </CardContent>
                   </Card>
-
                   <Card>
                     <CardContent className="p-4">
-                      <h4 className="font-semibold mb-3">Punch List Notes</h4>
-                      <div className="bg-gray-50 p-3 rounded text-sm">
-                        {selectedJob.punchListNotes || "No punch list items noted"}
+                      <div className="text-center">
+                        <Calendar size={20} className="mx-auto text-green-600 mb-2" />
+                        <Label className="text-xs text-gray-600 block">Scope End</Label>
+                        <p className="font-medium text-sm">
+                          {selectedJob.scopeEndDate ? new Date(selectedJob.scopeEndDate).toLocaleDateString() : "Not set"}
+                        </p>
                       </div>
-                      <Button variant="outline" size="sm" className="mt-3">
-                        <Edit size={14} className="mr-1" />
-                        Edit Punch List
-                      </Button>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="text-center">
+                        <Clock size={20} className="mx-auto text-orange-600 mb-2" />
+                        <Label className="text-xs text-gray-600 block">Due Date</Label>
+                        <p className="font-medium text-sm">
+                          {selectedJob.dueDate ? new Date(selectedJob.dueDate).toLocaleDateString() : "Not set"}
+                        </p>
+                      </div>
                     </CardContent>
                   </Card>
                 </div>
+
+                {/* Schedule events list */}
+                <Card>
+                  <CardContent className="p-4">
+                    <h4 className="font-semibold mb-4 flex items-center">
+                      <Calendar size={16} className="mr-2" />
+                      Schedule Events
+                    </h4>
+                    
+                    {jobSchedule.length === 0 ? (
+                      <div className="text-center py-8 text-gray-500">
+                        <Calendar size={32} className="mx-auto mb-2 opacity-50" />
+                        <p>No schedule events added yet</p>
+                        <p className="text-sm">Click "Add Schedule Event" to start planning</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {jobSchedule
+                          .sort((a, b) => {
+                            const dateA = a.scheduledDate ? new Date(a.scheduledDate).getTime() : 0;
+                            const dateB = b.scheduledDate ? new Date(b.scheduledDate).getTime() : 0;
+                            return dateA - dateB;
+                          })
+                          .map((event) => (
+                            <div 
+                              key={event.id} 
+                              className={`border rounded-lg p-4 ${event.priority === 'high' || event.priority === 'critical' ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50'}`}
+                            >
+                              <div className="flex justify-between items-start">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <Badge variant={event.priority === 'high' || event.priority === 'critical' ? "destructive" : "secondary"} className="text-xs">
+                                      {event.eventType}
+                                    </Badge>
+                                    {(event.priority === 'high' || event.priority === 'critical') && (
+                                      <Badge variant="outline" className="text-xs text-red-600 border-red-300">
+                                        {event.priority === 'critical' ? 'Critical' : 'High Priority'}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <h5 className="font-medium text-sm mb-1">{event.eventName}</h5>
+                                  {event.scheduledDate && (
+                                    <p className="text-xs text-gray-600 mb-2">
+                                      {new Date(event.scheduledDate).toLocaleDateString('en-US', {
+                                        weekday: 'short',
+                                        month: 'short', 
+                                        day: 'numeric',
+                                        year: 'numeric'
+                                      })}
+                                    </p>
+                                  )}
+                                  {event.description && (
+                                    <p className="text-xs text-gray-700">{event.description}</p>
+                                  )}
+                                </div>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleEditScheduleEvent(event)}
+                                  >
+                                    <Edit size={14} />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleDeleteScheduleEvent(event.id)}
+                                  >
+                                    <MoreVertical size={14} />
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Schedule form dialog */}
+                {showScheduleForm && (
+                  <Card className="border-2 border-primary">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <h4 className="font-semibold">
+                          {editingScheduleId ? "Edit Schedule Event" : "Add New Schedule Event"}
+                        </h4>
+                        <Button variant="ghost" size="sm" onClick={handleCancelScheduleEdit}>
+                          ✕
+                        </Button>
+                      </div>
+                      
+                      <form onSubmit={handleCreateScheduleEvent} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="eventType">Event Type *</Label>
+                            <Select 
+                              value={newScheduleEvent.eventType} 
+                              onValueChange={(value) => setNewScheduleEvent({...newScheduleEvent, eventType: value})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select event type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="measurement">Measurement</SelectItem>
+                                <SelectItem value="delivery">Material Delivery</SelectItem>
+                                <SelectItem value="installation">Installation</SelectItem>
+                                <SelectItem value="inspection">Inspection</SelectItem>
+                                <SelectItem value="meeting">Client Meeting</SelectItem>
+                                <SelectItem value="walkthrough">Walkthrough</SelectItem>
+                                <SelectItem value="punchlist">Punch List</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="scheduledDate">Date *</Label>
+                            <Input
+                              id="scheduledDate"
+                              type="date"
+                              value={newScheduleEvent.scheduledDate}
+                              onChange={(e) => setNewScheduleEvent({...newScheduleEvent, scheduledDate: e.target.value})}
+                              required
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="eventName">Event Name *</Label>
+                          <Input
+                            id="eventName"
+                            value={newScheduleEvent.eventName}
+                            onChange={(e) => setNewScheduleEvent({...newScheduleEvent, eventName: e.target.value})}
+                            placeholder="e.g., Initial measurement, Trim delivery"
+                            required
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="description">Description</Label>
+                          <Textarea
+                            id="description"
+                            value={newScheduleEvent.description}
+                            onChange={(e) => setNewScheduleEvent({...newScheduleEvent, description: e.target.value})}
+                            placeholder="Additional details about this event..."
+                            rows={3}
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="priority">Priority</Label>
+                          <Select 
+                            value={newScheduleEvent.priority} 
+                            onValueChange={(value) => setNewScheduleEvent({...newScheduleEvent, priority: value})}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select priority" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="low">Low</SelectItem>
+                              <SelectItem value="medium">Medium</SelectItem>
+                              <SelectItem value="high">High</SelectItem>
+                              <SelectItem value="critical">Critical</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div className="flex gap-2 pt-2">
+                          <Button 
+                            type="submit" 
+                            size="sm"
+                            disabled={createScheduleEventMutation.isPending || updateScheduleEventMutation.isPending}
+                          >
+                            {editingScheduleId ? "Update Event" : "Add Event"}
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm"
+                            onClick={handleCancelScheduleEdit}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    </CardContent>
+                  </Card>
+                )}
               </TabsContent>
 
               <TabsContent value="contacts" className="space-y-4">

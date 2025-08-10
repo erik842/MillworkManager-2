@@ -155,6 +155,21 @@ export const jobTasks = pgTable("job_tasks", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const jobSchedule = pgTable("job_schedule", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  eventName: text("event_name").notNull(), // e.g., "Material Delivery", "Drywall Complete", "Paint Complete"
+  scheduledDate: timestamp("scheduled_date"),
+  actualDate: timestamp("actual_date"),
+  eventType: text("event_type").notNull().default("milestone"), // milestone, delivery, inspection, meeting
+  priority: text("priority").notNull().default("medium"), // low, medium, high, critical
+  status: text("status").notNull().default("planned"), // planned, confirmed, completed, delayed, cancelled
+  description: text("description"),
+  contactPerson: text("contact_person"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const cutlists = pgTable("cutlists", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   jobId: varchar("job_id").references(() => jobs.id),
@@ -296,6 +311,11 @@ export const insertJobTaskSchema = createInsertSchema(jobTasks).omit({
   createdAt: true,
 });
 
+export const insertJobScheduleSchema = createInsertSchema(jobSchedule).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertShopMaterialSchema = createInsertSchema(shopMaterials).omit({
   id: true,
   createdAt: true,
@@ -369,6 +389,9 @@ export type InsertMaterialPurchase = z.infer<typeof insertMaterialPurchaseSchema
 
 export type JobTask = typeof jobTasks.$inferSelect;
 export type InsertJobTask = z.infer<typeof insertJobTaskSchema>;
+
+export type JobSchedule = typeof jobSchedule.$inferSelect;
+export type InsertJobSchedule = z.infer<typeof insertJobScheduleSchema>;
 
 export type ShopMaterial = typeof shopMaterials.$inferSelect;
 export type InsertShopMaterial = z.infer<typeof insertShopMaterialSchema>;
