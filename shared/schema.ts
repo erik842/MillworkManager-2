@@ -102,10 +102,12 @@ export const jobContacts = pgTable("job_contacts", {
 export const jobPlans = pgTable("job_plans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   jobId: varchar("job_id").notNull().references(() => jobs.id),
-  planType: text("plan_type").notNull(), // architectural, shop_drawing
-  title: text("title").notNull(),
+  planType: text("plan_type").notNull(), // architectural, shop_drawing, general
+  title: text("title"),
   fileName: text("file_name"),
   fileUrl: text("file_url"),
+  filePath: text("file_path"), // Object storage path
+  uploadedBy: varchar("uploaded_by"),
   uploadedAt: timestamp("uploaded_at").notNull().defaultNow(),
   notes: text("notes"),
   createdAt: timestamp("created_at").notNull().defaultNow(),

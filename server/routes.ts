@@ -2,6 +2,11 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, requireRole } from "./replitAuth";
+import {
+  ObjectStorageService,
+  ObjectNotFoundError,
+} from "./objectStorage";
+import { ObjectPermission } from "./objectAcl";
 import { 
   insertEmployeeSchema, 
   insertTimeEntrySchema, 
@@ -405,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(400).json({ message: "Invalid cutlist item data", errors: error.errors });
       } else {
         console.error("Storage error:", error);
-        res.status(500).json({ message: "Failed to create cutlist item", error: error.message });
+        res.status(500).json({ message: "Failed to create cutlist item", error: (error as Error).message });
       }
     }
   });
@@ -1360,6 +1365,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching shop drawings:", error);
       res.status(500).json({ error: "Failed to fetch shop drawings" });
+    }
+  });
+
+  // Object Storage routes for PDF uploads
+  
+  // Serve private objects (plans) with authentication
+  app.get("/objects/:objectPath(*)", isAuthenticated, async (req, res) => {
+    const userId = (req.user as any)?.claims?.sub;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(
+        req.path,
+      );
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId,
+        requestedPermission: ObjectPermission.READ,
+      });
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  // Get upload URL for PDF files
+  app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  // Update job plan with uploaded PDF
+  app.put("/api/job-plans", isAuthenticated, async (req, res) => {
+    if (!req.body.planFileURL || !req.body.jobId) {
+      return res.status(400).json({ error: "planFileURL and jobId are required" });
+    }
+
+    const userId = (req.user as any)?.claims?.sub;
+
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.planFileURL,
+        {
+          owner: userId,
+          visibility: "private",
+        },
+      );
+
+      // Update job with plan file path
+      const jobPlan = await storage.addJobPlan({
+        jobId: req.body.jobId,
+        planType: req.body.planType || 'general',
+        filePath: objectPath,
+        fileName: req.body.fileName || 'plan.pdf',
+        uploadedBy: userId,
+      });
+
+      res.status(200).json({
+        objectPath: objectPath,
+        planId: jobPlan.id,
+      });
+    } catch (error) {
+      console.error("Error setting job plan:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 

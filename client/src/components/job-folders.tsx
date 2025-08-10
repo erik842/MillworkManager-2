@@ -16,6 +16,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User } from "lucide-react";
 import { Link } from "wouter";
 import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule } from "@shared/schema";
+import { ObjectUploader } from "./ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
 export default function JobFolders() {
   const { toast } = useToast();
@@ -339,6 +341,60 @@ export default function JobFolders() {
       });
     },
   });
+
+  // PDF upload mutations
+  const uploadPlanMutation = useMutation({
+    mutationFn: async ({ jobId, planFileURL, fileName, planType }: { 
+      jobId: string; 
+      planFileURL: string; 
+      fileName: string; 
+      planType: string;
+    }) => {
+      const response = await apiRequest("PUT", "/api/job-plans", {
+        jobId,
+        planFileURL,
+        fileName,
+        planType,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "plans"] });
+      toast({
+        title: "Plan Uploaded",
+        description: "PDF plan has been uploaded successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Upload Failed",
+        description: "Could not upload the plan. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Upload handlers
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest("POST", "/api/objects/upload", {});
+    const data = await response.json();
+    return {
+      method: "PUT" as const,
+      url: data.uploadURL,
+    };
+  };
+
+  const handleUploadComplete = (planType: string) => (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0 && selectedJob) {
+      const uploadedFile = result.successful[0];
+      uploadPlanMutation.mutate({
+        jobId: selectedJob.id,
+        planFileURL: uploadedFile.uploadURL as string,
+        fileName: uploadedFile.name || 'uploaded-plan.pdf',
+        planType,
+      });
+    }
+  };
 
   const handleCreateJob = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1095,32 +1151,51 @@ export default function JobFolders() {
               <TabsContent value="plans" className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h4 className="font-semibold">Plans & Documents</h4>
-                  <Button size="sm" className="bg-primary hover:bg-primary-dark">
-                    <Upload size={14} className="mr-1" />
-                    Upload Plan
-                  </Button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {["architectural", "shop_drawing"].map((planType) => {
+                  {["architectural", "shop_drawing", "general"].map((planType) => {
                     const typePlans = jobPlans.filter(plan => plan.planType === planType);
                     const typeLabel = planType.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
                     
                     return (
                       <Card key={planType}>
                         <CardContent className="p-4">
-                          <h5 className="font-medium mb-3 flex items-center">
-                            <FileText size={14} className="mr-2" />
-                            {typeLabel}
-                          </h5>
+                          <div className="flex items-center justify-between mb-3">
+                            <h5 className="font-medium flex items-center">
+                              <FileText size={14} className="mr-2" />
+                              {typeLabel}
+                            </h5>
+                            <ObjectUploader
+                              maxNumberOfFiles={1}
+                              maxFileSize={52428800} // 50MB
+                              acceptedFileTypes={['.pdf']}
+                              onGetUploadParameters={handleGetUploadParameters}
+                              onComplete={handleUploadComplete(planType)}
+                              buttonClassName="h-8 px-2 text-xs"
+                            >
+                              <Upload size={12} className="mr-1" />
+                              Upload
+                            </ObjectUploader>
+                          </div>
                           {typePlans.length === 0 ? (
                             <p className="text-sm text-gray-500">No plans uploaded</p>
                           ) : (
                             <div className="space-y-2">
                               {typePlans.map((plan) => (
                                 <div key={plan.id} className="flex items-center justify-between">
-                                  <span className="text-sm truncate">{plan.title}</span>
-                                  <Button variant="ghost" size="sm">
+                                  <span className="text-sm truncate" title={plan.fileName || plan.title}>
+                                    {plan.fileName || plan.title}
+                                  </span>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm"
+                                    onClick={() => {
+                                      if (plan.filePath) {
+                                        window.open(plan.filePath, '_blank');
+                                      }
+                                    }}
+                                  >
                                     <Eye size={12} />
                                   </Button>
                                 </div>

@@ -48,6 +48,7 @@ import {
   type User,
   type UpsertUser,
   type JobPlan,
+  type InsertJobPlan,
   users,
   jobPlans,
   employees,
@@ -110,6 +111,9 @@ export interface IStorage {
 
   // Shop drawings methods
   getShopDrawings(): Promise<JobPlan[]>;
+  
+  // Job plan methods
+  addJobPlan(plan: { jobId: string; planType: string; filePath: string; fileName: string; uploadedBy: string; title?: string }): Promise<JobPlan>;
 
   // Cutlist methods
   getCutlists(jobId?: string): Promise<Cutlist[]>;
@@ -1254,6 +1258,21 @@ export class DatabaseStorage implements IStorage {
 
   async getShopDrawings(): Promise<JobPlan[]> {
     return await db.select().from(jobPlans).where(eq(jobPlans.planType, "shop_drawing"));
+  }
+  
+  async addJobPlan(plan: { jobId: string; planType: string; filePath: string; fileName: string; uploadedBy: string; title?: string }): Promise<JobPlan> {
+    const [jobPlan] = await db
+      .insert(jobPlans)
+      .values({
+        jobId: plan.jobId,
+        planType: plan.planType,
+        filePath: plan.filePath,
+        fileName: plan.fileName,
+        uploadedBy: plan.uploadedBy,
+        title: plan.title || plan.fileName,
+      })
+      .returning();
+    return jobPlan;
   }
 
   async getCutlists(jobId?: string): Promise<Cutlist[]> {
