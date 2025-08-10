@@ -44,7 +44,7 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 ### Core Features & Design Patterns
 - **Cutlist Generation**: Algorithmic generation for various millwork components (baseboards, coffered ceilings, cabinetry), with professional output, material standardization, and support for complex configurations (e.g., 2-piece base, shoe moulding, seamed beams for oversized pieces). Visual previews and synchronized shop copy details for coffered ceilings.
 - **Time Management**: Multi-tab interface with geolocation tracking, automatic lunch deduction (admin override), and payroll export (e.g., BizChecks format).
-- **Job Management**: Comprehensive job folder management with tabs for Overview, Schedule, Contacts, Plans, Costs, and Tasks. Includes lockbox code field for secure site access information.
+- **Job Management**: Comprehensive job folder management with tabs for Overview, Schedule, Contacts, Plans, Costs, and Tasks. Includes lockbox code field for secure site access information and schedule event types for subcontractors (painting, wood floors, tile, other subcontractors).
 - **Shop Management**: Materials inventory, requests, and scheduling.
 - **Communication System**: Slack-style job communication with message grouping, avatars, and smart time displays.
 - **Workflow Recommendations**: AI-powered Personalized Workflow Recommendation Engine for analyzing work patterns and providing optimization suggestions.

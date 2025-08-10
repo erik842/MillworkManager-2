@@ -961,7 +961,10 @@ export default function JobFolders() {
                                 <SelectItem value="measurement">Measurement</SelectItem>
                                 <SelectItem value="delivery">Material Delivery</SelectItem>
                                 <SelectItem value="installation">Installation</SelectItem>
-                                <SelectItem value="inspection">Inspection</SelectItem>
+                                <SelectItem value="painting">Painting</SelectItem>
+                                <SelectItem value="wood_floors">Wood Floors</SelectItem>
+                                <SelectItem value="tile">Tile</SelectItem>
+                                <SelectItem value="other_subcontractors">Other Subcontractors</SelectItem>
                                 <SelectItem value="meeting">Client Meeting</SelectItem>
                                 <SelectItem value="walkthrough">Walkthrough</SelectItem>
                                 <SelectItem value="punchlist">Punch List</SelectItem>

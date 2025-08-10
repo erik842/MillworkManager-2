@@ -161,7 +161,7 @@ export const jobSchedule = pgTable("job_schedule", {
   eventName: text("event_name").notNull(), // e.g., "Material Delivery", "Drywall Complete", "Paint Complete"
   scheduledDate: timestamp("scheduled_date"),
   actualDate: timestamp("actual_date"),
-  eventType: text("event_type").notNull().default("milestone"), // milestone, delivery, inspection, meeting
+  eventType: text("event_type").notNull().default("milestone"), // milestone, delivery, meeting, painting, wood_floors, tile, other_subcontractors
   priority: text("priority").notNull().default("medium"), // low, medium, high, critical
   status: text("status").notNull().default("planned"), // planned, confirmed, completed, delayed, cancelled
   description: text("description"),
