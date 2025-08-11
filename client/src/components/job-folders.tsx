@@ -499,12 +499,26 @@ export default function JobFolders() {
     console.log('Looking for employee matching user:', user);
     console.log('Available employees:', employees.map(emp => ({ id: emp.id, name: emp.name, username: emp.username })));
     
-    const currentUserEmployee = employees.find(emp => 
-      emp.name.toLowerCase().includes('erik') || 
-      emp.username.toLowerCase().includes('erik') ||
-      user?.firstName?.toLowerCase().includes('erik') ||
-      user?.email?.includes('erik')
-    );
+    // More specific matching - prioritize exact name matches
+    const currentUserEmployee = employees.find(emp => {
+      const empName = emp.name.toLowerCase();
+      const empUsername = emp.username.toLowerCase();
+      const userFirstName = user?.firstName?.toLowerCase() || '';
+      const userEmail = user?.email?.toLowerCase() || '';
+      
+      // Try exact matches first
+      if (empName === 'erik ward' || empUsername === 'erikward') {
+        return true;
+      }
+      
+      // Then partial matches for Erik
+      if (empName.includes('erik') || empUsername.includes('erik') || 
+          userFirstName.includes('erik') || userEmail.includes('erik')) {
+        return true;
+      }
+      
+      return false;
+    });
     
     console.log('Found matching employee:', currentUserEmployee);
     
