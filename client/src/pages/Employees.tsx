@@ -224,7 +224,16 @@ export default function Employees() {
 
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button>
+                <Button onClick={() => {
+                  setEditingEmployee(null);
+                  form.reset({
+                    name: "",
+                    username: "",
+                    hourlyRate: "",
+                    phoneNumber: "",
+                    isActive: true,
+                  });
+                }}>
                   <Plus className="h-4 w-4 mr-2" />
                   Add Employee
                 </Button>
@@ -361,7 +370,17 @@ export default function Employees() {
                   : "Toggle 'Show inactive employees' to view deactivated team members, or add a new employee."
                 }
               </p>
-              <Button onClick={() => setIsDialogOpen(true)}>
+              <Button onClick={() => {
+                setEditingEmployee(null);
+                form.reset({
+                  name: "",
+                  username: "",
+                  hourlyRate: "",
+                  phoneNumber: "",
+                  isActive: true,
+                });
+                setIsDialogOpen(true);
+              }}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Employee
               </Button>
