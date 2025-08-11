@@ -1524,12 +1524,21 @@ export default function JobFolders() {
                           <p className="text-sm text-gray-500">No extra work recorded</p>
                         ) : (
                           extraWork.map((item) => (
-                            <div key={item.id} className="flex justify-between items-center py-2 border-b">
-                              <div>
-                                <p className="font-medium text-sm">{item.description}</p>
-                                <p className="text-xs text-gray-600">{item.hours}h</p>
+                            <div key={item.id} className="py-3 border-b">
+                              <div className="flex justify-between items-start mb-2">
+                                <div className="flex-1">
+                                  <p className="font-medium text-sm">{item.description}</p>
+                                  <div className="flex items-center space-x-4 text-xs text-gray-600 mt-1">
+                                    {item.hours && <span>Hours: {item.hours}</span>}
+                                    {item.materialCost && <span>Materials: ${parseFloat(item.materialCost).toFixed(2)}</span>}
+                                    {item.laborCost && <span>Labor: ${parseFloat(item.laborCost).toFixed(2)}</span>}
+                                  </div>
+                                  {item.notes && (
+                                    <p className="text-xs text-gray-500 mt-1">{item.notes}</p>
+                                  )}
+                                </div>
+                                <span className="font-medium text-sm">${parseFloat(item.totalCost || "0").toFixed(2)}</span>
                               </div>
-                              <span className="font-medium">${parseFloat(item.totalCost || "0").toFixed(2)}</span>
                             </div>
                           ))
                         )}
@@ -1904,6 +1913,32 @@ export default function JobFolders() {
                   step="0.25"
                   value={newExtraWork.hours}
                   onChange={(e) => setNewExtraWork(prev => ({ ...prev, hours: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="extra-work-material">Material Cost</Label>
+                <Input
+                  id="extra-work-material"
+                  type="number"
+                  step="0.01"
+                  value={newExtraWork.materialCost}
+                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, materialCost: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="extra-work-labor">Labor Cost</Label>
+                <Input
+                  id="extra-work-labor"
+                  type="number"
+                  step="0.01"
+                  value={newExtraWork.laborCost}
+                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, laborCost: e.target.value }))}
                   placeholder="0.00"
                   className="mt-1"
                 />
