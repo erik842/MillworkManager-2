@@ -315,8 +315,22 @@ export const insertMaterialPurchaseSchema = createInsertSchema(materialPurchases
   quantity: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
   unitCost: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
   totalCost: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
-  purchaseDate: z.union([z.string(), z.date()]).transform(val => typeof val === 'string' ? new Date(val) : val),
-  deliveryDate: z.union([z.string(), z.date()]).transform(val => typeof val === 'string' ? new Date(val) : val).optional().nullable(),
+  purchaseDate: z.union([z.string(), z.date()]).transform(val => {
+    if (typeof val === 'string') {
+      if (!val) return new Date();
+      const date = new Date(val);
+      return isNaN(date.getTime()) ? new Date() : date;
+    }
+    return val;
+  }),
+  deliveryDate: z.union([z.string(), z.date()]).transform(val => {
+    if (typeof val === 'string') {
+      if (!val) return null;
+      const date = new Date(val);
+      return isNaN(date.getTime()) ? null : date;
+    }
+    return val;
+  }).optional().nullable(),
 });
 
 export const insertJobTaskSchema = createInsertSchema(jobTasks).omit({
