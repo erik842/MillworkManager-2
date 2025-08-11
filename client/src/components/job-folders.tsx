@@ -18,9 +18,11 @@ import { Link } from "wouter";
 import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule, InsertExtraWork, InsertMaterialPurchase } from "@shared/schema";
 import { ObjectUploader } from "./ObjectUploader";
 import type { UploadResult } from "@uppy/core";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function JobFolders() {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
@@ -493,13 +495,14 @@ export default function JobFolders() {
     e.preventDefault();
     if (!newMessage.trim() || !selectedJob) return;
     
-    // For demo purposes, using the first employee as the author
-    // In a real app, this would be the logged-in user
-    const authorId = employees[0]?.id;
+    // Use the authenticated user's ID as the author
+    const currentUserEmployee = employees.find(emp => emp.id === user?.id);
+    const authorId = currentUserEmployee?.id;
+    
     if (!authorId) {
       toast({
         title: "Error",
-        description: "No employee found. Please ensure employees are loaded.",
+        description: "Unable to identify current user. Please ensure you're logged in.",
         variant: "destructive",
       });
       return;
