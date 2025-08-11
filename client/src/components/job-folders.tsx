@@ -2889,11 +2889,11 @@ export default function JobFolders() {
 
       {/* Chat Members Dialog */}
       <Dialog open={showChatMembers} onOpenChange={setShowChatMembers}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Team Members in Chat</DialogTitle>
           </DialogHeader>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {(() => {
               // Get employees assigned to this job through tasks
               const assignedEmployeeIds = new Set(
@@ -2903,26 +2903,86 @@ export default function JobFolders() {
               const assignedEmployees = employees.filter(emp => 
                 assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
               );
+
+              const unassignedEmployees = employees.filter(emp => 
+                !assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
+              );
               
-              if (assignedEmployees.length === 0) {
-                return (
-                  <p className="text-sm text-gray-500 text-center py-4">
-                    No employees assigned to tasks for this job yet. Assign employees to tasks to enable SMS notifications for them.
-                  </p>
-                );
-              }
-              
-              return assignedEmployees.map(emp => (
-                <div key={emp.id} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                  <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
-                    {emp.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+              return (
+                <>
+                  {/* Current Chat Members */}
+                  <div>
+                    <h4 className="text-sm font-medium mb-2">Current Chat Members ({assignedEmployees.length})</h4>
+                    {assignedEmployees.length === 0 ? (
+                      <p className="text-sm text-gray-500 text-center py-3 bg-gray-50 rounded-lg">
+                        No employees assigned to tasks yet. Assign employees to tasks to add them to the chat.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        {assignedEmployees.map(emp => (
+                          <div key={emp.id} className="flex items-center space-x-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                              {emp.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </div>
+                            <div className="flex-1">
+                              <div className="text-sm font-medium">{emp.name}</div>
+                              <div className="text-xs text-gray-500">{emp.phoneNumber}</div>
+                            </div>
+                            <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">
+                              In Chat
+                            </Badge>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-medium">{emp.name}</div>
-                    <div className="text-xs text-gray-500">{emp.phoneNumber}</div>
+
+                  {/* Available to Add */}
+                  {unassignedEmployees.length > 0 && (
+                    <div>
+                      <h4 className="text-sm font-medium mb-2">Add to Chat ({unassignedEmployees.length} available)</h4>
+                      <p className="text-xs text-gray-500 mb-3">
+                        To add someone to the chat, assign them to a task. Click an employee below to quickly assign them.
+                      </p>
+                      <div className="space-y-2">
+                        {unassignedEmployees.map(emp => (
+                          <div key={emp.id} className="flex items-center space-x-3 p-3 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 cursor-pointer"
+                               onClick={() => {
+                                 // Close chat members dialog and show new task dialog with this employee pre-selected
+                                 setShowChatMembers(false);
+                                 setNewTask({ 
+                                   taskName: '', 
+                                   projectedHours: '', 
+                                   status: 'not_started', 
+                                   assignedTo: emp.id,
+                                   description: ''
+                                 });
+                                 setShowNewTask(true);
+                               }}>
+                            <div className="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                              {emp.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </div>
+                            <div className="flex-1">
+                              <div className="text-sm font-medium">{emp.name}</div>
+                              <div className="text-xs text-gray-500">{emp.phoneNumber}</div>
+                            </div>
+                            <Button size="sm" variant="outline">
+                              <Plus size={14} className="mr-1" />
+                              Assign Task
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end pt-2">
+                    <Button variant="outline" onClick={() => setShowChatMembers(false)}>
+                      Close
+                    </Button>
                   </div>
-                </div>
-              ));
+                </>
+              );
             })()}
           </div>
         </DialogContent>
