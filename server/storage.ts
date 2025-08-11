@@ -1283,6 +1283,14 @@ export class DatabaseStorage implements IStorage {
     return employee;
   }
 
+  async deleteEmployee(id: string): Promise<Employee | undefined> {
+    const [employee] = await db
+      .delete(employees)
+      .where(eq(employees.id, id))
+      .returning();
+    return employee;
+  }
+
   // Time entry methods
   async getTimeEntries(employeeId?: string): Promise<TimeEntry[]> {
     if (employeeId) {

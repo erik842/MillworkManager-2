@@ -132,6 +132,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/employees/:id", requireRole('admin'), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const employee = insertEmployeeSchema.parse(req.body);
+      const updated = await storage.updateEmployee(id, employee);
+      if (!updated) {
+        return res.status(404).json({ message: "Employee not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid employee data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update employee" });
+      }
+    }
+  });
+
+  app.delete("/api/employees/:id", requireRole('admin'), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteEmployee(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Employee not found" });
+      }
+      res.json({ message: "Employee deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete employee" });
+    }
+  });
+
   // Time entry routes
   app.get("/api/time-entries", async (req, res) => {
     try {

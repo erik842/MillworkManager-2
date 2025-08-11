@@ -28,6 +28,7 @@ type EmployeeFormData = z.infer<typeof employeeFormSchema>;
 
 export default function Employees() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user } = useAuth() as { user: UserType | undefined };
@@ -56,6 +57,7 @@ export default function Employees() {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
       form.reset();
       setIsDialogOpen(false);
+      setEditingEmployee(null);
       toast({
         title: "Success",
         description: "Employee created successfully",
@@ -70,8 +72,85 @@ export default function Employees() {
     },
   });
 
+  const updateEmployeeMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: EmployeeFormData }) => {
+      await apiRequest("PUT", `/api/employees/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      form.reset();
+      setIsDialogOpen(false);
+      setEditingEmployee(null);
+      toast({
+        title: "Success",
+        description: "Employee updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update employee",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteEmployeeMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/employees/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
+      toast({
+        title: "Success",
+        description: "Employee deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete employee",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (data: EmployeeFormData) => {
-    createEmployeeMutation.mutate(data);
+    if (editingEmployee) {
+      updateEmployeeMutation.mutate({ id: editingEmployee.id, data });
+    } else {
+      createEmployeeMutation.mutate(data);
+    }
+  };
+
+  const handleEdit = (employee: Employee) => {
+    setEditingEmployee(employee);
+    form.reset({
+      name: employee.name,
+      username: employee.username,
+      hourlyRate: employee.hourlyRate?.toString() || "",
+      phoneNumber: employee.phoneNumber || "",
+      isActive: employee.isActive,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = (employee: Employee) => {
+    if (window.confirm(`Are you sure you want to delete ${employee.name}?`)) {
+      deleteEmployeeMutation.mutate(employee.id);
+    }
+  };
+
+  const handleDialogClose = () => {
+    setIsDialogOpen(false);
+    setEditingEmployee(null);
+    form.reset({
+      name: "",
+      username: "",
+      hourlyRate: "",
+      phoneNumber: "",
+      isActive: true,
+    });
   };
 
   const formatDate = (date: string | Date) => {
@@ -135,7 +214,7 @@ export default function Employees() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Add New Employee</DialogTitle>
+                  <DialogTitle>{editingEmployee ? 'Edit Employee' : 'Add New Employee'}</DialogTitle>
                 </DialogHeader>
                 
                 <Form {...form}>
@@ -222,12 +301,18 @@ export default function Employees() {
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setIsDialogOpen(false)}
+                        onClick={handleDialogClose}
                       >
                         Cancel
                       </Button>
-                      <Button type="submit" disabled={createEmployeeMutation.isPending}>
-                        {createEmployeeMutation.isPending ? "Creating..." : "Create Employee"}
+                      <Button
+                        type="submit"
+                        disabled={createEmployeeMutation.isPending || updateEmployeeMutation.isPending}
+                      >
+                        {editingEmployee 
+                          ? (updateEmployeeMutation.isPending ? "Updating..." : "Update Employee")
+                          : (createEmployeeMutation.isPending ? "Creating..." : "Create Employee")
+                        }
                       </Button>
                     </div>
                   </form>
@@ -299,11 +384,22 @@ export default function Employees() {
                   </div>
                   
                   <div className="flex gap-2 pt-3">
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex-1"
+                      onClick={() => handleEdit(employee)}
+                    >
                       <Edit2 className="h-3 w-3 mr-1" />
                       Edit
                     </Button>
-                    <Button variant="outline" size="sm" className="flex-1 text-red-600 hover:text-red-700">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex-1 text-red-600 hover:text-red-700"
+                      onClick={() => handleDelete(employee)}
+                      disabled={deleteEmployeeMutation.isPending}
+                    >
                       <Trash2 className="h-3 w-3 mr-1" />
                       Remove
                     </Button>
