@@ -1913,15 +1913,7 @@ export default function JobFolders() {
                     </div>
                   ) : (
                     jobCommunications.map((comm, index) => {
-                      console.log('Rendering communication:', {
-                        id: comm.id,
-                        authorId: comm.authorId,
-                        messageType: comm.messageType,
-                        priority: comm.priority,
-                        message: comm.message.substring(0, 50)
-                      });
                       const author = employees.find(emp => emp.id === comm.authorId);
-                      console.log('Found author for message:', author);
                       const prevMessage = index > 0 ? jobCommunications[index - 1] : null;
                       const sameAuthor = prevMessage?.authorId === comm.authorId;
                       const timeDiff = prevMessage ? new Date(comm.createdAt).getTime() - new Date(prevMessage.createdAt).getTime() : null;
