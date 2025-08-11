@@ -103,6 +103,7 @@ export default function JobFolders() {
   const [newMessage, setNewMessage] = useState("");
   const [messageType, setMessageType] = useState("general");
   const [messagePriority, setMessagePriority] = useState("normal");
+  const [showChatMembers, setShowChatMembers] = useState(false);
 
   // Extra Work state
   const [showNewExtraWork, setShowNewExtraWork] = useState(false);
@@ -1909,61 +1910,23 @@ export default function JobFolders() {
                       </p>
                       <div className="mt-4 flex items-center justify-center space-x-2 text-xs text-gray-400">
                         <Users size={14} />
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <button className="hover:text-gray-600 underline cursor-pointer">
-                              {(() => {
-                                // Get employees assigned to this job through tasks
-                                const assignedEmployeeIds = new Set(
-                                  jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
-                                );
-                                
-                                const assignedEmployees = employees.filter(emp => 
-                                  assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
-                                );
-                                
-                                return `${assignedEmployees.length} assigned team members with SMS notifications enabled`;
-                              })()}
-                            </button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-80">
-                            <div className="space-y-3">
-                              <h4 className="font-medium text-sm">Team Members in Chat</h4>
-                              <div className="space-y-2">
-                                {(() => {
-                                  // Get employees assigned to this job through tasks
-                                  const assignedEmployeeIds = new Set(
-                                    jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
-                                  );
-                                  
-                                  const assignedEmployees = employees.filter(emp => 
-                                    assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
-                                  );
-                                  
-                                  if (assignedEmployees.length === 0) {
-                                    return (
-                                      <p className="text-xs text-gray-500">
-                                        No employees assigned to tasks for this job yet. Assign employees to tasks to enable SMS notifications for them.
-                                      </p>
-                                    );
-                                  }
-                                  
-                                  return assignedEmployees.map(emp => (
-                                    <div key={emp.id} className="flex items-center space-x-2 p-2 bg-gray-50 rounded">
-                                      <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
-                                        {emp.name.split(' ').map(n => n[0]).join('').toUpperCase()}
-                                      </div>
-                                      <div className="flex-1">
-                                        <div className="text-xs font-medium">{emp.name}</div>
-                                        <div className="text-xs text-gray-500">{emp.phoneNumber}</div>
-                                      </div>
-                                    </div>
-                                  ));
-                                })()}
-                              </div>
-                            </div>
-                          </PopoverContent>
-                        </Popover>
+                        <button 
+                          className="hover:text-gray-600 underline cursor-pointer"
+                          onClick={() => setShowChatMembers(true)}
+                        >
+                          {(() => {
+                            // Get employees assigned to this job through tasks
+                            const assignedEmployeeIds = new Set(
+                              jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
+                            );
+                            
+                            const assignedEmployees = employees.filter(emp => 
+                              assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
+                            );
+                            
+                            return `${assignedEmployees.length} assigned team members with SMS notifications enabled`;
+                          })()}
+                        </button>
                       </div>
                     </div>
                   ) : (
@@ -2905,6 +2868,47 @@ export default function JobFolders() {
                 {updatePurchaseMutation.isPending ? "Updating..." : "Update Purchase"}
               </Button>
             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Chat Members Dialog */}
+      <Dialog open={showChatMembers} onOpenChange={setShowChatMembers}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Team Members in Chat</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {(() => {
+              // Get employees assigned to this job through tasks
+              const assignedEmployeeIds = new Set(
+                jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
+              );
+              
+              const assignedEmployees = employees.filter(emp => 
+                assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
+              );
+              
+              if (assignedEmployees.length === 0) {
+                return (
+                  <p className="text-sm text-gray-500 text-center py-4">
+                    No employees assigned to tasks for this job yet. Assign employees to tasks to enable SMS notifications for them.
+                  </p>
+                );
+              }
+              
+              return assignedEmployees.map(emp => (
+                <div key={emp.id} className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                  <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                    {emp.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-sm font-medium">{emp.name}</div>
+                    <div className="text-xs text-gray-500">{emp.phoneNumber}</div>
+                  </div>
+                </div>
+              ));
+            })()}
           </div>
         </DialogContent>
       </Dialog>
