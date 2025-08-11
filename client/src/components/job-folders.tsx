@@ -1073,6 +1073,15 @@ export default function JobFolders() {
                           <span className="text-gray-600">Extra Work:</span>
                           <span>${extraWork.reduce((sum, item) => sum + parseFloat(item.totalCost || "0"), 0).toLocaleString()}</span>
                         </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Material Purchases:</span>
+                          <span>${materials.reduce((sum, item) => sum + (parseFloat(item.quantity || "0") * parseFloat(item.unitCost || "0")), 0).toLocaleString()}</span>
+                        </div>
+                        <hr className="my-2" />
+                        <div className="flex justify-between font-semibold">
+                          <span>Total Additional Costs:</span>
+                          <span>${(extraWork.reduce((sum, item) => sum + parseFloat(item.totalCost || "0"), 0) + materials.reduce((sum, item) => sum + (parseFloat(item.quantity || "0") * parseFloat(item.unitCost || "0")), 0)).toLocaleString()}</span>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
