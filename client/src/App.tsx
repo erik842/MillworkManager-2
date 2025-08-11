@@ -12,6 +12,7 @@ import Jobs from "@/pages/Jobs";
 import Shop from "@/pages/Shop";
 import Cutlists from "@/pages/Cutlists";
 import Workflow from "@/pages/Workflow";
+import Employees from "@/pages/Employees";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -33,6 +34,7 @@ function Router() {
           <Route path="/shop" component={Shop} />
           <Route path="/cutlists" component={Cutlists} />
           <Route path="/workflow" component={Workflow} />
+          <Route path="/employees" component={Employees} />
         </>
       )}
       <Route component={NotFound} />

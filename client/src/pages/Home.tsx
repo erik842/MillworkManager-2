@@ -73,7 +73,7 @@ export default function Home() {
         </div>
 
         {/* Quick Access Cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           <Link href="/timesheet">
             <Card className="cursor-pointer hover:shadow-lg transition-shadow">
               <CardHeader className="text-center pb-3">
@@ -126,6 +126,20 @@ export default function Home() {
                   Generate and manage material cutlists
                 </p>
                 <Button className="w-full">View Cutlists</Button>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link href="/employees">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+              <CardHeader className="text-center pb-3">
+                <CardTitle className="text-lg">Employees</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  Add and manage team members
+                </p>
+                <Button className="w-full">Manage Team</Button>
               </CardContent>
             </Card>
           </Link>
