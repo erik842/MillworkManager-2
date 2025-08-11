@@ -49,6 +49,10 @@ import {
   type UpsertUser,
   type JobPlan,
   type InsertJobPlan,
+  type ExtraWork,
+  type InsertExtraWork,
+  type MaterialPurchase,
+  type InsertMaterialPurchase,
   users,
   jobPlans,
   employees,
@@ -73,6 +77,8 @@ import {
   employeeStats,
   rewards,
   rewardRedemptions,
+  extraWork,
+  materialPurchases,
   leaderboards
 } from "@shared/schema";
 import { randomUUID } from "crypto";
@@ -108,6 +114,14 @@ export interface IStorage {
   getJob(id: string): Promise<Job | undefined>;
   createJob(job: InsertJob): Promise<Job>;
   updateJob(id: string, job: Partial<Job>): Promise<Job | undefined>;
+
+  // Extra work methods
+  getExtraWork(jobId: string): Promise<ExtraWork[]>;
+  createExtraWork(extraWork: InsertExtraWork): Promise<ExtraWork>;
+
+  // Material purchase methods
+  getMaterialPurchases(jobId: string): Promise<MaterialPurchase[]>;
+  createMaterialPurchase(purchase: InsertMaterialPurchase): Promise<MaterialPurchase>;
 
   // Shop drawings methods
   getShopDrawings(): Promise<JobPlan[]>;
@@ -249,6 +263,8 @@ export class MemStorage implements IStorage {
   private communicationTemplates: Map<string, CommunicationTemplate>;
   private clientPreferences: Map<string, ClientPreferences>;
   private jobCommunications: Map<string, JobCommunication>;
+  private extraWork: Map<string, ExtraWork>;
+  private materialPurchases: Map<string, MaterialPurchase>;
   private jobCounter: number;
 
   constructor() {
@@ -265,6 +281,8 @@ export class MemStorage implements IStorage {
     this.communicationTemplates = new Map();
     this.clientPreferences = new Map();
     this.jobCommunications = new Map();
+    this.extraWork = new Map();
+    this.materialPurchases = new Map();
     this.jobCounter = 1;
 
     // Initialize with some default employees
@@ -590,6 +608,55 @@ export class MemStorage implements IStorage {
     const updated = { ...job, ...updates };
     this.jobs.set(id, updated);
     return updated;
+  }
+
+  // Extra work methods
+  async getExtraWork(jobId: string): Promise<ExtraWork[]> {
+    return Array.from(this.extraWork.values())
+      .filter(work => work.jobId === jobId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async createExtraWork(insertExtraWork: InsertExtraWork): Promise<ExtraWork> {
+    const id = randomUUID();
+    const extraWork: ExtraWork = {
+      ...insertExtraWork,
+      id,
+      createdAt: new Date(),
+      dateAdded: new Date(),
+      hours: insertExtraWork.hours ?? null,
+      materialCost: insertExtraWork.materialCost ?? null,
+      laborCost: insertExtraWork.laborCost ?? null,
+      totalCost: insertExtraWork.totalCost ?? null,
+      approvedBy: insertExtraWork.approvedBy ?? null,
+      notes: insertExtraWork.notes ?? null,
+    };
+    this.extraWork.set(id, extraWork);
+    return extraWork;
+  }
+
+  // Material purchase methods
+  async getMaterialPurchases(jobId: string): Promise<MaterialPurchase[]> {
+    return Array.from(this.materialPurchases.values())
+      .filter(purchase => purchase.jobId === jobId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async createMaterialPurchase(insertPurchase: InsertMaterialPurchase): Promise<MaterialPurchase> {
+    const id = randomUUID();
+    const purchase: MaterialPurchase = {
+      ...insertPurchase,
+      id,
+      createdAt: new Date(),
+      totalCost: insertPurchase.totalCost ?? null,
+      notes: insertPurchase.notes ?? null,
+      quantity: insertPurchase.quantity ?? null,
+      unitCost: insertPurchase.unitCost ?? null,
+      deliveryDate: insertPurchase.deliveryDate ?? null,
+      invoiceNumber: insertPurchase.invoiceNumber ?? null,
+    };
+    this.materialPurchases.set(id, purchase);
+    return purchase;
   }
 
   // Cutlist methods
@@ -1254,6 +1321,38 @@ export class DatabaseStorage implements IStorage {
       .where(eq(jobs.id, id))
       .returning();
     return job;
+  }
+
+  // Extra work methods
+  async getExtraWork(jobId: string): Promise<ExtraWork[]> {
+    return await db
+      .select()
+      .from(extraWork)
+      .where(eq(extraWork.jobId, jobId));
+  }
+
+  async createExtraWork(insertExtraWork: InsertExtraWork): Promise<ExtraWork> {
+    const [work] = await db
+      .insert(extraWork)
+      .values(insertExtraWork)
+      .returning();
+    return work;
+  }
+
+  // Material purchase methods
+  async getMaterialPurchases(jobId: string): Promise<MaterialPurchase[]> {
+    return await db
+      .select()
+      .from(materialPurchases)
+      .where(eq(materialPurchases.jobId, jobId));
+  }
+
+  async createMaterialPurchase(insertPurchase: InsertMaterialPurchase): Promise<MaterialPurchase> {
+    const [purchase] = await db
+      .insert(materialPurchases)
+      .values(insertPurchase)
+      .returning();
+    return purchase;
   }
 
   async getShopDrawings(): Promise<JobPlan[]> {

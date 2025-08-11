@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User } from "lucide-react";
 import { Link } from "wouter";
-import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule } from "@shared/schema";
+import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule, InsertExtraWork, InsertMaterialPurchase } from "@shared/schema";
 import { ObjectUploader } from "./ObjectUploader";
 import type { UploadResult } from "@uppy/core";
 
@@ -101,6 +101,31 @@ export default function JobFolders() {
   const [messageType, setMessageType] = useState("general");
   const [messagePriority, setMessagePriority] = useState("normal");
 
+  // Extra Work state
+  const [showNewExtraWork, setShowNewExtraWork] = useState(false);
+  const [newExtraWork, setNewExtraWork] = useState({
+    description: "",
+    hours: "",
+    materialCost: "",
+    laborCost: "",
+    totalCost: "",
+    notes: "",
+  });
+
+  // Material Purchase state
+  const [showNewPurchase, setShowNewPurchase] = useState(false);
+  const [newPurchase, setNewPurchase] = useState({
+    supplier: "",
+    description: "",
+    quantity: "",
+    unitCost: "",
+    totalCost: "",
+    purchaseDate: new Date().toISOString().split('T')[0],
+    deliveryDate: "",
+    invoiceNumber: "",
+    notes: "",
+  });
+
   // Create job communication mutation
   const createCommunicationMutation = useMutation({
     mutationFn: async (communication: { message: string; messageType: string; priority: string; authorId: string }) => {
@@ -121,6 +146,86 @@ export default function JobFolders() {
       toast({
         title: "Failed to Send Message",
         description: "Could not send the message. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Create extra work mutation
+  const createExtraWorkMutation = useMutation({
+    mutationFn: async (extraWorkData: typeof newExtraWork) => {
+      const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/extra-work`, {
+        ...extraWorkData,
+        jobId: selectedJob?.id,
+        hours: extraWorkData.hours ? parseFloat(extraWorkData.hours) : null,
+        materialCost: extraWorkData.materialCost ? parseFloat(extraWorkData.materialCost) : null,
+        laborCost: extraWorkData.laborCost ? parseFloat(extraWorkData.laborCost) : null,
+        totalCost: extraWorkData.totalCost ? parseFloat(extraWorkData.totalCost) : null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "extra-work"] });
+      setNewExtraWork({
+        description: "",
+        hours: "",
+        materialCost: "",
+        laborCost: "",
+        totalCost: "",
+        notes: "",
+      });
+      setShowNewExtraWork(false);
+      toast({
+        title: "Extra Work Added",
+        description: "Extra work item has been recorded successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Add Extra Work",
+        description: "Could not add the extra work item. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Create material purchase mutation
+  const createPurchaseMutation = useMutation({
+    mutationFn: async (purchaseData: typeof newPurchase) => {
+      const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/materials`, {
+        ...purchaseData,
+        jobId: selectedJob?.id,
+        quantity: purchaseData.quantity ? parseFloat(purchaseData.quantity) : null,
+        unitCost: purchaseData.unitCost ? parseFloat(purchaseData.unitCost) : null,
+        totalCost: purchaseData.totalCost ? parseFloat(purchaseData.totalCost) : null,
+        purchaseDate: new Date(purchaseData.purchaseDate),
+        deliveryDate: purchaseData.deliveryDate ? new Date(purchaseData.deliveryDate) : null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "materials"] });
+      setNewPurchase({
+        supplier: "",
+        description: "",
+        quantity: "",
+        unitCost: "",
+        totalCost: "",
+        purchaseDate: new Date().toISOString().split('T')[0],
+        deliveryDate: "",
+        invoiceNumber: "",
+        notes: "",
+      });
+      setShowNewPurchase(false);
+      toast({
+        title: "Purchase Added",
+        description: "Material purchase has been recorded successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Add Purchase",
+        description: "Could not add the material purchase. Please try again.",
         variant: "destructive",
       });
     },
@@ -1205,7 +1310,11 @@ export default function JobFolders() {
                     <CardContent className="p-4">
                       <div className="flex justify-between items-center mb-3">
                         <h4 className="font-semibold">Extra Work</h4>
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setShowNewExtraWork(true)}
+                        >
                           <Plus size={14} className="mr-1" />
                           Add Extra Work
                         </Button>
@@ -1232,7 +1341,11 @@ export default function JobFolders() {
                     <CardContent className="p-4">
                       <div className="flex justify-between items-center mb-3">
                         <h4 className="font-semibold">Material Purchases</h4>
-                        <Button size="sm" variant="outline">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => setShowNewPurchase(true)}
+                        >
                           <Plus size={14} className="mr-1" />
                           Add Purchase
                         </Button>
@@ -1564,6 +1677,228 @@ export default function JobFolders() {
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Add Extra Work Dialog */}
+      <Dialog open={showNewExtraWork} onOpenChange={setShowNewExtraWork}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Extra Work</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="extra-work-description">Description *</Label>
+              <Input
+                id="extra-work-description"
+                value={newExtraWork.description}
+                onChange={(e) => setNewExtraWork(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Description of extra work..."
+                className="mt-1"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="extra-work-hours">Hours</Label>
+                <Input
+                  id="extra-work-hours"
+                  type="number"
+                  step="0.25"
+                  value={newExtraWork.hours}
+                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, hours: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="extra-work-total">Total Cost</Label>
+                <Input
+                  id="extra-work-total"
+                  type="number"
+                  step="0.01"
+                  value={newExtraWork.totalCost}
+                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, totalCost: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="extra-work-material">Material Cost</Label>
+                <Input
+                  id="extra-work-material"
+                  type="number"
+                  step="0.01"
+                  value={newExtraWork.materialCost}
+                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, materialCost: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="extra-work-labor">Labor Cost</Label>
+                <Input
+                  id="extra-work-labor"
+                  type="number"
+                  step="0.01"
+                  value={newExtraWork.laborCost}
+                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, laborCost: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="extra-work-notes">Notes</Label>
+              <Textarea
+                id="extra-work-notes"
+                value={newExtraWork.notes}
+                onChange={(e) => setNewExtraWork(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="Additional notes..."
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setShowNewExtraWork(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={() => createExtraWorkMutation.mutate(newExtraWork)}
+                disabled={!newExtraWork.description || createExtraWorkMutation.isPending}
+                className="bg-primary hover:bg-primary-dark"
+              >
+                {createExtraWorkMutation.isPending ? "Adding..." : "Add Extra Work"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Material Purchase Dialog */}
+      <Dialog open={showNewPurchase} onOpenChange={setShowNewPurchase}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Material Purchase</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="purchase-supplier">Supplier *</Label>
+                <Input
+                  id="purchase-supplier"
+                  value={newPurchase.supplier}
+                  onChange={(e) => setNewPurchase(prev => ({ ...prev, supplier: e.target.value }))}
+                  placeholder="Supplier name..."
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="purchase-invoice">Invoice Number</Label>
+                <Input
+                  id="purchase-invoice"
+                  value={newPurchase.invoiceNumber}
+                  onChange={(e) => setNewPurchase(prev => ({ ...prev, invoiceNumber: e.target.value }))}
+                  placeholder="Invoice #..."
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="purchase-description">Description *</Label>
+              <Input
+                id="purchase-description"
+                value={newPurchase.description}
+                onChange={(e) => setNewPurchase(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Material description..."
+                className="mt-1"
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="purchase-quantity">Quantity</Label>
+                <Input
+                  id="purchase-quantity"
+                  type="number"
+                  step="0.01"
+                  value={newPurchase.quantity}
+                  onChange={(e) => setNewPurchase(prev => ({ ...prev, quantity: e.target.value }))}
+                  placeholder="0"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="purchase-unit-cost">Unit Cost</Label>
+                <Input
+                  id="purchase-unit-cost"
+                  type="number"
+                  step="0.01"
+                  value={newPurchase.unitCost}
+                  onChange={(e) => setNewPurchase(prev => ({ ...prev, unitCost: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="purchase-total-cost">Total Cost</Label>
+                <Input
+                  id="purchase-total-cost"
+                  type="number"
+                  step="0.01"
+                  value={newPurchase.totalCost}
+                  onChange={(e) => setNewPurchase(prev => ({ ...prev, totalCost: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="purchase-date">Purchase Date *</Label>
+                <Input
+                  id="purchase-date"
+                  type="date"
+                  value={newPurchase.purchaseDate}
+                  onChange={(e) => setNewPurchase(prev => ({ ...prev, purchaseDate: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="delivery-date">Delivery Date</Label>
+                <Input
+                  id="delivery-date"
+                  type="date"
+                  value={newPurchase.deliveryDate}
+                  onChange={(e) => setNewPurchase(prev => ({ ...prev, deliveryDate: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="purchase-notes">Notes</Label>
+              <Textarea
+                id="purchase-notes"
+                value={newPurchase.notes}
+                onChange={(e) => setNewPurchase(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="Additional notes..."
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setShowNewPurchase(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={() => createPurchaseMutation.mutate(newPurchase)}
+                disabled={!newPurchase.supplier || !newPurchase.description || createPurchaseMutation.isPending}
+                className="bg-primary hover:bg-primary-dark"
+              >
+                {createPurchaseMutation.isPending ? "Adding..." : "Add Purchase"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       </div>
     </div>
   );

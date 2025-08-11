@@ -20,7 +20,9 @@ import {
   insertCommunicationTemplateSchema,
   insertClientPreferencesSchema,
   insertJobCommunicationSchema,
-  insertJobScheduleSchema
+  insertJobScheduleSchema,
+  insertExtraWorkSchema,
+  insertMaterialPurchaseSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -298,6 +300,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error updating job:", error);
       console.error("Stack trace:", error instanceof Error ? error.stack : "No stack trace");
       res.status(500).json({ message: "Failed to update job", error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  });
+
+  // Extra Work routes
+  app.get("/api/jobs/:jobId/extra-work", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const extraWork = await storage.getExtraWork(jobId);
+      res.json(extraWork);
+    } catch (error) {
+      console.error("Error fetching extra work:", error);
+      res.status(500).json({ message: "Failed to fetch extra work" });
+    }
+  });
+
+  app.post("/api/jobs/:jobId/extra-work", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const extraWorkData = { ...req.body, jobId };
+      const extraWork = insertExtraWorkSchema.parse(extraWorkData);
+      const created = await storage.createExtraWork(extraWork);
+      res.status(201).json(created);
+    } catch (error) {
+      console.error("Error creating extra work:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid extra work data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create extra work" });
+      }
+    }
+  });
+
+  // Material Purchase routes
+  app.get("/api/jobs/:jobId/materials", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const materials = await storage.getMaterialPurchases(jobId);
+      res.json(materials);
+    } catch (error) {
+      console.error("Error fetching material purchases:", error);
+      res.status(500).json({ message: "Failed to fetch material purchases" });
+    }
+  });
+
+  app.post("/api/jobs/:jobId/materials", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const materialData = { ...req.body, jobId };
+      const material = insertMaterialPurchaseSchema.parse(materialData);
+      const created = await storage.createMaterialPurchase(material);
+      res.status(201).json(created);
+    } catch (error) {
+      console.error("Error creating material purchase:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid material purchase data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create material purchase" });
+      }
     }
   });
 
