@@ -1917,7 +1917,7 @@ export default function JobFolders() {
                       const prevMessage = index > 0 ? jobCommunications[index - 1] : null;
                       const sameAuthor = prevMessage?.authorId === comm.authorId;
                       const timeDiff = prevMessage ? new Date(comm.createdAt).getTime() - new Date(prevMessage.createdAt).getTime() : null;
-                      const showHeader = !sameAuthor || !timeDiff || timeDiff > 5 * 60 * 1000; // 5 minutes
+                      const showHeader = true; // Always show header with author name
 
                       const formatTime = (date: string | Date) => {
                         const d = new Date(date);
@@ -1994,21 +1994,7 @@ export default function JobFolders() {
                                   )}
                                 </div>
                               )}
-                              {/* Always show type and priority for debugging */}
-                              {(comm.messageType !== 'general' || comm.priority !== 'normal') && !showHeader && (
-                                <div className="flex items-center space-x-1 mb-1 ml-1">
-                                  {getTypeIcon(comm.messageType) && (
-                                    <span className="text-xs" title={comm.messageType}>
-                                      {getTypeIcon(comm.messageType)}
-                                    </span>
-                                  )}
-                                  {getPriorityIndicator(comm.priority) && (
-                                    <span className="text-xs" title={`${comm.priority} priority`}>
-                                      {getPriorityIndicator(comm.priority)}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
+
                               <div className="text-sm text-gray-900 leading-relaxed whitespace-pre-wrap break-words">
                                 {comm.message}
                               </div>
