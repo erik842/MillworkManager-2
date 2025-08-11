@@ -1260,7 +1260,7 @@ export class DatabaseStorage implements IStorage {
 
   // Employee methods - stub implementations for now, will implement as needed
   async getEmployees(): Promise<Employee[]> {
-    const result = await db.select().from(employees).where(eq(employees.isActive, true));
+    const result = await db.select().from(employees);
     return result;
   }
 
