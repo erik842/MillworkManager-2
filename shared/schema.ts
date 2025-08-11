@@ -312,9 +312,9 @@ export const insertMaterialPurchaseSchema = createInsertSchema(materialPurchases
   id: true,
   createdAt: true,
 }).extend({
-  quantity: z.coerce.string().optional().nullable(),
-  unitCost: z.coerce.string().optional().nullable(),
-  totalCost: z.coerce.string().optional().nullable(),
+  quantity: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
+  unitCost: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
+  totalCost: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
 });
 
 export const insertJobTaskSchema = createInsertSchema(jobTasks).omit({
