@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User } from "lucide-react";
+import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User, Pencil } from "lucide-react";
 import { Link } from "wouter";
 import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule, InsertExtraWork, InsertMaterialPurchase } from "@shared/schema";
 import { ObjectUploader } from "./ObjectUploader";
