@@ -304,6 +304,7 @@ export const insertExtraWorkSchema = createInsertSchema(extraWork).omit({
   dateAdded: true,
 }).extend({
   hours: z.coerce.string().optional().nullable(),
+  ratePerHour: z.coerce.string().optional().nullable(),
   materialCost: z.coerce.string().optional().nullable(),
   laborCost: z.coerce.string().optional().nullable(),
   totalCost: z.coerce.string().optional().nullable(),
