@@ -120,14 +120,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/employees", requireRole('admin'), async (req, res) => {
     try {
+      console.log("Creating employee with data:", JSON.stringify(req.body, null, 2));
       const employee = insertEmployeeSchema.parse(req.body);
+      console.log("Parsed employee data:", JSON.stringify(employee, null, 2));
       const created = await storage.createEmployee(employee);
       res.status(201).json(created);
     } catch (error) {
+      console.error("Failed to create employee:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Invalid employee data", errors: error.errors });
       } else {
-        res.status(500).json({ message: "Failed to create employee" });
+        res.status(500).json({ message: "Failed to create employee", error: (error as Error).message });
       }
     }
   });
