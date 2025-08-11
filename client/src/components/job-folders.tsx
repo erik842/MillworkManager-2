@@ -238,11 +238,6 @@ export default function JobFolders() {
       const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/materials`, {
         ...purchaseData,
         jobId: selectedJob?.id,
-        quantity: purchaseData.quantity ? parseFloat(purchaseData.quantity) : null,
-        unitCost: purchaseData.unitCost ? parseFloat(purchaseData.unitCost) : null,
-        totalCost: purchaseData.totalCost ? parseFloat(purchaseData.totalCost) : null,
-        purchaseDate: new Date(purchaseData.purchaseDate),
-        deliveryDate: purchaseData.deliveryDate ? new Date(purchaseData.deliveryDate) : null,
       });
       return response.json();
     },
@@ -2202,7 +2197,12 @@ export default function JobFolders() {
                   type="number"
                   step="0.01"
                   value={newPurchase.quantity}
-                  onChange={(e) => setNewPurchase(prev => ({ ...prev, quantity: e.target.value }))}
+                  onChange={(e) => {
+                    const quantity = e.target.value;
+                    const unitCost = newPurchase.unitCost;
+                    const total = quantity && unitCost ? (parseFloat(quantity) * parseFloat(unitCost)).toFixed(2) : "";
+                    setNewPurchase(prev => ({ ...prev, quantity, totalCost: total }));
+                  }}
                   placeholder="0"
                   className="mt-1"
                 />
@@ -2214,7 +2214,12 @@ export default function JobFolders() {
                   type="number"
                   step="0.01"
                   value={newPurchase.unitCost}
-                  onChange={(e) => setNewPurchase(prev => ({ ...prev, unitCost: e.target.value }))}
+                  onChange={(e) => {
+                    const unitCost = e.target.value;
+                    const quantity = newPurchase.quantity;
+                    const total = quantity && unitCost ? (parseFloat(quantity) * parseFloat(unitCost)).toFixed(2) : "";
+                    setNewPurchase(prev => ({ ...prev, unitCost, totalCost: total }));
+                  }}
                   placeholder="0.00"
                   className="mt-1"
                 />

@@ -315,6 +315,8 @@ export const insertMaterialPurchaseSchema = createInsertSchema(materialPurchases
   quantity: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
   unitCost: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
   totalCost: z.union([z.string(), z.number()]).transform(val => val?.toString()).optional().nullable(),
+  purchaseDate: z.union([z.string(), z.date()]).transform(val => typeof val === 'string' ? new Date(val) : val),
+  deliveryDate: z.union([z.string(), z.date()]).transform(val => typeof val === 'string' ? new Date(val) : val).optional().nullable(),
 });
 
 export const insertJobTaskSchema = createInsertSchema(jobTasks).omit({
