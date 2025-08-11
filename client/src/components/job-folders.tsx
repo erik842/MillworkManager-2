@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User, Pencil } from "lucide-react";
+import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User, Pencil, Building } from "lucide-react";
 import { Link } from "wouter";
 import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule, InsertExtraWork, InsertMaterialPurchase } from "@shared/schema";
 import { ObjectUploader } from "./ObjectUploader";
@@ -193,6 +193,8 @@ export default function JobFolders() {
   }
 
   const [showNewContact, setShowNewContact] = useState(false);
+  const [showEditContact, setShowEditContact] = useState(false);
+  const [editingContact, setEditingContact] = useState<ContactFormData | null>(null);
   const [newContact, setNewContact] = useState<ContactFormData>({
     name: "",
     role: "",
@@ -504,6 +506,33 @@ export default function JobFolders() {
     },
   });
 
+  // Update contact mutation
+  const updateContactMutation = useMutation({
+    mutationFn: async (contactData: any) => {
+      const response = await apiRequest("PUT", `/api/jobs/${selectedJob?.id}/contacts/${contactData.id}`, {
+        ...contactData,
+        jobId: selectedJob?.id,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "contacts"] });
+      setShowEditContact(false);
+      setEditingContact(null);
+      toast({
+        title: "Contact Updated",
+        description: "Contact has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Update Contact",
+        description: "Could not update the contact. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Schedule mutations
   const createScheduleEventMutation = useMutation({
     mutationFn: async (event: any) => {
@@ -695,7 +724,36 @@ export default function JobFolders() {
       company: "",
       notes: "",
     });
+    setEditingContact(null);
     setShowNewContact(false);
+    setShowEditContact(false);
+  };
+
+  const handleEditContact = (contact: any) => {
+    setEditingContact({
+      id: contact.id,
+      name: contact.name,
+      role: contact.role,
+      phone: contact.phone || "",
+      email: contact.email || "",
+      company: contact.company || "",
+      notes: contact.notes || "",
+    });
+    setShowEditContact(true);
+  };
+
+  const handleUpdateContact = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingContact?.name || !editingContact?.role) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in contact name and role.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateContactMutation.mutate(editingContact);
   };
 
   // Function to start editing a job
@@ -1560,10 +1618,25 @@ export default function JobFolders() {
                         <CardContent className="p-4">
                           <div className="flex justify-between items-start mb-2">
                             <h5 className="font-medium">{contact.name}</h5>
-                            <Badge variant="outline" className="text-xs">{contact.role}</Badge>
+                            <div className="flex items-center gap-2">
+                              <Badge variant="outline" className="text-xs">{contact.role}</Badge>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditContact({ ...contact, id: contact.id })}
+                                className="h-6 w-6 p-0"
+                              >
+                                <Edit size={12} />
+                              </Button>
+                            </div>
                           </div>
                           <div className="space-y-1 text-sm text-gray-600">
-                            {contact.company && <p>{contact.company}</p>}
+                            {contact.company && (
+                              <p className="flex items-center">
+                                <Building size={12} className="mr-1" />
+                                {contact.company}
+                              </p>
+                            )}
                             {contact.phone && (
                               <p className="flex items-center">
                                 <Phone size={12} className="mr-1" />
@@ -1574,6 +1647,11 @@ export default function JobFolders() {
                               <p className="flex items-center">
                                 <Mail size={12} className="mr-1" />
                                 {contact.email}
+                              </p>
+                            )}
+                            {contact.notes && (
+                              <p className="text-xs text-gray-500 mt-2 p-2 bg-gray-50 rounded">
+                                <strong>Notes:</strong> {contact.notes}
                               </p>
                             )}
                           </div>
@@ -1685,6 +1763,123 @@ export default function JobFolders() {
                             disabled={createContactMutation.isPending}
                           >
                             {createContactMutation.isPending ? "Adding..." : "Add Contact"}
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm"
+                            onClick={handleCancelContactEdit}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Edit Contact form */}
+                {showEditContact && editingContact && (
+                  <Card className="border-2 border-primary">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <h4 className="font-semibold">Edit Contact</h4>
+                        <Button variant="ghost" size="sm" onClick={handleCancelContactEdit}>
+                          ✕
+                        </Button>
+                      </div>
+                      
+                      <form onSubmit={handleUpdateContact} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="editContactName">Name *</Label>
+                            <Input
+                              id="editContactName"
+                              value={editingContact.name}
+                              onChange={(e) => setEditingContact({...editingContact, name: e.target.value})}
+                              placeholder="Contact name"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="editContactRole">Role *</Label>
+                            <Select 
+                              value={editingContact.role} 
+                              onValueChange={(value) => setEditingContact({...editingContact, role: value})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select role" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="builder">Builder/Contractor</SelectItem>
+                                <SelectItem value="site_super">Site Superintendent</SelectItem>
+                                <SelectItem value="architect">Architect</SelectItem>
+                                <SelectItem value="designer">Designer</SelectItem>
+                                <SelectItem value="homeowner">Homeowner</SelectItem>
+                                <SelectItem value="project_manager">Project Manager</SelectItem>
+                                <SelectItem value="foreman">Foreman</SelectItem>
+                                <SelectItem value="inspector">Inspector</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="editContactPhone">Phone</Label>
+                            <Input
+                              id="editContactPhone"
+                              type="tel"
+                              value={editingContact.phone}
+                              onChange={(e) => setEditingContact({...editingContact, phone: e.target.value})}
+                              placeholder="(555) 123-4567"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="editContactEmail">Email</Label>
+                            <Input
+                              id="editContactEmail"
+                              type="email"
+                              value={editingContact.email}
+                              onChange={(e) => setEditingContact({...editingContact, email: e.target.value})}
+                              placeholder="contact@company.com"
+                              className="mt-1"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="editContactCompany">Company</Label>
+                          <Input
+                            id="editContactCompany"
+                            value={editingContact.company}
+                            onChange={(e) => setEditingContact({...editingContact, company: e.target.value})}
+                            placeholder="Company name"
+                            className="mt-1"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="editContactNotes">Notes</Label>
+                          <Textarea
+                            id="editContactNotes"
+                            value={editingContact.notes}
+                            onChange={(e) => setEditingContact({...editingContact, notes: e.target.value})}
+                            placeholder="Additional notes about this contact"
+                            className="mt-1"
+                            rows={3}
+                          />
+                        </div>
+                        
+                        <div className="flex gap-2 pt-2">
+                          <Button 
+                            type="submit" 
+                            size="sm"
+                            disabled={updateContactMutation.isPending}
+                          >
+                            {updateContactMutation.isPending ? "Updating..." : "Update Contact"}
                           </Button>
                           <Button 
                             type="button" 

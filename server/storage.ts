@@ -135,6 +135,7 @@ export interface IStorage {
   // Job contact methods
   getJobContacts(jobId: string): Promise<JobContact[]>;
   createJobContact(contact: InsertJobContact): Promise<JobContact>;
+  updateJobContact(id: string, contact: Partial<JobContact>): Promise<JobContact | undefined>;
   
   // Job plan methods
   getJobPlans(jobId: string): Promise<JobPlan[]>;
@@ -715,6 +716,15 @@ export class MemStorage implements IStorage {
     };
     this.jobContacts.set(id, contact);
     return contact;
+  }
+
+  async updateJobContact(id: string, updates: Partial<JobContact>): Promise<JobContact | undefined> {
+    const contact = this.jobContacts.get(id);
+    if (!contact) return undefined;
+
+    const updated = { ...contact, ...updates };
+    this.jobContacts.set(id, updated);
+    return updated;
   }
 
   // Job plan methods

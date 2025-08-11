@@ -1263,6 +1263,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/jobs/:jobId/contacts/:contactId", async (req, res) => {
+    try {
+      const { contactId } = req.params;
+      const result = insertJobContactSchema.partial().safeParse(req.body);
+
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: result.error.issues 
+        });
+      }
+
+      const contact = await storage.updateJobContact(contactId, result.data);
+      
+      if (!contact) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+
+      res.json(contact);
+    } catch (error) {
+      console.error("Error updating job contact:", error);
+      res.status(500).json({ error: "Failed to update job contact" });
+    }
+  });
+
   app.get("/api/jobs/:jobId/plans", async (req, res) => {
     try {
       const { jobId } = req.params;
