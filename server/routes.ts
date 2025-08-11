@@ -1083,6 +1083,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add emoji reaction to a message
+  app.post("/api/communications/:communicationId/reactions", isAuthenticated, async (req: any, res) => {
+    try {
+      const { communicationId } = req.params;
+      const { emoji } = req.body;
+      const userId = req.user?.claims?.sub;
+
+      if (!emoji || !userId) {
+        return res.status(400).json({ error: "Emoji and user ID are required" });
+      }
+
+      const communication = await storage.addEmojiReaction(communicationId, emoji, userId);
+      res.json(communication);
+    } catch (error) {
+      console.error("Error adding emoji reaction:", error);
+      res.status(500).json({ error: "Failed to add emoji reaction" });
+    }
+  });
+
+  // Remove emoji reaction from a message
+  app.delete("/api/communications/:communicationId/reactions", isAuthenticated, async (req: any, res) => {
+    try {
+      const { communicationId } = req.params;
+      const { emoji } = req.body;
+      const userId = req.user?.claims?.sub;
+
+      if (!emoji || !userId) {
+        return res.status(400).json({ error: "Emoji and user ID are required" });
+      }
+
+      const communication = await storage.removeEmojiReaction(communicationId, emoji, userId);
+      res.json(communication);
+    } catch (error) {
+      console.error("Error removing emoji reaction:", error);
+      res.status(500).json({ error: "Failed to remove emoji reaction" });
+    }
+  });
+
   app.patch("/api/communications/:id/read", async (req, res) => {
     try {
       const { id } = req.params;

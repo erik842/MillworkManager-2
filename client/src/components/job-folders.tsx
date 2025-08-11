@@ -104,6 +104,7 @@ export default function JobFolders() {
   const [messageType, setMessageType] = useState("general");
   const [messagePriority, setMessagePriority] = useState("normal");
   const [showChatMembers, setShowChatMembers] = useState(false);
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState<string | null>(null);
 
   // Extra Work state
   const [showNewExtraWork, setShowNewExtraWork] = useState(false);
@@ -225,6 +226,42 @@ export default function JobFolders() {
       });
     },
   });
+
+  // Emoji reaction mutation
+  const emojiReactionMutation = useMutation({
+    mutationFn: async ({ communicationId, emoji, action }: { communicationId: string; emoji: string; action: 'add' | 'remove' }) => {
+      const method = action === 'add' ? 'POST' : 'DELETE';
+      const response = await apiRequest(method, `/api/communications/${communicationId}/reactions`, { emoji });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "communications"] });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Update Reaction",
+        description: "Could not update emoji reaction. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handler for emoji reactions
+  const handleEmojiReaction = (communicationId: string, emoji: string) => {
+    if (!user?.id) return;
+    
+    const communication = jobCommunications.find(c => c.id === communicationId);
+    if (!communication) return;
+
+    const reactions = communication.reactions as Record<string, string[]> || {};
+    const hasReacted = reactions[emoji]?.includes(user.id);
+    
+    emojiReactionMutation.mutate({
+      communicationId,
+      emoji,
+      action: hasReacted ? 'remove' : 'add'
+    });
+  };
 
   // Create extra work mutation
   const createExtraWorkMutation = useMutation({
@@ -2093,13 +2130,57 @@ export default function JobFolders() {
                               <div className="text-sm text-gray-900 leading-relaxed whitespace-pre-wrap break-words">
                                 {comm.message}
                               </div>
+                              
+                              {/* Display emoji reactions */}
+                              {comm.reactions && Object.keys(comm.reactions as Record<string, string[]>).length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-2">
+                                  {Object.entries(comm.reactions as Record<string, string[]>).map(([emoji, userIds]) => (
+                                    userIds.length > 0 && (
+                                      <button
+                                        key={emoji}
+                                        onClick={() => handleEmojiReaction(comm.id, emoji)}
+                                        className={`inline-flex items-center space-x-1 px-2 py-1 rounded-full text-xs border transition-colors ${
+                                          userIds.includes(user?.id || '') 
+                                            ? 'bg-blue-100 border-blue-300 text-blue-700' 
+                                            : 'bg-gray-100 border-gray-300 text-gray-700 hover:bg-gray-200'
+                                        }`}
+                                      >
+                                        <span>{emoji}</span>
+                                        <span>{userIds.length}</span>
+                                      </button>
+                                    )
+                                  ))}
+                                </div>
+                              )}
                             </div>
 
                             {/* Message actions */}
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center space-x-1">
-                              <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                                <Smile size={14} />
-                              </Button>
+                              <Popover open={emojiPickerOpen === comm.id} onOpenChange={(open) => setEmojiPickerOpen(open ? comm.id : null)}>
+                                <PopoverTrigger asChild>
+                                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                                    <Smile size={14} />
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-64 p-2" align="end">
+                                  <div className="grid grid-cols-8 gap-1">
+                                    {['👍', '👎', '❤️', '😂', '😮', '😢', '😡', '🎉', '🔥', '💯', '✅', '❌', '👀', '🙏', '💪', '🤔'].map((emoji) => (
+                                      <Button
+                                        key={emoji}
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-8 w-8 p-0 text-lg hover:bg-gray-100"
+                                        onClick={() => {
+                                          handleEmojiReaction(comm.id, emoji);
+                                          setEmojiPickerOpen(null);
+                                        }}
+                                      >
+                                        {emoji}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                </PopoverContent>
+                              </Popover>
                               <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
                                 <MoreVertical size={14} />
                               </Button>
@@ -2189,15 +2270,37 @@ export default function JobFolders() {
                           >
                             <Paperclip size={16} />
                           </Button>
-                          <Button 
-                            type="button" 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700"
-                            title="Add emoji"
-                          >
-                            <Smile size={16} />
-                          </Button>
+                          <Popover open={emojiPickerOpen === 'compose'} onOpenChange={(open) => setEmojiPickerOpen(open ? 'compose' : null)}>
+                            <PopoverTrigger asChild>
+                              <Button 
+                                type="button" 
+                                variant="ghost" 
+                                size="sm" 
+                                className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700"
+                                title="Add emoji"
+                              >
+                                <Smile size={16} />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-64 p-2" align="end">
+                              <div className="grid grid-cols-8 gap-1">
+                                {['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕'].map((emoji) => (
+                                  <Button
+                                    key={emoji}
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 w-8 p-0 text-lg hover:bg-gray-100"
+                                    onClick={() => {
+                                      setNewMessage(prev => prev + emoji);
+                                      setEmojiPickerOpen(null);
+                                    }}
+                                  >
+                                    {emoji}
+                                  </Button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
                         </div>
                       </div>
 

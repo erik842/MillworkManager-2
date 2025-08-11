@@ -273,6 +273,10 @@ export interface IStorage {
   getLeaderboard(period: string, category: string): Promise<Leaderboard[]>;
   updateLeaderboard(data: InsertLeaderboard[]): Promise<boolean>;
   calculateLeaderboardRankings(period: string, category: string): Promise<Leaderboard[]>;
+
+  // Emoji reaction methods
+  addEmojiReaction(communicationId: string, emoji: string, userId: string): Promise<JobCommunication | undefined>;
+  removeEmojiReaction(communicationId: string, emoji: string, userId: string): Promise<JobCommunication | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -2176,6 +2180,87 @@ export class DatabaseStorage implements IStorage {
       .update(notifications)
       .set({ read: true })
       .where(eq(notifications.id, id));
+  }
+
+  // Emoji reaction methods
+  async addEmojiReaction(communicationId: string, emoji: string, userId: string): Promise<JobCommunication | undefined> {
+    try {
+      // Get the current communication
+      const [communication] = await db
+        .select()
+        .from(jobCommunications)
+        .where(eq(jobCommunications.id, communicationId));
+
+      if (!communication) return undefined;
+
+      // Parse current reactions or initialize empty object
+      const reactions = communication.reactions as Record<string, string[]> || {};
+      
+      // Add the user to the emoji reaction array
+      if (!reactions[emoji]) {
+        reactions[emoji] = [];
+      }
+      
+      // Add user if not already present
+      if (!reactions[emoji].includes(userId)) {
+        reactions[emoji].push(userId);
+      }
+
+      // Update the communication with new reactions
+      const [updated] = await db
+        .update(jobCommunications)
+        .set({ 
+          reactions: reactions,
+          updatedAt: new Date()
+        })
+        .where(eq(jobCommunications.id, communicationId))
+        .returning();
+
+      return updated;
+    } catch (error) {
+      console.error('Error adding emoji reaction:', error);
+      return undefined;
+    }
+  }
+
+  async removeEmojiReaction(communicationId: string, emoji: string, userId: string): Promise<JobCommunication | undefined> {
+    try {
+      // Get the current communication
+      const [communication] = await db
+        .select()
+        .from(jobCommunications)
+        .where(eq(jobCommunications.id, communicationId));
+
+      if (!communication) return undefined;
+
+      // Parse current reactions
+      const reactions = communication.reactions as Record<string, string[]> || {};
+      
+      // Remove the user from the emoji reaction array
+      if (reactions[emoji]) {
+        reactions[emoji] = reactions[emoji].filter(id => id !== userId);
+        
+        // Remove the emoji entirely if no users are reacting with it
+        if (reactions[emoji].length === 0) {
+          delete reactions[emoji];
+        }
+      }
+
+      // Update the communication with new reactions
+      const [updated] = await db
+        .update(jobCommunications)
+        .set({ 
+          reactions: reactions,
+          updatedAt: new Date()
+        })
+        .where(eq(jobCommunications.id, communicationId))
+        .returning();
+
+      return updated;
+    } catch (error) {
+      console.error('Error removing emoji reaction:', error);
+      return undefined;
+    }
   }
 
 }

@@ -393,6 +393,7 @@ export const jobCommunications = pgTable("job_communications", {
   messageType: text("message_type").notNull().default("general"), // general, update, issue, question, note
   priority: text("priority").notNull().default("normal"), // low, normal, high, urgent
   attachments: text("attachments").array().default([]), // file paths/URLs for photos, documents
+  reactions: jsonb("reactions").default({}), // {emoji: [employeeId1, employeeId2]} format
   isRead: boolean("is_read").notNull().default(false),
   readBy: text("read_by").array().default([]), // array of employee IDs who have read this message
   replyToId: varchar("reply_to_id"), // for threaded conversations - removed self-reference
