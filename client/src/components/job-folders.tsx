@@ -105,6 +105,11 @@ export default function JobFolders() {
   const [showNewExtraWork, setShowNewExtraWork] = useState(false);
   const [showEditExtraWork, setShowEditExtraWork] = useState(false);
   const [editingExtraWork, setEditingExtraWork] = useState<any>(null);
+
+  // Task state
+  const [showNewTask, setShowNewTask] = useState(false);
+  const [showEditTask, setShowEditTask] = useState(false);
+  const [editingTask, setEditingTask] = useState<any>(null);
   const [newExtraWork, setNewExtraWork] = useState({
     description: "",
     hours: "",
@@ -112,6 +117,14 @@ export default function JobFolders() {
     materialCost: "",
     laborCost: "",
     totalCost: "",
+    notes: "",
+  });
+
+  const [newTask, setNewTask] = useState({
+    taskName: "",
+    projectedHours: "",
+    assignedTo: "",
+    startDate: "",
     notes: "",
   });
 
@@ -269,6 +282,69 @@ export default function JobFolders() {
       toast({
         title: "Failed to Update Extra Work",
         description: "Could not update the extra work item. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Create task mutation
+  const createTaskMutation = useMutation({
+    mutationFn: async (taskData: typeof newTask) => {
+      const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/tasks`, {
+        ...taskData,
+        jobId: selectedJob?.id,
+        projectedHours: taskData.projectedHours ? parseFloat(taskData.projectedHours) : null,
+        startDate: taskData.startDate ? new Date(taskData.startDate) : null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "tasks"] });
+      setNewTask({
+        taskName: "",
+        projectedHours: "",
+        assignedTo: "",
+        startDate: "",
+        notes: "",
+      });
+      setShowNewTask(false);
+      toast({
+        title: "Task Created",
+        description: "Task has been added successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Create Task",
+        description: "Could not create the task. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update task mutation
+  const updateTaskMutation = useMutation({
+    mutationFn: async (taskData: any) => {
+      const response = await apiRequest("PUT", `/api/jobs/${selectedJob?.id}/tasks/${taskData.id}`, {
+        ...taskData,
+        projectedHours: taskData.projectedHours ? parseFloat(taskData.projectedHours) : null,
+        startDate: taskData.startDate ? new Date(taskData.startDate) : null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "tasks"] });
+      setShowEditTask(false);
+      setEditingTask(null);
+      toast({
+        title: "Task Updated",
+        description: "Task has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Update Task",
+        description: "Could not update the task. Please try again.",
         variant: "destructive",
       });
     },
@@ -1709,7 +1785,11 @@ export default function JobFolders() {
               <TabsContent value="tasks" className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h4 className="font-semibold">Job Tasks</h4>
-                  <Button size="sm" className="bg-primary hover:bg-primary-dark">
+                  <Button 
+                    size="sm" 
+                    className="bg-primary hover:bg-primary-dark"
+                    onClick={() => setShowNewTask(true)}
+                  >
                     <Plus size={14} className="mr-1" />
                     Add Task
                   </Button>
@@ -1746,7 +1826,14 @@ export default function JobFolders() {
                           </TableCell>
                           <TableCell>{task.assignedTo || "Unassigned"}</TableCell>
                           <TableCell>
-                            <Button variant="outline" size="sm">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => {
+                                setEditingTask(task);
+                                setShowEditTask(true);
+                              }}
+                            >
                               Edit
                             </Button>
                           </TableCell>
@@ -2287,6 +2374,164 @@ export default function JobFolders() {
                   className="bg-primary hover:bg-primary-dark"
                 >
                   {updateExtraWorkMutation.isPending ? "Updating..." : "Update Extra Work"}
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Task Dialog */}
+      <Dialog open={showNewTask} onOpenChange={setShowNewTask}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Task</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="task-name">Task Name *</Label>
+              <Input
+                id="task-name"
+                value={newTask.taskName}
+                onChange={(e) => setNewTask(prev => ({ ...prev, taskName: e.target.value }))}
+                placeholder="Enter task name..."
+                className="mt-1"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="task-hours">Projected Hours</Label>
+                <Input
+                  id="task-hours"
+                  type="number"
+                  step="0.25"
+                  value={newTask.projectedHours}
+                  onChange={(e) => setNewTask(prev => ({ ...prev, projectedHours: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="task-assigned">Assigned To</Label>
+                <Input
+                  id="task-assigned"
+                  value={newTask.assignedTo}
+                  onChange={(e) => setNewTask(prev => ({ ...prev, assignedTo: e.target.value }))}
+                  placeholder="Employee name..."
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="task-start-date">Start Date</Label>
+              <Input
+                id="task-start-date"
+                type="date"
+                value={newTask.startDate}
+                onChange={(e) => setNewTask(prev => ({ ...prev, startDate: e.target.value }))}
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="task-notes">Notes</Label>
+              <Textarea
+                id="task-notes"
+                value={newTask.notes}
+                onChange={(e) => setNewTask(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="Additional notes..."
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setShowNewTask(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={() => createTaskMutation.mutate(newTask)}
+                disabled={!newTask.taskName || createTaskMutation.isPending}
+                className="bg-primary hover:bg-primary-dark"
+              >
+                {createTaskMutation.isPending ? "Creating..." : "Create Task"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Task Dialog */}
+      <Dialog open={showEditTask} onOpenChange={setShowEditTask}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Task</DialogTitle>
+          </DialogHeader>
+          {editingTask && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="edit-task-name">Task Name *</Label>
+                <Input
+                  id="edit-task-name"
+                  value={editingTask.taskName || ""}
+                  onChange={(e) => setEditingTask(prev => ({ ...prev, taskName: e.target.value }))}
+                  placeholder="Enter task name..."
+                  className="mt-1"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-task-hours">Projected Hours</Label>
+                  <Input
+                    id="edit-task-hours"
+                    type="number"
+                    step="0.25"
+                    value={editingTask.projectedHours || ""}
+                    onChange={(e) => setEditingTask(prev => ({ ...prev, projectedHours: e.target.value }))}
+                    placeholder="0.00"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-task-assigned">Assigned To</Label>
+                  <Input
+                    id="edit-task-assigned"
+                    value={editingTask.assignedTo || ""}
+                    onChange={(e) => setEditingTask(prev => ({ ...prev, assignedTo: e.target.value }))}
+                    placeholder="Employee name..."
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="edit-task-start-date">Start Date</Label>
+                <Input
+                  id="edit-task-start-date"
+                  type="date"
+                  value={editingTask.startDate ? new Date(editingTask.startDate).toISOString().split('T')[0] : ""}
+                  onChange={(e) => setEditingTask(prev => ({ ...prev, startDate: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-task-notes">Notes</Label>
+                <Textarea
+                  id="edit-task-notes"
+                  value={editingTask.notes || ""}
+                  onChange={(e) => setEditingTask(prev => ({ ...prev, notes: e.target.value }))}
+                  placeholder="Additional notes..."
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={() => setShowEditTask(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={() => updateTaskMutation.mutate(editingTask)}
+                  disabled={!editingTask.taskName || updateTaskMutation.isPending}
+                  className="bg-primary hover:bg-primary-dark"
+                >
+                  {updateTaskMutation.isPending ? "Updating..." : "Update Task"}
                 </Button>
               </div>
             </div>

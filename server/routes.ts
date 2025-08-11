@@ -23,7 +23,8 @@ import {
   insertJobScheduleSchema,
   insertExtraWorkSchema,
   insertMaterialPurchaseSchema,
-  insertJobContactSchema
+  insertJobContactSchema,
+  insertJobTaskSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -1175,6 +1176,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/jobs/:jobId/tasks", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const taskData = { ...req.body, jobId };
+      const task = insertJobTaskSchema.parse(taskData);
+      const newTask = await storage.createJobTask(task);
+      res.status(201).json(newTask);
+    } catch (error) {
+      console.error("Error creating job task:", error);
+      res.status(400).json({ error: "Failed to create job task" });
+    }
+  });
+
+  app.put("/api/jobs/:jobId/tasks/:taskId", async (req, res) => {
+    try {
+      const { taskId } = req.params;
+      const taskData = req.body;
+      const task = insertJobTaskSchema.parse(taskData);
+      const updatedTask = await storage.updateJobTask(taskId, task);
+      res.json(updatedTask);
+    } catch (error) {
+      console.error("Error updating job task:", error);
+      res.status(400).json({ error: "Failed to update job task" });
+    }
+  });
+
   app.delete("/api/communications/:id", async (req, res) => {
     try {
       const { id } = req.params;
@@ -1538,12 +1565,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { title, type, fileUrl } = req.body;
       
       const drawing = await storage.addJobPlan({
-        jobId: null,
-        title,
-        type,
-        fileUrl,
+        jobId: "",
+        planType: type,
+        filePath: fileUrl,
+        fileName: title,
         uploadedBy: userId,
-        uploadedAt: new Date(),
+        title: title
       });
       
       res.status(201).json(drawing);

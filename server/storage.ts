@@ -138,6 +138,8 @@ export interface IStorage {
   
   // Job task methods
   getJobTasks(jobId: string): Promise<JobTask[]>;
+  createJobTask(task: InsertJobTask): Promise<JobTask>;
+  updateJobTask(id: string, task: Partial<JobTask>): Promise<JobTask | undefined>;
 
   // Shop drawings methods
   getShopDrawings(): Promise<JobPlan[]>;
@@ -2098,6 +2100,23 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(jobTasks)
       .where(eq(jobTasks.jobId, jobId));
+  }
+
+  async createJobTask(task: InsertJobTask): Promise<JobTask> {
+    const [newTask] = await db
+      .insert(jobTasks)
+      .values(task)
+      .returning();
+    return newTask;
+  }
+
+  async updateJobTask(id: string, task: Partial<JobTask>): Promise<JobTask | undefined> {
+    const [updatedTask] = await db
+      .update(jobTasks)
+      .set(task)
+      .where(eq(jobTasks.id, id))
+      .returning();
+    return updatedTask;
   }
 
   // Update extra work method
