@@ -1908,7 +1908,18 @@ export default function JobFolders() {
                       </p>
                       <div className="mt-4 flex items-center justify-center space-x-2 text-xs text-gray-400">
                         <Users size={14} />
-                        <span>{employees.filter(emp => emp.phoneNumber && emp.isActive).length} team members with SMS notifications enabled</span>
+                        <span>{(() => {
+                          // Get employees assigned to this job through tasks
+                          const assignedEmployeeIds = new Set(
+                            jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
+                          );
+                          
+                          const assignedEmployees = employees.filter(emp => 
+                            assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
+                          );
+                          
+                          return `${assignedEmployees.length} assigned team members with SMS notifications enabled`;
+                        })()}</span>
                       </div>
                     </div>
                   ) : (
