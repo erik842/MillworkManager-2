@@ -5209,7 +5209,7 @@ NOTES
                                 description: `${closetLabel} - Side Cleats`,
                                 length: sideCleatLength,
                                 width: 1.5, // 1x2 actual width
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 8, // 2 cleats per shelf x 4 shelves
                                 material: "Lumber",
                                 notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (depth - 3")`
@@ -5220,7 +5220,7 @@ NOTES
                                 description: `${closetLabel} - Rear Cleats`,
                                 length: rearCleatLength,
                                 width: 1.5, // 1x2 actual width
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 4, // 1 cleat per shelf x 4 shelves
                                 material: "Lumber",
                                 notes: `${rearCleatLength.toFixed(2)}" long - rear wall cleats (width - 1 1/2")`
@@ -5231,7 +5231,7 @@ NOTES
                                 description: `${closetLabel} - Plywood Shelves`,
                                 length: shelfWidthDimension,
                                 width: shelfDepthDimension,
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 4,
                                 material: "Plywood",
                                 notes: `${shelfWidthDimension.toFixed(2)}" x ${shelfDepthDimension.toFixed(2)}" - with 1/2" scribe allowance`
@@ -5242,7 +5242,7 @@ NOTES
                                 description: `${closetLabel} - Shelf Nosing`,
                                 length: nosingLength,
                                 width: 1.5, // 1x2 actual width
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 4,
                                 material: "Lumber",
                                 notes: `${nosingLength.toFixed(2)}" long - 1x2 nosing with 1/2" scribe allowance`
@@ -5263,7 +5263,7 @@ NOTES
                                 description: `${closetLabel} - Top Shelf Side Cleats`,
                                 length: sideCleatLength,
                                 width: 5.5, // 1x6 actual width
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 2,
                                 material: "Lumber",
                                 notes: `${sideCleatLength.toFixed(2)}" long - side wall cleats (same as closet depth)`
@@ -5274,7 +5274,7 @@ NOTES
                                 description: `${closetLabel} - Top Shelf Rear Cleat`,
                                 length: rearCleatLength,
                                 width: 5.5, // 1x6 actual width
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 1,
                                 material: "Lumber",
                                 notes: `${rearCleatLength.toFixed(2)}" long - rear wall cleat (width - 1 1/2")`
@@ -5285,7 +5285,7 @@ NOTES
                                 description: `${closetLabel} - Top Shelf`,
                                 length: shelfLengthDimension,
                                 width: shelfWidthDimension,
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 1,
                                 material: "Plywood",
                                 notes: `${shelfLengthDimension}" x ${shelfWidthDimension}" - closet width + 1/2" x 12" shelf`
@@ -5296,7 +5296,7 @@ NOTES
                                 description: `${closetLabel} - Top Shelf Nosing`,
                                 length: nosingLength,
                                 width: 1.5, // 1x2 actual width
-                                thickness: "3/4",
+                                thickness: 0.75,
                                 quantity: 1,
                                 material: "Lumber",
                                 notes: `${nosingLength}" long - 1x2 nosing for 12" shelf`
