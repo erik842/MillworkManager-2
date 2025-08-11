@@ -108,13 +108,25 @@ export default function JobFolders() {
   // Extra Work state
   const [showNewExtraWork, setShowNewExtraWork] = useState(false);
   const [showEditExtraWork, setShowEditExtraWork] = useState(false);
-  const [editingExtraWork, setEditingExtraWork] = useState<any>(null);
+  const [editingExtraWork, setEditingExtraWork] = useState<ExtraWorkFormData | null>(null);
 
   // Task state
   const [showNewTask, setShowNewTask] = useState(false);
   const [showEditTask, setShowEditTask] = useState(false);
-  const [editingTask, setEditingTask] = useState<any>(null);
-  const [newExtraWork, setNewExtraWork] = useState({
+  const [editingTask, setEditingTask] = useState<TaskFormData | null>(null);
+  
+  // Extra Work state types
+  interface ExtraWorkFormData {
+    description: string;
+    hours: string;
+    ratePerHour: string;
+    materialCost: string;
+    laborCost: string;
+    totalCost: string;
+    notes: string;
+  }
+  
+  const [newExtraWork, setNewExtraWork] = useState<ExtraWorkFormData>({
     description: "",
     hours: "",
     ratePerHour: "",
@@ -124,7 +136,16 @@ export default function JobFolders() {
     notes: "",
   });
 
-  const [newTask, setNewTask] = useState({
+  // Task state types
+  interface TaskFormData {
+    taskName: string;
+    projectedHours: string;
+    assignedTo: string;
+    startDate: string;
+    notes: string;
+  }
+
+  const [newTask, setNewTask] = useState<TaskFormData>({
     taskName: "",
     projectedHours: "",
     assignedTo: "",
@@ -133,10 +154,22 @@ export default function JobFolders() {
   });
 
   // Material Purchase state
+  interface PurchaseFormData {
+    supplier: string;
+    description: string;
+    quantity: string;
+    unitCost: string;
+    totalCost: string;
+    purchaseDate: string;
+    deliveryDate: string;
+    invoiceNumber: string;
+    notes: string;
+  }
+
   const [showNewPurchase, setShowNewPurchase] = useState(false);
   const [showEditPurchase, setShowEditPurchase] = useState(false);
-  const [editingPurchase, setEditingPurchase] = useState<any>(null);
-  const [newPurchase, setNewPurchase] = useState({
+  const [editingPurchase, setEditingPurchase] = useState<PurchaseFormData | null>(null);
+  const [newPurchase, setNewPurchase] = useState<PurchaseFormData>({
     supplier: "",
     description: "",
     quantity: "",
@@ -149,8 +182,17 @@ export default function JobFolders() {
   });
 
   // Contact state
+  interface ContactFormData {
+    name: string;
+    role: string;
+    phone: string;
+    email: string;
+    company: string;
+    notes: string;
+  }
+
   const [showNewContact, setShowNewContact] = useState(false);
-  const [newContact, setNewContact] = useState({
+  const [newContact, setNewContact] = useState<ContactFormData>({
     name: "",
     role: "",
     phone: "",
@@ -1725,7 +1767,15 @@ export default function JobFolders() {
                                     variant="ghost" 
                                     className="h-6 w-6 p-0 text-gray-400 hover:text-gray-600"
                                     onClick={() => {
-                                      setEditingExtraWork(item);
+                                      setEditingExtraWork({
+                                        description: item.description,
+                                        hours: item.hours || "",
+                                        ratePerHour: item.ratePerHour || "",
+                                        materialCost: item.materialCost || "",
+                                        laborCost: item.laborCost || "",
+                                        totalCost: item.totalCost || "",
+                                        notes: item.notes || "",
+                                      });
                                       setShowEditExtraWork(true);
                                     }}
                                   >
@@ -1770,9 +1820,15 @@ export default function JobFolders() {
                                     size="sm"
                                     onClick={() => {
                                       setEditingPurchase({
-                                        ...purchase,
+                                        supplier: purchase.supplier,
+                                        description: purchase.description,
+                                        quantity: purchase.quantity || "",
+                                        unitCost: purchase.unitCost || "",
+                                        totalCost: purchase.totalCost || "",
                                         purchaseDate: new Date(purchase.purchaseDate).toISOString().split('T')[0],
                                         deliveryDate: purchase.deliveryDate ? new Date(purchase.deliveryDate).toISOString().split('T')[0] : '',
+                                        invoiceNumber: purchase.invoiceNumber || "",
+                                        notes: purchase.notes || "",
                                       });
                                       setShowEditPurchase(true);
                                     }}
@@ -1860,7 +1916,13 @@ export default function JobFolders() {
                               variant="outline" 
                               size="sm"
                               onClick={() => {
-                                setEditingTask(task);
+                                setEditingTask({
+                                  taskName: task.taskName,
+                                  projectedHours: task.projectedHours || "",
+                                  assignedTo: task.assignedTo || "",
+                                  startDate: task.startDate ? new Date(task.startDate).toISOString().split('T')[0] : "",
+                                  notes: task.notes || "",
+                                });
                                 setShowEditTask(true);
                               }}
                             >
@@ -2315,7 +2377,7 @@ export default function JobFolders() {
                 <Input
                   id="edit-extra-work-description"
                   value={editingExtraWork.description || ""}
-                  onChange={(e) => setEditingExtraWork(prev => ({ ...prev, description: e.target.value }))}
+                  onChange={(e) => setEditingExtraWork(prev => prev ? ({ ...prev, description: e.target.value }) : null)}
                   placeholder="Description of extra work..."
                   className="mt-1"
                 />
@@ -2334,12 +2396,12 @@ export default function JobFolders() {
                       const laborCost = hours && ratePerHour ? (parseFloat(hours) * ratePerHour).toFixed(2) : "";
                       const materialCost = editingExtraWork.materialCost ? parseFloat(editingExtraWork.materialCost) : 0;
                       const totalCost = laborCost && materialCost ? (parseFloat(laborCost) + materialCost).toFixed(2) : laborCost || "";
-                      setEditingExtraWork(prev => ({ 
+                      setEditingExtraWork(prev => prev ? ({ 
                         ...prev, 
                         hours,
                         laborCost,
                         totalCost
-                      }));
+                      }) : null);
                     }}
                     placeholder="0.00"
                     className="mt-1"
@@ -2358,12 +2420,12 @@ export default function JobFolders() {
                       const laborCost = ratePerHour && hours ? (parseFloat(ratePerHour) * hours).toFixed(2) : "";
                       const materialCost = editingExtraWork.materialCost ? parseFloat(editingExtraWork.materialCost) : 0;
                       const totalCost = laborCost && materialCost ? (parseFloat(laborCost) + materialCost).toFixed(2) : laborCost || "";
-                      setEditingExtraWork(prev => ({ 
+                      setEditingExtraWork(prev => prev ? ({ 
                         ...prev, 
                         ratePerHour,
                         laborCost,
                         totalCost
-                      }));
+                      }) : null);
                     }}
                     placeholder="0.00"
                     className="mt-1"
@@ -2382,11 +2444,11 @@ export default function JobFolders() {
                       const materialCost = e.target.value;
                       const laborCost = editingExtraWork.laborCost ? parseFloat(editingExtraWork.laborCost) : 0;
                       const totalCost = materialCost && laborCost ? (parseFloat(materialCost) + laborCost).toFixed(2) : materialCost || "";
-                      setEditingExtraWork(prev => ({ 
+                      setEditingExtraWork(prev => prev ? ({ 
                         ...prev, 
                         materialCost,
                         totalCost
-                      }));
+                      }) : null);
                     }}
                     placeholder="0.00"
                     className="mt-1"
@@ -2420,7 +2482,7 @@ export default function JobFolders() {
                 <Textarea
                   id="edit-extra-work-notes"
                   value={editingExtraWork.notes || ""}
-                  onChange={(e) => setEditingExtraWork(prev => ({ ...prev, notes: e.target.value }))}
+                  onChange={(e) => setEditingExtraWork(prev => prev ? ({ ...prev, notes: e.target.value }) : null)}
                   placeholder="Additional notes..."
                   className="mt-1"
                   rows={3}
@@ -2541,7 +2603,7 @@ export default function JobFolders() {
                 <Input
                   id="edit-task-name"
                   value={editingTask.taskName || ""}
-                  onChange={(e) => setEditingTask(prev => ({ ...prev, taskName: e.target.value }))}
+                  onChange={(e) => setEditingTask(prev => prev ? ({ ...prev, taskName: e.target.value }) : null)}
                   placeholder="Enter task name..."
                   className="mt-1"
                 />
@@ -2554,7 +2616,7 @@ export default function JobFolders() {
                     type="number"
                     step="0.25"
                     value={editingTask.projectedHours || ""}
-                    onChange={(e) => setEditingTask(prev => ({ ...prev, projectedHours: e.target.value }))}
+                    onChange={(e) => setEditingTask(prev => prev ? ({ ...prev, projectedHours: e.target.value }) : null)}
                     placeholder="0.00"
                     className="mt-1"
                   />
@@ -2564,7 +2626,7 @@ export default function JobFolders() {
                   <select
                     id="edit-task-assigned"
                     value={editingTask.assignedTo || ""}
-                    onChange={(e) => setEditingTask(prev => ({ ...prev, assignedTo: e.target.value }))}
+                    onChange={(e) => setEditingTask(prev => prev ? ({ ...prev, assignedTo: e.target.value }) : null)}
                     className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="">Unassigned</option>
@@ -2583,7 +2645,7 @@ export default function JobFolders() {
                   id="edit-task-start-date"
                   type="date"
                   value={editingTask.startDate ? new Date(editingTask.startDate).toISOString().split('T')[0] : ""}
-                  onChange={(e) => setEditingTask(prev => ({ ...prev, startDate: e.target.value }))}
+                  onChange={(e) => setEditingTask(prev => prev ? ({ ...prev, startDate: e.target.value }) : null)}
                   className="mt-1"
                 />
               </div>
@@ -2592,7 +2654,7 @@ export default function JobFolders() {
                 <Textarea
                   id="edit-task-notes"
                   value={editingTask.notes || ""}
-                  onChange={(e) => setEditingTask(prev => ({ ...prev, notes: e.target.value }))}
+                  onChange={(e) => setEditingTask(prev => prev ? ({ ...prev, notes: e.target.value }) : null)}
                   placeholder="Additional notes..."
                   className="mt-1"
                   rows={3}
@@ -2764,7 +2826,7 @@ export default function JobFolders() {
                 <Input
                   id="edit-supplier"
                   value={editingPurchase?.supplier || ''}
-                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, supplier: e.target.value }))}
+                  onChange={(e) => setEditingPurchase(prev => prev ? ({ ...prev, supplier: e.target.value }) : null)}
                   placeholder="Supplier name..."
                   className="mt-1"
                 />
@@ -2774,7 +2836,7 @@ export default function JobFolders() {
                 <Input
                   id="edit-invoice"
                   value={editingPurchase?.invoiceNumber || ''}
-                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, invoiceNumber: e.target.value }))}
+                  onChange={(e) => setEditingPurchase(prev => prev ? ({ ...prev, invoiceNumber: e.target.value }) : null)}
                   placeholder="Invoice #..."
                   className="mt-1"
                 />
@@ -2785,7 +2847,7 @@ export default function JobFolders() {
               <Input
                 id="edit-description"
                 value={editingPurchase?.description || ''}
-                onChange={(e) => setEditingPurchase(prev => ({ ...prev, description: e.target.value }))}
+                onChange={(e) => setEditingPurchase(prev => prev ? ({ ...prev, description: e.target.value }) : null)}
                 placeholder="Material description..."
                 className="mt-1"
               />
@@ -2802,7 +2864,7 @@ export default function JobFolders() {
                     const quantity = e.target.value;
                     const unitCost = editingPurchase?.unitCost;
                     const total = quantity && unitCost ? (parseFloat(quantity) * parseFloat(unitCost)).toFixed(2) : "";
-                    setEditingPurchase(prev => ({ ...prev, quantity, totalCost: total }));
+                    setEditingPurchase(prev => prev ? ({ ...prev, quantity, totalCost: total }) : null);
                   }}
                   placeholder="0"
                   className="mt-1"
@@ -2819,7 +2881,7 @@ export default function JobFolders() {
                     const unitCost = e.target.value;
                     const quantity = editingPurchase?.quantity;
                     const total = quantity && unitCost ? (parseFloat(quantity) * parseFloat(unitCost)).toFixed(2) : "";
-                    setEditingPurchase(prev => ({ ...prev, unitCost, totalCost: total }));
+                    setEditingPurchase(prev => prev ? ({ ...prev, unitCost, totalCost: total }) : null);
                   }}
                   placeholder="0.00"
                   className="mt-1"
@@ -2832,7 +2894,7 @@ export default function JobFolders() {
                   type="number"
                   step="0.01"
                   value={editingPurchase?.totalCost || ''}
-                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, totalCost: e.target.value }))}
+                  onChange={(e) => setEditingPurchase(prev => prev ? ({ ...prev, totalCost: e.target.value }) : null)}
                   placeholder="0.00"
                   className="mt-1"
                 />
@@ -2845,7 +2907,7 @@ export default function JobFolders() {
                   id="edit-purchase-date"
                   type="date"
                   value={editingPurchase?.purchaseDate || ''}
-                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, purchaseDate: e.target.value }))}
+                  onChange={(e) => setEditingPurchase(prev => prev ? ({ ...prev, purchaseDate: e.target.value }) : null)}
                   className="mt-1"
                 />
               </div>
@@ -2855,7 +2917,7 @@ export default function JobFolders() {
                   id="edit-delivery-date"
                   type="date"
                   value={editingPurchase?.deliveryDate || ''}
-                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, deliveryDate: e.target.value }))}
+                  onChange={(e) => setEditingPurchase(prev => prev ? ({ ...prev, deliveryDate: e.target.value }) : null)}
                   className="mt-1"
                 />
               </div>
@@ -2865,7 +2927,7 @@ export default function JobFolders() {
               <Textarea
                 id="edit-notes"
                 value={editingPurchase?.notes || ''}
-                onChange={(e) => setEditingPurchase(prev => ({ ...prev, notes: e.target.value }))}
+                onChange={(e) => setEditingPurchase(prev => prev ? ({ ...prev, notes: e.target.value }) : null)}
                 placeholder="Additional notes..."
                 className="mt-1"
                 rows={3}
@@ -2986,9 +3048,9 @@ export default function JobFolders() {
                                  setNewTask({ 
                                    taskName: '', 
                                    projectedHours: '', 
-                                   status: 'not_started', 
                                    assignedTo: emp.id,
-                                   description: ''
+                                   startDate: '',
+                                   notes: ''
                                  });
                                  setShowNewTask(true);
                                }}>
