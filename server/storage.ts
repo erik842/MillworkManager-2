@@ -2110,6 +2110,15 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  async updateMaterialPurchase(id: string, updates: Partial<InsertMaterialPurchase>): Promise<MaterialPurchase | undefined> {
+    const [updated] = await db
+      .update(materialPurchases)
+      .set(updates)
+      .where(eq(materialPurchases.id, id))
+      .returning();
+    return updated;
+  }
+
 
 }
 

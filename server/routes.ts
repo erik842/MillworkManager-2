@@ -384,6 +384,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/jobs/:jobId/materials/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const materialData = { ...req.body, id };
+      const material = insertMaterialPurchaseSchema.extend({
+        id: z.string(),
+      }).parse(materialData);
+      const updated = await storage.updateMaterialPurchase(id, material);
+      if (!updated) {
+        return res.status(404).json({ message: "Material purchase not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating material purchase:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid material purchase data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update material purchase" });
+      }
+    }
+  });
+
   // Cutlist routes
   app.get("/api/cutlists", async (req, res) => {
     try {

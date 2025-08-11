@@ -116,6 +116,8 @@ export default function JobFolders() {
 
   // Material Purchase state
   const [showNewPurchase, setShowNewPurchase] = useState(false);
+  const [showEditPurchase, setShowEditPurchase] = useState(false);
+  const [editingPurchase, setEditingPurchase] = useState<any>(null);
   const [newPurchase, setNewPurchase] = useState({
     supplier: "",
     description: "",
@@ -197,6 +199,30 @@ export default function JobFolders() {
       toast({
         title: "Failed to Add Extra Work",
         description: "Could not add the extra work item. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update material purchase mutation
+  const updatePurchaseMutation = useMutation({
+    mutationFn: async (purchaseData: any) => {
+      const response = await apiRequest("PUT", `/api/jobs/${selectedJob?.id}/materials/${purchaseData.id}`, purchaseData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "materials"] });
+      setShowEditPurchase(false);
+      setEditingPurchase(null);
+      toast({
+        title: "Material Purchase Updated",
+        description: "The purchase has been successfully updated.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update purchase. Please try again.",
         variant: "destructive",
       });
     },
@@ -1607,12 +1633,44 @@ export default function JobFolders() {
                           <p className="text-sm text-gray-500">No purchases recorded</p>
                         ) : (
                           materialPurchases.map((purchase) => (
-                            <div key={purchase.id} className="flex justify-between items-center py-2 border-b">
-                              <div>
-                                <p className="font-medium text-sm">{purchase.description}</p>
-                                <p className="text-xs text-gray-600">{purchase.supplier}</p>
+                            <div key={purchase.id} className="border rounded p-4 space-y-2">
+                              <div className="flex items-center justify-between">
+                                <h4 className="font-medium">{purchase.description}</h4>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-medium text-green-600">
+                                    ${parseFloat(purchase.totalCost || "0").toFixed(2)}
+                                  </span>
+                                  <Button
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => {
+                                      setEditingPurchase({
+                                        ...purchase,
+                                        purchaseDate: new Date(purchase.purchaseDate).toISOString().split('T')[0],
+                                        deliveryDate: purchase.deliveryDate ? new Date(purchase.deliveryDate).toISOString().split('T')[0] : '',
+                                      });
+                                      setShowEditPurchase(true);
+                                    }}
+                                  >
+                                    <Pencil className="h-4 w-4" />
+                                  </Button>
+                                </div>
                               </div>
-                              <span className="font-medium">${parseFloat(purchase.totalCost || "0").toFixed(2)}</span>
+                              <div className="text-sm text-muted-foreground space-y-1">
+                                <div><strong>Supplier:</strong> {purchase.supplier || 'Not specified'}</div>
+                                <div className="flex gap-4">
+                                  <span><strong>Qty:</strong> {purchase.quantity || 'N/A'}</span>
+                                  <span><strong>Unit Cost:</strong> ${parseFloat(purchase.unitCost || "0").toFixed(2)}</span>
+                                  {purchase.invoiceNumber && <span><strong>Invoice:</strong> {purchase.invoiceNumber}</span>}
+                                </div>
+                                <div><strong>Purchase Date:</strong> {new Date(purchase.purchaseDate).toLocaleDateString()}</div>
+                                {purchase.deliveryDate && (
+                                  <div><strong>Delivery Date:</strong> {new Date(purchase.deliveryDate).toLocaleDateString()}</div>
+                                )}
+                                {purchase.notes && (
+                                  <div><strong>Notes:</strong> {purchase.notes}</div>
+                                )}
+                              </div>
                             </div>
                           ))
                         )}
@@ -2280,6 +2338,142 @@ export default function JobFolders() {
                 className="bg-primary hover:bg-primary-dark"
               >
                 {createPurchaseMutation.isPending ? "Adding..." : "Add Purchase"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Material Purchase Dialog */}
+      <Dialog open={showEditPurchase} onOpenChange={setShowEditPurchase}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit Material Purchase</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="edit-supplier">Supplier *</Label>
+                <Input
+                  id="edit-supplier"
+                  value={editingPurchase?.supplier || ''}
+                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, supplier: e.target.value }))}
+                  placeholder="Supplier name..."
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-invoice">Invoice Number</Label>
+                <Input
+                  id="edit-invoice"
+                  value={editingPurchase?.invoiceNumber || ''}
+                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, invoiceNumber: e.target.value }))}
+                  placeholder="Invoice #..."
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="edit-description">Description *</Label>
+              <Input
+                id="edit-description"
+                value={editingPurchase?.description || ''}
+                onChange={(e) => setEditingPurchase(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Material description..."
+                className="mt-1"
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <Label htmlFor="edit-quantity">Quantity</Label>
+                <Input
+                  id="edit-quantity"
+                  type="number"
+                  step="0.01"
+                  value={editingPurchase?.quantity || ''}
+                  onChange={(e) => {
+                    const quantity = e.target.value;
+                    const unitCost = editingPurchase?.unitCost;
+                    const total = quantity && unitCost ? (parseFloat(quantity) * parseFloat(unitCost)).toFixed(2) : "";
+                    setEditingPurchase(prev => ({ ...prev, quantity, totalCost: total }));
+                  }}
+                  placeholder="0"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-unit-cost">Unit Cost</Label>
+                <Input
+                  id="edit-unit-cost"
+                  type="number"
+                  step="0.01"
+                  value={editingPurchase?.unitCost || ''}
+                  onChange={(e) => {
+                    const unitCost = e.target.value;
+                    const quantity = editingPurchase?.quantity;
+                    const total = quantity && unitCost ? (parseFloat(quantity) * parseFloat(unitCost)).toFixed(2) : "";
+                    setEditingPurchase(prev => ({ ...prev, unitCost, totalCost: total }));
+                  }}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-total-cost">Total Cost</Label>
+                <Input
+                  id="edit-total-cost"
+                  type="number"
+                  step="0.01"
+                  value={editingPurchase?.totalCost || ''}
+                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, totalCost: e.target.value }))}
+                  placeholder="0.00"
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="edit-purchase-date">Purchase Date *</Label>
+                <Input
+                  id="edit-purchase-date"
+                  type="date"
+                  value={editingPurchase?.purchaseDate || ''}
+                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, purchaseDate: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="edit-delivery-date">Delivery Date</Label>
+                <Input
+                  id="edit-delivery-date"
+                  type="date"
+                  value={editingPurchase?.deliveryDate || ''}
+                  onChange={(e) => setEditingPurchase(prev => ({ ...prev, deliveryDate: e.target.value }))}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="edit-notes">Notes</Label>
+              <Textarea
+                id="edit-notes"
+                value={editingPurchase?.notes || ''}
+                onChange={(e) => setEditingPurchase(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="Additional notes..."
+                className="mt-1"
+                rows={3}
+              />
+            </div>
+            <div className="flex justify-end space-x-2 pt-4">
+              <Button variant="outline" onClick={() => setShowEditPurchase(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={() => updatePurchaseMutation.mutate(editingPurchase)}
+                disabled={!editingPurchase?.supplier || !editingPurchase?.description || updatePurchaseMutation.isPending}
+                className="bg-primary hover:bg-primary-dark"
+              >
+                {updatePurchaseMutation.isPending ? "Updating..." : "Update Purchase"}
               </Button>
             </div>
           </div>
