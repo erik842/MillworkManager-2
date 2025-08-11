@@ -1994,6 +1994,21 @@ export default function JobFolders() {
                                   )}
                                 </div>
                               )}
+                              {/* Always show type and priority for debugging */}
+                              {(comm.messageType !== 'general' || comm.priority !== 'normal') && !showHeader && (
+                                <div className="flex items-center space-x-1 mb-1 ml-1">
+                                  {getTypeIcon(comm.messageType) && (
+                                    <span className="text-xs" title={comm.messageType}>
+                                      {getTypeIcon(comm.messageType)}
+                                    </span>
+                                  )}
+                                  {getPriorityIndicator(comm.priority) && (
+                                    <span className="text-xs" title={`${comm.priority} priority`}>
+                                      {getPriorityIndicator(comm.priority)}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                               <div className="text-sm text-gray-900 leading-relaxed whitespace-pre-wrap break-words">
                                 {comm.message}
                               </div>
