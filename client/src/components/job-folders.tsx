@@ -2900,9 +2900,16 @@ export default function JobFolders() {
                 jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
               );
               
-              const assignedEmployees = employees.filter(emp => 
-                assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
+              // All assigned employees (regardless of phone number)
+              const allAssignedEmployees = employees.filter(emp => 
+                assignedEmployeeIds.has(emp.id) && emp.isActive
               );
+              
+              // Only assigned employees with phone numbers (chat eligible)
+              const assignedEmployees = allAssignedEmployees.filter(emp => emp.phoneNumber);
+              
+              // Assigned employees without phone numbers (can't receive SMS)
+              const assignedWithoutPhone = allAssignedEmployees.filter(emp => !emp.phoneNumber);
 
               const unassignedEmployees = employees.filter(emp => 
                 !assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
@@ -2936,6 +2943,32 @@ export default function JobFolders() {
                       </div>
                     )}
                   </div>
+
+                  {/* Assigned but Missing Phone Numbers */}
+                  {assignedWithoutPhone.length > 0 && (
+                    <div>
+                      <h4 className="text-sm font-medium mb-2 text-orange-700">Assigned but Missing Phone Numbers ({assignedWithoutPhone.length})</h4>
+                      <p className="text-xs text-orange-600 mb-3">
+                        These employees are assigned to tasks but can't receive SMS notifications. Add their phone numbers to include them in the chat.
+                      </p>
+                      <div className="space-y-2">
+                        {assignedWithoutPhone.map(emp => (
+                          <div key={emp.id} className="flex items-center space-x-3 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                            <div className="w-8 h-8 bg-orange-400 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                              {emp.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                            </div>
+                            <div className="flex-1">
+                              <div className="text-sm font-medium">{emp.name}</div>
+                              <div className="text-xs text-orange-600">No phone number on file</div>
+                            </div>
+                            <Badge variant="secondary" className="text-xs bg-orange-100 text-orange-800">
+                              No SMS
+                            </Badge>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Available to Add */}
                   {unassignedEmployees.length > 0 && (
