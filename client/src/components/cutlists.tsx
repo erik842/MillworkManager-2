@@ -417,8 +417,7 @@ export default function Cutlists() {
 
   const createCutlistMutation = useMutation({
     mutationFn: async (cutlist: any) => {
-      const response = await apiRequest("POST", "/api/cutlists", cutlist);
-      return response.json();
+      return await apiRequest("POST", "/api/cutlists", cutlist);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cutlists"] });
@@ -4487,9 +4486,9 @@ NOTES
                           
                           return [{
                             description: `Crown Molding - ${params.moldingProfile || "4-1/4"}`,
-                            length: 8,
-                            width: params.moldingProfile || "4-1/4",
-                            thickness: params.moldingProfile || "4-1/4",
+                            length: 96, // 8 feet in inches
+                            width: parseFractionalInput(params.moldingProfile || "4.25"),
+                            thickness: parseFractionalInput(params.moldingThickness || "0.75"),
                             quantity: piecesNeeded,
                             material: params.material || "Poplar",
                             notes: `Room perimeter: ${perimeter}', Total needed: ${totalLength.toFixed(1)}'`,
@@ -5034,12 +5033,12 @@ NOTES
                             pieces.forEach((piece: any, pieceIndex: number) => {
                               if (!piece.length || piece.length.trim() === "") return; // Skip empty pieces
                               
-                              // Parse piece length to check if under 12"
+                              // Parse piece length to check if under minimum cutoff
                               const lengthInches = parseFractionalInput(piece.length.toString());
                               const hasNotes = piece.notes && piece.notes.trim() !== "";
                               
-                              // Skip pieces under 12" unless they have notes
-                              if (lengthInches < 12 && !hasNotes) return;
+                              // Skip pieces under 3" unless they have notes (reasonable minimum for usable trim pieces)
+                              if (lengthInches < 3 && !hasNotes) return;
                               
                               const pieceNumber = pieceIndex + 1;
                               const leftEndText = piece.leftEnd === "miter" ? "miter" :
@@ -5116,9 +5115,22 @@ NOTES
                         generator: (params: any) => {
                           const { wallHeight, wallWidth, panelWidth = 12, panelHeight = 24, stileWidth = 2, railWidth = 2 } = params;
                           const cutlist = [];
+                          
+                          // Validate dimensions
+                          if (!wallHeight || !wallWidth || wallHeight <= 0 || wallWidth <= 0) {
+                            return [{
+                              description: "Error: Invalid wall dimensions",
+                              length: 0,
+                              width: 0,
+                              thickness: 0,
+                              quantity: 0,
+                              material: "N/A",
+                              notes: "Please provide valid wall height and width"
+                            }];
+                          }
 
-                          const panelsX = Math.floor(wallWidth / panelWidth);
-                          const panelsY = Math.floor(wallHeight / panelHeight);
+                          const panelsX = Math.max(1, Math.floor(wallWidth / panelWidth));
+                          const panelsY = Math.max(1, Math.floor(wallHeight / panelHeight));
                           const totalPanels = panelsX * panelsY;
 
                           cutlist.push({
@@ -5168,7 +5180,19 @@ NOTES
                             const closetDepth = closet.depth || 0;
                             const closetType = closet.type || "linen";
 
-
+                            // Validate closet dimensions
+                            if (closetWidth <= 0 || closetDepth <= 0) {
+                              cutlist.push({
+                                description: `${closetLabel} - Error: Invalid dimensions`,
+                                length: 0,
+                                width: 0,
+                                thickness: 0,
+                                quantity: 0,
+                                material: "N/A",
+                                notes: `Please provide valid width and depth for ${closetLabel}`
+                              });
+                              return;
+                            }
 
                             // Type-specific components
                             if (closetType === "linen") {
