@@ -108,6 +108,7 @@ export default function JobFolders() {
   const [newExtraWork, setNewExtraWork] = useState({
     description: "",
     hours: "",
+    ratePerHour: "",
     materialCost: "",
     laborCost: "",
     totalCost: "",
@@ -169,13 +170,20 @@ export default function JobFolders() {
   // Create extra work mutation
   const createExtraWorkMutation = useMutation({
     mutationFn: async (extraWorkData: typeof newExtraWork) => {
+      const hours = extraWorkData.hours ? parseFloat(extraWorkData.hours) : 0;
+      const ratePerHour = extraWorkData.ratePerHour ? parseFloat(extraWorkData.ratePerHour) : 0;
+      const materialCost = extraWorkData.materialCost ? parseFloat(extraWorkData.materialCost) : 0;
+      const laborCost = hours * ratePerHour;
+      const totalCost = laborCost + materialCost;
+
       const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/extra-work`, {
         ...extraWorkData,
         jobId: selectedJob?.id,
-        hours: extraWorkData.hours ? parseFloat(extraWorkData.hours) : null,
-        materialCost: extraWorkData.materialCost ? parseFloat(extraWorkData.materialCost) : null,
-        laborCost: extraWorkData.laborCost ? parseFloat(extraWorkData.laborCost) : null,
-        totalCost: extraWorkData.totalCost ? parseFloat(extraWorkData.totalCost) : null,
+        hours: hours || null,
+        ratePerHour: ratePerHour || null,
+        materialCost: materialCost || null,
+        laborCost: laborCost || null,
+        totalCost: totalCost || null,
       });
       return response.json();
     },
@@ -184,6 +192,7 @@ export default function JobFolders() {
       setNewExtraWork({
         description: "",
         hours: "",
+        ratePerHour: "",
         materialCost: "",
         laborCost: "",
         totalCost: "",
@@ -231,12 +240,19 @@ export default function JobFolders() {
   // Update extra work mutation
   const updateExtraWorkMutation = useMutation({
     mutationFn: async (extraWorkData: any) => {
+      const hours = extraWorkData.hours ? parseFloat(extraWorkData.hours) : 0;
+      const ratePerHour = extraWorkData.ratePerHour ? parseFloat(extraWorkData.ratePerHour) : 0;
+      const materialCost = extraWorkData.materialCost ? parseFloat(extraWorkData.materialCost) : 0;
+      const laborCost = hours * ratePerHour;
+      const totalCost = laborCost + materialCost;
+
       const response = await apiRequest("PUT", `/api/jobs/${selectedJob?.id}/extra-work/${extraWorkData.id}`, {
         ...extraWorkData,
-        hours: extraWorkData.hours ? parseFloat(extraWorkData.hours) : null,
-        materialCost: extraWorkData.materialCost ? parseFloat(extraWorkData.materialCost) : null,
-        laborCost: extraWorkData.laborCost ? parseFloat(extraWorkData.laborCost) : null,
-        totalCost: extraWorkData.totalCost ? parseFloat(extraWorkData.totalCost) : null,
+        hours: hours || null,
+        ratePerHour: ratePerHour || null,
+        materialCost: materialCost || null,
+        laborCost: laborCost || null,
+        totalCost: totalCost || null,
       });
       return response.json();
     },
@@ -1592,6 +1608,7 @@ export default function JobFolders() {
                                   <p className="font-medium text-sm">{item.description}</p>
                                   <div className="flex items-center space-x-4 text-xs text-gray-600 mt-1">
                                     {item.hours && <span>Hours: {item.hours}</span>}
+                                    {item.ratePerHour && <span>Rate: ${parseFloat(item.ratePerHour || "0").toFixed(2)}/hr</span>}
                                     {item.materialCost && <span>Materials: ${parseFloat(item.materialCost || "0").toFixed(2)}</span>}
                                     {item.laborCost && <span>Labor: ${parseFloat(item.laborCost || "0").toFixed(2)}</span>}
                                   </div>
@@ -2022,19 +2039,43 @@ export default function JobFolders() {
                   type="number"
                   step="0.25"
                   value={newExtraWork.hours}
-                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, hours: e.target.value }))}
+                  onChange={(e) => {
+                    const hours = e.target.value;
+                    const ratePerHour = newExtraWork.ratePerHour ? parseFloat(newExtraWork.ratePerHour) : 0;
+                    const laborCost = hours && ratePerHour ? (parseFloat(hours) * ratePerHour).toFixed(2) : "";
+                    const materialCost = newExtraWork.materialCost ? parseFloat(newExtraWork.materialCost) : 0;
+                    const totalCost = laborCost && materialCost ? (parseFloat(laborCost) + materialCost).toFixed(2) : laborCost || "";
+                    setNewExtraWork(prev => ({ 
+                      ...prev, 
+                      hours,
+                      laborCost,
+                      totalCost
+                    }));
+                  }}
                   placeholder="0.00"
                   className="mt-1"
                 />
               </div>
               <div>
-                <Label htmlFor="extra-work-material">Material Cost</Label>
+                <Label htmlFor="extra-work-rate">Rate per Hour</Label>
                 <Input
-                  id="extra-work-material"
+                  id="extra-work-rate"
                   type="number"
                   step="0.01"
-                  value={newExtraWork.materialCost}
-                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, materialCost: e.target.value }))}
+                  value={newExtraWork.ratePerHour}
+                  onChange={(e) => {
+                    const ratePerHour = e.target.value;
+                    const hours = newExtraWork.hours ? parseFloat(newExtraWork.hours) : 0;
+                    const laborCost = ratePerHour && hours ? (parseFloat(ratePerHour) * hours).toFixed(2) : "";
+                    const materialCost = newExtraWork.materialCost ? parseFloat(newExtraWork.materialCost) : 0;
+                    const totalCost = laborCost && materialCost ? (parseFloat(laborCost) + materialCost).toFixed(2) : laborCost || "";
+                    setNewExtraWork(prev => ({ 
+                      ...prev, 
+                      ratePerHour,
+                      laborCost,
+                      totalCost
+                    }));
+                  }}
                   placeholder="0.00"
                   className="mt-1"
                 />
@@ -2042,55 +2083,48 @@ export default function JobFolders() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="extra-work-labor">Labor Cost</Label>
-                <Input
-                  id="extra-work-labor"
-                  type="number"
-                  step="0.01"
-                  value={newExtraWork.laborCost}
-                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, laborCost: e.target.value }))}
-                  placeholder="0.00"
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <Label htmlFor="extra-work-total">Total Cost</Label>
-                <Input
-                  id="extra-work-total"
-                  type="number"
-                  step="0.01"
-                  value={newExtraWork.totalCost}
-                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, totalCost: e.target.value }))}
-                  placeholder="0.00"
-                  className="mt-1"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
                 <Label htmlFor="extra-work-material">Material Cost</Label>
                 <Input
                   id="extra-work-material"
                   type="number"
                   step="0.01"
                   value={newExtraWork.materialCost}
-                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, materialCost: e.target.value }))}
+                  onChange={(e) => {
+                    const materialCost = e.target.value;
+                    const laborCost = newExtraWork.laborCost ? parseFloat(newExtraWork.laborCost) : 0;
+                    const totalCost = materialCost && laborCost ? (parseFloat(materialCost) + laborCost).toFixed(2) : materialCost || "";
+                    setNewExtraWork(prev => ({ 
+                      ...prev, 
+                      materialCost,
+                      totalCost
+                    }));
+                  }}
                   placeholder="0.00"
                   className="mt-1"
                 />
               </div>
               <div>
-                <Label htmlFor="extra-work-labor">Labor Cost</Label>
+                <Label htmlFor="extra-work-labor">Labor Cost (Auto)</Label>
                 <Input
                   id="extra-work-labor"
-                  type="number"
-                  step="0.01"
+                  type="text"
                   value={newExtraWork.laborCost}
-                  onChange={(e) => setNewExtraWork(prev => ({ ...prev, laborCost: e.target.value }))}
+                  disabled
                   placeholder="0.00"
-                  className="mt-1"
+                  className="mt-1 bg-gray-50"
                 />
               </div>
+            </div>
+            <div>
+              <Label htmlFor="extra-work-total">Total Cost (Auto)</Label>
+              <Input
+                id="extra-work-total"
+                type="text"
+                value={newExtraWork.totalCost}
+                disabled
+                placeholder="0.00"
+                className="mt-1 bg-gray-50 font-semibold text-green-700"
+              />
             </div>
             <div>
               <Label htmlFor="extra-work-notes">Notes</Label>
@@ -2145,19 +2179,43 @@ export default function JobFolders() {
                     type="number"
                     step="0.25"
                     value={editingExtraWork.hours || ""}
-                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, hours: e.target.value }))}
+                    onChange={(e) => {
+                      const hours = e.target.value;
+                      const ratePerHour = editingExtraWork.ratePerHour ? parseFloat(editingExtraWork.ratePerHour) : 0;
+                      const laborCost = hours && ratePerHour ? (parseFloat(hours) * ratePerHour).toFixed(2) : "";
+                      const materialCost = editingExtraWork.materialCost ? parseFloat(editingExtraWork.materialCost) : 0;
+                      const totalCost = laborCost && materialCost ? (parseFloat(laborCost) + materialCost).toFixed(2) : laborCost || "";
+                      setEditingExtraWork(prev => ({ 
+                        ...prev, 
+                        hours,
+                        laborCost,
+                        totalCost
+                      }));
+                    }}
                     placeholder="0.00"
                     className="mt-1"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-extra-work-material">Material Cost</Label>
+                  <Label htmlFor="edit-extra-work-rate">Rate per Hour</Label>
                   <Input
-                    id="edit-extra-work-material"
+                    id="edit-extra-work-rate"
                     type="number"
                     step="0.01"
-                    value={editingExtraWork.materialCost || ""}
-                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, materialCost: e.target.value }))}
+                    value={editingExtraWork.ratePerHour || ""}
+                    onChange={(e) => {
+                      const ratePerHour = e.target.value;
+                      const hours = editingExtraWork.hours ? parseFloat(editingExtraWork.hours) : 0;
+                      const laborCost = ratePerHour && hours ? (parseFloat(ratePerHour) * hours).toFixed(2) : "";
+                      const materialCost = editingExtraWork.materialCost ? parseFloat(editingExtraWork.materialCost) : 0;
+                      const totalCost = laborCost && materialCost ? (parseFloat(laborCost) + materialCost).toFixed(2) : laborCost || "";
+                      setEditingExtraWork(prev => ({ 
+                        ...prev, 
+                        ratePerHour,
+                        laborCost,
+                        totalCost
+                      }));
+                    }}
                     placeholder="0.00"
                     className="mt-1"
                   />
@@ -2165,29 +2223,48 @@ export default function JobFolders() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="edit-extra-work-labor">Labor Cost</Label>
+                  <Label htmlFor="edit-extra-work-material">Material Cost</Label>
                   <Input
-                    id="edit-extra-work-labor"
+                    id="edit-extra-work-material"
                     type="number"
                     step="0.01"
-                    value={editingExtraWork.laborCost || ""}
-                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, laborCost: e.target.value }))}
+                    value={editingExtraWork.materialCost || ""}
+                    onChange={(e) => {
+                      const materialCost = e.target.value;
+                      const laborCost = editingExtraWork.laborCost ? parseFloat(editingExtraWork.laborCost) : 0;
+                      const totalCost = materialCost && laborCost ? (parseFloat(materialCost) + laborCost).toFixed(2) : materialCost || "";
+                      setEditingExtraWork(prev => ({ 
+                        ...prev, 
+                        materialCost,
+                        totalCost
+                      }));
+                    }}
                     placeholder="0.00"
                     className="mt-1"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="edit-extra-work-total">Total Cost</Label>
+                  <Label htmlFor="edit-extra-work-labor">Labor Cost (Auto)</Label>
                   <Input
-                    id="edit-extra-work-total"
-                    type="number"
-                    step="0.01"
-                    value={editingExtraWork.totalCost || ""}
-                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, totalCost: e.target.value }))}
+                    id="edit-extra-work-labor"
+                    type="text"
+                    value={editingExtraWork.laborCost || ""}
+                    disabled
                     placeholder="0.00"
-                    className="mt-1"
+                    className="mt-1 bg-gray-50"
                   />
                 </div>
+              </div>
+              <div>
+                <Label htmlFor="edit-extra-work-total">Total Cost (Auto)</Label>
+                <Input
+                  id="edit-extra-work-total"
+                  type="text"
+                  value={editingExtraWork.totalCost || ""}
+                  disabled
+                  placeholder="0.00"
+                  className="mt-1 bg-gray-50 font-semibold text-green-700"
+                />
               </div>
               <div>
                 <Label htmlFor="edit-extra-work-notes">Notes</Label>

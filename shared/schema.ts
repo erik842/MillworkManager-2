@@ -118,6 +118,7 @@ export const extraWork = pgTable("extra_work", {
   jobId: varchar("job_id").notNull().references(() => jobs.id),
   description: text("description").notNull(),
   hours: decimal("hours", { precision: 5, scale: 2 }),
+  ratePerHour: decimal("rate_per_hour", { precision: 10, scale: 2 }),
   materialCost: decimal("material_cost", { precision: 10, scale: 2 }),
   laborCost: decimal("labor_cost", { precision: 10, scale: 2 }),
   totalCost: decimal("total_cost", { precision: 10, scale: 2 }),
