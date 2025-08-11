@@ -18,6 +18,7 @@ import { Search, Plus, Download, FileText, Printer, Edit, MoreVertical, Calculat
 import type { Job, Cutlist, CutlistItem } from "@shared/schema";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
+import { Link } from "wouter";
 
 // Helper function to parse fractional input
 const parseFractionalInput = (input: string): number => {
@@ -541,6 +542,17 @@ export default function Cutlists() {
 
   return (
     <div className="space-y-6">
+      {/* Header with Home Button */}
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">{t("cutlistManagement", displayLang)}</h1>
+        <Link href="/">
+          <Button variant="ghost" size="sm">
+            <Home className="h-4 w-4 mr-2" />
+            {t("home", displayLang)}
+          </Button>
+        </Link>
+      </div>
+
       {/* Search and Filter Bar */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-4 lg:space-y-0">
         <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 flex-1">
