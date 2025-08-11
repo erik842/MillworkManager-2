@@ -108,8 +108,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Employee routes
-  app.get("/api/employees", async (req, res) => {
+  // Employee routes (Admin only)
+  app.get("/api/employees", requireRole('admin'), async (req, res) => {
     try {
       const employees = await storage.getEmployees();
       res.json(employees);
@@ -118,7 +118,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/employees", async (req, res) => {
+  app.post("/api/employees", requireRole('admin'), async (req, res) => {
     try {
       const employee = insertEmployeeSchema.parse(req.body);
       const created = await storage.createEmployee(employee);

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -16,7 +17,7 @@ import { z } from "zod";
 import { Plus, User, Phone, DollarSign, Calendar, Edit2, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import type { Employee } from "@shared/schema";
+import type { Employee, User as UserType } from "@shared/schema";
 
 const employeeFormSchema = insertEmployeeSchema.extend({
   hourlyRate: z.string().optional(),
@@ -29,9 +30,11 @@ export default function Employees() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { user } = useAuth() as { user: UserType | undefined };
 
-  const { data: employees = [], isLoading } = useQuery<Employee[]>({
+  const { data: employees = [], isLoading, error } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
+    enabled: user?.role === 'admin',
   });
 
   const form = useForm<EmployeeFormData>({
@@ -79,6 +82,38 @@ export default function Employees() {
     if (!rate) return "Not set";
     return `$${parseFloat(rate).toFixed(2)}/hr`;
   };
+
+  // Check if user is admin
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div>Loading...</div>
+      </div>
+    );
+  }
+
+  if (user.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="container mx-auto px-4 py-8">
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <div className="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+                <User className="h-8 w-8 text-red-600" />
+              </div>
+              <h3 className="text-lg font-semibold mb-2 text-red-600">Access Denied</h3>
+              <p className="text-muted-foreground text-center mb-4">
+                Only administrators can manage employees. Contact your admin for access.
+              </p>
+              <Link href="/">
+                <Button variant="outline">Back to Home</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">

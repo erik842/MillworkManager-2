@@ -130,19 +130,21 @@ export default function Home() {
             </Card>
           </Link>
 
-          <Link href="/employees">
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-              <CardHeader className="text-center pb-3">
-                <CardTitle className="text-lg">Employees</CardTitle>
-              </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                  Add and manage team members
-                </p>
-                <Button className="w-full">Manage Team</Button>
-              </CardContent>
-            </Card>
-          </Link>
+          {user?.role === 'admin' && (
+            <Link href="/employees">
+              <Card className="cursor-pointer hover:shadow-lg transition-shadow">
+                <CardHeader className="text-center pb-3">
+                  <CardTitle className="text-lg">Employees</CardTitle>
+                </CardHeader>
+                <CardContent className="text-center">
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    Add and manage team members
+                  </p>
+                  <Button className="w-full">Manage Team</Button>
+                </CardContent>
+              </Card>
+            </Link>
+          )}
         </div>
 
         {/* Recent Activity */}

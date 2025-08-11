@@ -71,3 +71,17 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - **Improved Messaging Interface**: Redesigned job communication layout for better usability
 - Moved attachment and emoji buttons outside text area to prevent typing interference
 - Created larger, cleaner text input with organized toolbar below for type and priority selection
+
+### August 11, 2025 (Notifications & Admin Controls)
+- **Complete Notification System**: Implemented full notification system for task assignments
+- Created notifications database table with proper schema and relationships
+- Added backend API endpoints for notification management and automatic creation
+- Built notification bell component with unread count and mark-as-read functionality
+- Integrated notification display into main home page header
+- **Employee Management System**: Built comprehensive employee management with admin-only access
+- Created dedicated employee management page with full CRUD operations
+- Added employee creation form with name, username, hourly rate, and phone number fields
+- **Admin Access Controls**: Enhanced security with proper role-based permissions
+- Employee management functionality only accessible to users with 'admin' role
+- Employee card on home page hidden for non-admin users
+- Backend API endpoints protected with requireRole('admin') middleware
