@@ -496,26 +496,10 @@ export default function JobFolders() {
     if (!newMessage.trim() || !selectedJob) return;
     
     // Find the employee record that matches the current authenticated user
-    console.log('Looking for employee matching user:', user);
-    console.log('Available employees:', employees.map(emp => ({ id: emp.id, name: emp.name, username: emp.username })));
-    
-    // More specific matching - prioritize exact name matches
     const currentUserEmployee = employees.find(emp => {
       const empName = emp.name.toLowerCase();
       const empUsername = emp.username.toLowerCase();
       const userFirstName = user?.firstName?.toLowerCase().trim() || '';
-      const userEmail = user?.email?.toLowerCase() || '';
-      
-      console.log(`Checking employee ${emp.name}:`, {
-        empName,
-        empUsername,
-        userFirstName,
-        userEmail,
-        nameMatch: empName === 'erik ward',
-        usernameMatch: empUsername === 'erikward',
-        firstNameMatch: userFirstName === 'erik',
-        emailMatch: userEmail.includes('erik')
-      });
       
       // Try exact matches first - prioritize Erik Ward
       if (empName === 'erik ward' || empUsername === 'erikward') {
@@ -529,8 +513,6 @@ export default function JobFolders() {
       
       return false;
     });
-    
-    console.log('Found matching employee:', currentUserEmployee);
     
     // Fallback: if we can't match by name/email, use the first employee for the admin user
     const authorId = currentUserEmployee?.id || (user?.role === 'admin' ? employees[0]?.id : null);
@@ -1931,7 +1913,15 @@ export default function JobFolders() {
                     </div>
                   ) : (
                     jobCommunications.map((comm, index) => {
+                      console.log('Rendering communication:', {
+                        id: comm.id,
+                        authorId: comm.authorId,
+                        messageType: comm.messageType,
+                        priority: comm.priority,
+                        message: comm.message.substring(0, 50)
+                      });
                       const author = employees.find(emp => emp.id === comm.authorId);
+                      console.log('Found author for message:', author);
                       const prevMessage = index > 0 ? jobCommunications[index - 1] : null;
                       const sameAuthor = prevMessage?.authorId === comm.authorId;
                       const timeDiff = prevMessage ? new Date(comm.createdAt).getTime() - new Date(prevMessage.createdAt).getTime() : null;
