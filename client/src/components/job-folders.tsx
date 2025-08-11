@@ -1824,7 +1824,12 @@ export default function JobFolders() {
                               {task.status.replace('_', ' ')}
                             </Badge>
                           </TableCell>
-                          <TableCell>{task.assignedTo || "Unassigned"}</TableCell>
+                          <TableCell>
+                            {task.assignedTo 
+                              ? employees.find(emp => emp.id === task.assignedTo)?.name || "Unknown Employee"
+                              : "Unassigned"
+                            }
+                          </TableCell>
                           <TableCell>
                             <Button 
                               variant="outline" 
@@ -2413,13 +2418,19 @@ export default function JobFolders() {
               </div>
               <div>
                 <Label htmlFor="task-assigned">Assigned To</Label>
-                <Input
+                <select
                   id="task-assigned"
                   value={newTask.assignedTo}
                   onChange={(e) => setNewTask(prev => ({ ...prev, assignedTo: e.target.value }))}
-                  placeholder="Employee name..."
-                  className="mt-1"
-                />
+                  className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <option value="">Select employee...</option>
+                  {employees.map((employee) => (
+                    <option key={employee.id} value={employee.id}>
+                      {employee.name}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
             <div>
@@ -2492,13 +2503,19 @@ export default function JobFolders() {
                 </div>
                 <div>
                   <Label htmlFor="edit-task-assigned">Assigned To</Label>
-                  <Input
+                  <select
                     id="edit-task-assigned"
                     value={editingTask.assignedTo || ""}
                     onChange={(e) => setEditingTask(prev => ({ ...prev, assignedTo: e.target.value }))}
-                    placeholder="Employee name..."
-                    className="mt-1"
-                  />
+                    className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <option value="">Select employee...</option>
+                    {employees.map((employee) => (
+                      <option key={employee.id} value={employee.id}>
+                        {employee.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
               <div>

@@ -151,7 +151,7 @@ export const jobTasks = pgTable("job_tasks", {
   actualHours: decimal("actual_hours", { precision: 5, scale: 2 }),
   status: text("status").notNull().default("pending"), // pending, in_progress, completed
   delayReason: text("delay_reason"),
-  assignedTo: text("assigned_to"),
+  assignedTo: varchar("assigned_to").references(() => employees.id),
   startDate: timestamp("start_date"),
   completedDate: timestamp("completed_date"),
   notes: text("notes"),
