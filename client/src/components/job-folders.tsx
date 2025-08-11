@@ -355,6 +355,14 @@ export default function JobFolders() {
       priority: event.priority,
     });
     setShowScheduleForm(true);
+    
+    // Scroll to the schedule form after a brief delay to allow DOM update
+    setTimeout(() => {
+      const formElement = document.querySelector('[data-schedule-form]');
+      if (formElement) {
+        formElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
   };
 
   const handleDeleteScheduleEvent = (id: string) => {
@@ -825,7 +833,6 @@ export default function JobFolders() {
                     setEditingJobId(null);
                     setNewJob({
                       name: "",
-                      client: "",
                       builder: "",
                       dueDate: "",
                       budget: "",
@@ -1086,7 +1093,7 @@ export default function JobFolders() {
 
                 {/* Schedule form dialog */}
                 {showScheduleForm && (
-                  <Card className="border-2 border-primary">
+                  <Card className="border-2 border-primary" data-schedule-form>
                     <CardContent className="p-4">
                       <div className="flex justify-between items-center mb-4">
                         <h4 className="font-semibold">
@@ -1279,7 +1286,7 @@ export default function JobFolders() {
                             <div className="space-y-2">
                               {typePlans.map((plan) => (
                                 <div key={plan.id} className="flex items-center justify-between">
-                                  <span className="text-sm truncate" title={plan.fileName || plan.title}>
+                                  <span className="text-sm truncate" title={plan.fileName || plan.title || undefined}>
                                     {plan.fileName || plan.title}
                                   </span>
                                   <Button 
