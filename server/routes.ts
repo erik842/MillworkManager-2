@@ -1185,10 +1185,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/schedule/:id", async (req, res) => {
     try {
       const { id } = req.params;
+      console.log("Updating schedule event:", id, "with data:", req.body);
+      
       const result = insertJobScheduleSchema.partial().safeParse(req.body);
 
       if (!result.success) {
-        return res.status(400).json({ error: result.error });
+        console.error("Validation error:", result.error.issues);
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: result.error.issues,
+          received: req.body
+        });
       }
 
       const scheduleEvent = await storage.updateJobScheduleEvent(id, result.data);

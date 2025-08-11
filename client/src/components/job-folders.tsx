@@ -530,7 +530,9 @@ export default function JobFolders() {
 
   const updateScheduleEventMutation = useMutation({
     mutationFn: async ({ id, ...event }: any) => {
-      const response = await apiRequest("PUT", `/api/schedule/${id}`, event);
+      // Remove fields that shouldn't be updated (id, createdAt are managed by the database)
+      const { createdAt, ...updateData } = event;
+      const response = await apiRequest("PUT", `/api/schedule/${id}`, updateData);
       return response.json();
     },
     onSuccess: () => {
