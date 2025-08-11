@@ -293,8 +293,8 @@ export default function JobFolders() {
       const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/tasks`, {
         ...taskData,
         jobId: selectedJob?.id,
-        projectedHours: taskData.projectedHours ? parseFloat(taskData.projectedHours) : null,
-        startDate: taskData.startDate ? new Date(taskData.startDate) : null,
+        projectedHours: taskData.projectedHours || null,
+        startDate: taskData.startDate ? taskData.startDate : null,
       });
       return response.json();
     },
@@ -327,8 +327,8 @@ export default function JobFolders() {
     mutationFn: async (taskData: any) => {
       const response = await apiRequest("PUT", `/api/jobs/${selectedJob?.id}/tasks/${taskData.id}`, {
         ...taskData,
-        projectedHours: taskData.projectedHours ? parseFloat(taskData.projectedHours) : null,
-        startDate: taskData.startDate ? new Date(taskData.startDate) : null,
+        projectedHours: taskData.projectedHours || null,
+        startDate: taskData.startDate ? taskData.startDate : null,
       });
       return response.json();
     },

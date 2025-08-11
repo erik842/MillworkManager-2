@@ -1179,7 +1179,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/jobs/:jobId/tasks", async (req, res) => {
     try {
       const { jobId } = req.params;
-      const taskData = { ...req.body, jobId };
+      const taskData = { 
+        ...req.body, 
+        jobId,
+        startDate: req.body.startDate ? new Date(req.body.startDate) : null,
+      };
       const task = insertJobTaskSchema.parse(taskData);
       const newTask = await storage.createJobTask(task);
       res.status(201).json(newTask);
@@ -1192,8 +1196,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/jobs/:jobId/tasks/:taskId", async (req, res) => {
     try {
       const { taskId } = req.params;
-      const taskData = req.body;
-      const task = insertJobTaskSchema.parse(taskData);
+      const taskData = {
+        ...req.body,
+        startDate: req.body.startDate ? new Date(req.body.startDate) : null,
+      };
+      const task = insertJobTaskSchema.partial().parse(taskData);
       const updatedTask = await storage.updateJobTask(taskId, task);
       res.json(updatedTask);
     } catch (error) {
