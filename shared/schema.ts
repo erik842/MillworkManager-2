@@ -301,11 +301,20 @@ export const insertExtraWorkSchema = createInsertSchema(extraWork).omit({
   id: true,
   createdAt: true,
   dateAdded: true,
+}).extend({
+  hours: z.coerce.string().optional().nullable(),
+  materialCost: z.coerce.string().optional().nullable(),
+  laborCost: z.coerce.string().optional().nullable(),
+  totalCost: z.coerce.string().optional().nullable(),
 });
 
 export const insertMaterialPurchaseSchema = createInsertSchema(materialPurchases).omit({
   id: true,
   createdAt: true,
+}).extend({
+  quantity: z.coerce.string().optional().nullable(),
+  unitCost: z.coerce.string().optional().nullable(),
+  totalCost: z.coerce.string().optional().nullable(),
 });
 
 export const insertJobTaskSchema = createInsertSchema(jobTasks).omit({

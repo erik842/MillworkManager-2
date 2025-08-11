@@ -85,8 +85,7 @@ import {
   rewardRedemptions,
   extraWork,
   materialPurchases,
-  leaderboards,
-  jobSchedule
+  leaderboards
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
