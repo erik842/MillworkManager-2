@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle } from "lucide-react";
+import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle, Home } from "lucide-react";
+import { Link } from "wouter";
 import type { Employee, TimeEntry, Job } from "@shared/schema";
 import { JobLocationManager } from "./job-location-manager";
 import { WorkPhotos } from "./work-photos";
@@ -576,6 +577,17 @@ export default function EmployeeHours() {
 
   return (
     <div className="space-y-6">
+      {/* Header with Home Button */}
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">{t("timeTracking", displayLang)}</h1>
+        <Link href="/">
+          <Button variant="ghost" size="sm">
+            <Home className="h-4 w-4 mr-2" />
+            {t("home", displayLang)}
+          </Button>
+        </Link>
+      </div>
+
       <Tabs defaultValue="timeclock" className="w-full">
         <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="timeclock">{t("timeClock", displayLang)}</TabsTrigger>
