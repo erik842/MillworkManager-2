@@ -1183,6 +1183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body, 
         jobId,
         startDate: req.body.startDate ? new Date(req.body.startDate) : null,
+        assignedTo: req.body.assignedTo || null, // Allow any value including "other"
       };
       const task = insertJobTaskSchema.parse(taskData);
       const newTask = await storage.createJobTask(task);
