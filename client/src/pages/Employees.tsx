@@ -58,7 +58,13 @@ export default function Employees() {
 
   const createEmployeeMutation = useMutation({
     mutationFn: async (data: EmployeeFormData) => {
-      await apiRequest("POST", "/api/employees", data);
+      // Transform empty strings to null for numeric fields
+      const cleanedData = {
+        ...data,
+        hourlyRate: data.hourlyRate === "" ? null : data.hourlyRate,
+        phoneNumber: data.phoneNumber === "" ? null : data.phoneNumber,
+      };
+      await apiRequest("POST", "/api/employees", cleanedData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
@@ -81,7 +87,13 @@ export default function Employees() {
 
   const updateEmployeeMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: EmployeeFormData }) => {
-      await apiRequest("PUT", `/api/employees/${id}`, data);
+      // Transform empty strings to null for numeric fields
+      const cleanedData = {
+        ...data,
+        hourlyRate: data.hourlyRate === "" ? null : data.hourlyRate,
+        phoneNumber: data.phoneNumber === "" ? null : data.phoneNumber,
+      };
+      await apiRequest("PUT", `/api/employees/${id}`, cleanedData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/employees"] });
