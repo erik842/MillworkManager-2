@@ -1887,9 +1887,24 @@ export default function JobFolders() {
                     </Badge>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Button variant="ghost" size="sm">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => setShowChatMembers(true)}
+                    >
                       <Users size={16} className="mr-1" />
-                      {employees.length}
+                      {(() => {
+                        // Get employees assigned to this job through tasks
+                        const assignedEmployeeIds = new Set(
+                          jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
+                        );
+                        
+                        const assignedEmployees = employees.filter(emp => 
+                          assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
+                        );
+                        
+                        return assignedEmployees.length;
+                      })()}
                     </Button>
                     <Button variant="ghost" size="sm">
                       <MoreVertical size={16} />
