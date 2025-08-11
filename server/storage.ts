@@ -2100,6 +2100,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(jobTasks.jobId, jobId));
   }
 
+  // Update extra work method
+  async updateExtraWork(id: string, updates: Partial<InsertExtraWork>): Promise<ExtraWork | undefined> {
+    const [updated] = await db
+      .update(extraWork)
+      .set(updates)
+      .where(eq(extraWork.id, id))
+      .returning();
+    return updated;
+  }
+
 
 }
 

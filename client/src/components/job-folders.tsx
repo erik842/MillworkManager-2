@@ -103,6 +103,8 @@ export default function JobFolders() {
 
   // Extra Work state
   const [showNewExtraWork, setShowNewExtraWork] = useState(false);
+  const [showEditExtraWork, setShowEditExtraWork] = useState(false);
+  const [editingExtraWork, setEditingExtraWork] = useState<any>(null);
   const [newExtraWork, setNewExtraWork] = useState({
     description: "",
     hours: "",
@@ -195,6 +197,36 @@ export default function JobFolders() {
       toast({
         title: "Failed to Add Extra Work",
         description: "Could not add the extra work item. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update extra work mutation
+  const updateExtraWorkMutation = useMutation({
+    mutationFn: async (extraWorkData: any) => {
+      const response = await apiRequest("PUT", `/api/jobs/${selectedJob?.id}/extra-work/${extraWorkData.id}`, {
+        ...extraWorkData,
+        hours: extraWorkData.hours ? parseFloat(extraWorkData.hours) : null,
+        materialCost: extraWorkData.materialCost ? parseFloat(extraWorkData.materialCost) : null,
+        laborCost: extraWorkData.laborCost ? parseFloat(extraWorkData.laborCost) : null,
+        totalCost: extraWorkData.totalCost ? parseFloat(extraWorkData.totalCost) : null,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "extra-work"] });
+      setShowEditExtraWork(false);
+      setEditingExtraWork(null);
+      toast({
+        title: "Extra Work Updated",
+        description: "Extra work item has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Update Extra Work",
+        description: "Could not update the extra work item. Please try again.",
         variant: "destructive",
       });
     },
@@ -1530,14 +1562,30 @@ export default function JobFolders() {
                                   <p className="font-medium text-sm">{item.description}</p>
                                   <div className="flex items-center space-x-4 text-xs text-gray-600 mt-1">
                                     {item.hours && <span>Hours: {item.hours}</span>}
-                                    {item.materialCost && <span>Materials: ${parseFloat(item.materialCost).toFixed(2)}</span>}
-                                    {item.laborCost && <span>Labor: ${parseFloat(item.laborCost).toFixed(2)}</span>}
+                                    {item.materialCost && <span>Materials: ${parseFloat(item.materialCost || "0").toFixed(2)}</span>}
+                                    {item.laborCost && <span>Labor: ${parseFloat(item.laborCost || "0").toFixed(2)}</span>}
                                   </div>
                                   {item.notes && (
                                     <p className="text-xs text-gray-500 mt-1">{item.notes}</p>
                                   )}
                                 </div>
-                                <span className="font-medium text-sm">${parseFloat(item.totalCost || "0").toFixed(2)}</span>
+                                <div className="flex items-center space-x-2">
+                                  <span className="font-medium text-sm">
+                                    ${item.totalCost ? parseFloat(item.totalCost).toFixed(2) : 
+                                      (parseFloat(item.materialCost || "0") + parseFloat(item.laborCost || "0")).toFixed(2)}
+                                  </span>
+                                  <Button 
+                                    size="sm" 
+                                    variant="ghost" 
+                                    className="h-6 w-6 p-0 text-gray-400 hover:text-gray-600"
+                                    onClick={() => {
+                                      setEditingExtraWork(item);
+                                      setShowEditExtraWork(true);
+                                    }}
+                                  >
+                                    <Edit size={12} />
+                                  </Button>
+                                </div>
                               </div>
                             </div>
                           ))
@@ -2006,6 +2054,104 @@ export default function JobFolders() {
               </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Extra Work Dialog */}
+      <Dialog open={showEditExtraWork} onOpenChange={setShowEditExtraWork}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Extra Work</DialogTitle>
+          </DialogHeader>
+          {editingExtraWork && (
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="edit-extra-work-description">Description *</Label>
+                <Input
+                  id="edit-extra-work-description"
+                  value={editingExtraWork.description || ""}
+                  onChange={(e) => setEditingExtraWork(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="Description of extra work..."
+                  className="mt-1"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-extra-work-hours">Hours</Label>
+                  <Input
+                    id="edit-extra-work-hours"
+                    type="number"
+                    step="0.25"
+                    value={editingExtraWork.hours || ""}
+                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, hours: e.target.value }))}
+                    placeholder="0.00"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-extra-work-material">Material Cost</Label>
+                  <Input
+                    id="edit-extra-work-material"
+                    type="number"
+                    step="0.01"
+                    value={editingExtraWork.materialCost || ""}
+                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, materialCost: e.target.value }))}
+                    placeholder="0.00"
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="edit-extra-work-labor">Labor Cost</Label>
+                  <Input
+                    id="edit-extra-work-labor"
+                    type="number"
+                    step="0.01"
+                    value={editingExtraWork.laborCost || ""}
+                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, laborCost: e.target.value }))}
+                    placeholder="0.00"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="edit-extra-work-total">Total Cost</Label>
+                  <Input
+                    id="edit-extra-work-total"
+                    type="number"
+                    step="0.01"
+                    value={editingExtraWork.totalCost || ""}
+                    onChange={(e) => setEditingExtraWork(prev => ({ ...prev, totalCost: e.target.value }))}
+                    placeholder="0.00"
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="edit-extra-work-notes">Notes</Label>
+                <Textarea
+                  id="edit-extra-work-notes"
+                  value={editingExtraWork.notes || ""}
+                  onChange={(e) => setEditingExtraWork(prev => ({ ...prev, notes: e.target.value }))}
+                  placeholder="Additional notes..."
+                  className="mt-1"
+                  rows={3}
+                />
+              </div>
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button variant="outline" onClick={() => setShowEditExtraWork(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={() => updateExtraWorkMutation.mutate(editingExtraWork)}
+                  disabled={!editingExtraWork.description || updateExtraWorkMutation.isPending}
+                  className="bg-primary hover:bg-primary-dark"
+                >
+                  {updateExtraWorkMutation.isPending ? "Updating..." : "Update Extra Work"}
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
