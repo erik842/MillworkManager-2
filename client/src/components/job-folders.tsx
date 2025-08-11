@@ -126,6 +126,17 @@ export default function JobFolders() {
     notes: "",
   });
 
+  // Contact state
+  const [showNewContact, setShowNewContact] = useState(false);
+  const [newContact, setNewContact] = useState({
+    name: "",
+    role: "",
+    phone: "",
+    email: "",
+    company: "",
+    notes: "",
+  });
+
   // Create job communication mutation
   const createCommunicationMutation = useMutation({
     mutationFn: async (communication: { message: string; messageType: string; priority: string; authorId: string }) => {
@@ -226,6 +237,40 @@ export default function JobFolders() {
       toast({
         title: "Failed to Add Purchase",
         description: "Could not add the material purchase. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Create contact mutation
+  const createContactMutation = useMutation({
+    mutationFn: async (contactData: typeof newContact) => {
+      const response = await apiRequest("POST", `/api/jobs/${selectedJob?.id}/contacts`, {
+        ...contactData,
+        jobId: selectedJob?.id,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "contacts"] });
+      setNewContact({
+        name: "",
+        role: "",
+        phone: "",
+        email: "",
+        company: "",
+        notes: "",
+      });
+      setShowNewContact(false);
+      toast({
+        title: "Contact Added",
+        description: "New contact has been added successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Add Contact",
+        description: "Could not add the contact. Please try again.",
         variant: "destructive",
       });
     },
@@ -375,6 +420,33 @@ export default function JobFolders() {
     setEditingScheduleId(null);
     setNewScheduleEvent({ eventType: "", eventName: "", description: "", scheduledDate: "", priority: "medium" });
     setShowScheduleForm(false);
+  };
+
+  // Contact handlers
+  const handleCreateContact = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newContact.name || !newContact.role) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in contact name and role.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createContactMutation.mutate(newContact);
+  };
+
+  const handleCancelContactEdit = () => {
+    setNewContact({
+      name: "",
+      role: "",
+      phone: "",
+      email: "",
+      company: "",
+      notes: "",
+    });
+    setShowNewContact(false);
   };
 
   // Function to start editing a job
@@ -1209,7 +1281,11 @@ export default function JobFolders() {
               <TabsContent value="contacts" className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h4 className="font-semibold">Job Contacts</h4>
-                  <Button size="sm" className="bg-primary hover:bg-primary-dark">
+                  <Button 
+                    size="sm" 
+                    className="bg-primary hover:bg-primary-dark"
+                    onClick={() => setShowNewContact(true)}
+                  >
                     <Plus size={14} className="mr-1" />
                     Add Contact
                   </Button>
@@ -1248,6 +1324,123 @@ export default function JobFolders() {
                     ))
                   )}
                 </div>
+
+                {/* Contact form */}
+                {showNewContact && (
+                  <Card className="border-2 border-primary">
+                    <CardContent className="p-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <h4 className="font-semibold">Add New Contact</h4>
+                        <Button variant="ghost" size="sm" onClick={handleCancelContactEdit}>
+                          ✕
+                        </Button>
+                      </div>
+                      
+                      <form onSubmit={handleCreateContact} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="contactName">Name *</Label>
+                            <Input
+                              id="contactName"
+                              value={newContact.name}
+                              onChange={(e) => setNewContact({...newContact, name: e.target.value})}
+                              placeholder="Contact name"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="contactRole">Role *</Label>
+                            <Select 
+                              value={newContact.role} 
+                              onValueChange={(value) => setNewContact({...newContact, role: value})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select role" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="builder">Builder/Contractor</SelectItem>
+                                <SelectItem value="site_super">Site Superintendent</SelectItem>
+                                <SelectItem value="architect">Architect</SelectItem>
+                                <SelectItem value="designer">Designer</SelectItem>
+                                <SelectItem value="homeowner">Homeowner</SelectItem>
+                                <SelectItem value="project_manager">Project Manager</SelectItem>
+                                <SelectItem value="foreman">Foreman</SelectItem>
+                                <SelectItem value="inspector">Inspector</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="contactPhone">Phone</Label>
+                            <Input
+                              id="contactPhone"
+                              type="tel"
+                              value={newContact.phone}
+                              onChange={(e) => setNewContact({...newContact, phone: e.target.value})}
+                              placeholder="(555) 123-4567"
+                              className="mt-1"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="contactEmail">Email</Label>
+                            <Input
+                              id="contactEmail"
+                              type="email"
+                              value={newContact.email}
+                              onChange={(e) => setNewContact({...newContact, email: e.target.value})}
+                              placeholder="contact@company.com"
+                              className="mt-1"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="contactCompany">Company</Label>
+                          <Input
+                            id="contactCompany"
+                            value={newContact.company}
+                            onChange={(e) => setNewContact({...newContact, company: e.target.value})}
+                            placeholder="Company name"
+                            className="mt-1"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="contactNotes">Notes</Label>
+                          <Textarea
+                            id="contactNotes"
+                            value={newContact.notes}
+                            onChange={(e) => setNewContact({...newContact, notes: e.target.value})}
+                            placeholder="Additional notes about this contact"
+                            className="mt-1"
+                            rows={3}
+                          />
+                        </div>
+                        
+                        <div className="flex gap-2 pt-2">
+                          <Button 
+                            type="submit" 
+                            size="sm"
+                            disabled={createContactMutation.isPending}
+                          >
+                            {createContactMutation.isPending ? "Adding..." : "Add Contact"}
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm"
+                            onClick={handleCancelContactEdit}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    </CardContent>
+                  </Card>
+                )}
               </TabsContent>
 
               <TabsContent value="plans" className="space-y-4">

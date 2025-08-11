@@ -22,7 +22,8 @@ import {
   insertJobCommunicationSchema,
   insertJobScheduleSchema,
   insertExtraWorkSchema,
-  insertMaterialPurchaseSchema
+  insertMaterialPurchaseSchema,
+  insertJobContactSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -1076,6 +1077,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting job schedule event:", error);
       res.status(500).json({ error: "Failed to delete job schedule event" });
+    }
+  });
+
+  // Job contacts routes
+  app.get("/api/jobs/:jobId/contacts", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const contacts = await storage.getJobContacts(jobId);
+      res.json(contacts);
+    } catch (error) {
+      console.error("Error fetching job contacts:", error);
+      res.status(500).json({ error: "Failed to fetch job contacts" });
+    }
+  });
+
+  app.post("/api/jobs/:jobId/contacts", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const contactData = { ...req.body, jobId };
+      const contact = insertJobContactSchema.parse(contactData);
+      const created = await storage.createJobContact(contact);
+      res.status(201).json(created);
+    } catch (error) {
+      console.error("Error creating job contact:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid contact data", errors: error.errors });
+      } else {
+        res.status(500).json({ error: "Failed to create job contact" });
+      }
+    }
+  });
+
+  app.get("/api/jobs/:jobId/plans", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const plans = await storage.getJobPlans(jobId);
+      res.json(plans);
+    } catch (error) {
+      console.error("Error fetching job plans:", error);
+      res.status(500).json({ error: "Failed to fetch job plans" });
+    }
+  });
+
+  app.get("/api/jobs/:jobId/tasks", async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const tasks = await storage.getJobTasks(jobId);
+      res.json(tasks);
+    } catch (error) {
+      console.error("Error fetching job tasks:", error);
+      res.status(500).json({ error: "Failed to fetch job tasks" });
     }
   });
 

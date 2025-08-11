@@ -53,8 +53,14 @@ import {
   type InsertExtraWork,
   type MaterialPurchase,
   type InsertMaterialPurchase,
+  type JobContact,
+  type InsertJobContact,
+  type JobTask,
+  type InsertJobTask,
   users,
   jobPlans,
+  jobContacts,
+  jobTasks,
   employees,
   timeEntries,
   jobs,
@@ -122,6 +128,16 @@ export interface IStorage {
   // Material purchase methods
   getMaterialPurchases(jobId: string): Promise<MaterialPurchase[]>;
   createMaterialPurchase(purchase: InsertMaterialPurchase): Promise<MaterialPurchase>;
+  
+  // Job contact methods
+  getJobContacts(jobId: string): Promise<JobContact[]>;
+  createJobContact(contact: InsertJobContact): Promise<JobContact>;
+  
+  // Job plan methods
+  getJobPlans(jobId: string): Promise<JobPlan[]>;
+  
+  // Job task methods
+  getJobTasks(jobId: string): Promise<JobTask[]>;
 
   // Shop drawings methods
   getShopDrawings(): Promise<JobPlan[]>;
@@ -265,6 +281,9 @@ export class MemStorage implements IStorage {
   private jobCommunications: Map<string, JobCommunication>;
   private extraWork: Map<string, ExtraWork>;
   private materialPurchases: Map<string, MaterialPurchase>;
+  private jobContacts: Map<string, JobContact>;
+  private jobPlans: Map<string, JobPlan>;
+  private jobTasks: Map<string, JobTask>;
   private jobCounter: number;
 
   constructor() {
@@ -283,6 +302,9 @@ export class MemStorage implements IStorage {
     this.jobCommunications = new Map();
     this.extraWork = new Map();
     this.materialPurchases = new Map();
+    this.jobContacts = new Map();
+    this.jobPlans = new Map();
+    this.jobTasks = new Map();
     this.jobCounter = 1;
 
     // Initialize with some default employees
@@ -657,6 +679,42 @@ export class MemStorage implements IStorage {
     };
     this.materialPurchases.set(id, purchase);
     return purchase;
+  }
+
+  // Job contact methods
+  async getJobContacts(jobId: string): Promise<JobContact[]> {
+    return Array.from(this.jobContacts.values())
+      .filter(contact => contact.jobId === jobId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async createJobContact(insertContact: InsertJobContact): Promise<JobContact> {
+    const id = randomUUID();
+    const contact: JobContact = {
+      ...insertContact,
+      id,
+      phone: insertContact.phone ?? null,
+      email: insertContact.email ?? null,
+      company: insertContact.company ?? null,
+      notes: insertContact.notes ?? null,
+      createdAt: new Date(),
+    };
+    this.jobContacts.set(id, contact);
+    return contact;
+  }
+
+  // Job plan methods
+  async getJobPlans(jobId: string): Promise<JobPlan[]> {
+    return Array.from(this.jobPlans.values())
+      .filter(plan => plan.jobId === jobId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  // Job task methods  
+  async getJobTasks(jobId: string): Promise<JobTask[]> {
+    return Array.from(this.jobTasks.values())
+      .filter(task => task.jobId === jobId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   // Cutlist methods
