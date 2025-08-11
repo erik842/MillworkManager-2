@@ -29,14 +29,20 @@ type EmployeeFormData = z.infer<typeof employeeFormSchema>;
 export default function Employees() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+  const [showInactive, setShowInactive] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user } = useAuth() as { user: UserType | undefined };
 
-  const { data: employees = [], isLoading, error } = useQuery<Employee[]>({
+  const { data: allEmployees = [], isLoading, error } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
     enabled: user?.role === 'admin',
   });
+
+  // Filter employees based on active status
+  const employees = showInactive 
+    ? allEmployees 
+    : allEmployees.filter(emp => emp.isActive);
 
   const form = useForm<EmployeeFormData>({
     resolver: zodResolver(employeeFormSchema),
@@ -205,6 +211,17 @@ export default function Employees() {
           </div>
 
           <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={showInactive}
+                onCheckedChange={setShowInactive}
+                id="show-inactive"
+              />
+              <label htmlFor="show-inactive" className="text-sm font-medium">
+                Show inactive employees
+              </label>
+            </div>
+
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button>
@@ -335,9 +352,14 @@ export default function Employees() {
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <User className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No Employees Found</h3>
+              <h3 className="text-lg font-semibold mb-2">
+                {showInactive ? "No Employees Found" : "No Active Employees"}
+              </h3>
               <p className="text-muted-foreground text-center mb-4">
-                Get started by adding your first employee to the system.
+                {showInactive 
+                  ? "Get started by adding your first employee to the system."
+                  : "Toggle 'Show inactive employees' to view deactivated team members, or add a new employee."
+                }
               </p>
               <Button onClick={() => setIsDialogOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
@@ -360,7 +382,7 @@ export default function Employees() {
                         <p className="text-sm text-muted-foreground">@{employee.username}</p>
                       </div>
                     </div>
-                    <Badge variant={employee.isActive ? "default" : "secondary"}>
+                    <Badge variant={employee.isActive ? "default" : "destructive"}>
                       {employee.isActive ? "Active" : "Inactive"}
                     </Badge>
                   </div>
@@ -411,14 +433,14 @@ export default function Employees() {
         )}
 
         {/* Statistics */}
-        {employees.length > 0 && (
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+        {allEmployees.length > 0 && (
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">Total Employees</p>
-                    <p className="text-2xl font-bold">{employees.length}</p>
+                    <p className="text-2xl font-bold">{allEmployees.length}</p>
                   </div>
                   <User className="h-8 w-8 text-muted-foreground" />
                 </div>
@@ -431,7 +453,7 @@ export default function Employees() {
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">Active Employees</p>
                     <p className="text-2xl font-bold text-green-600">
-                      {employees.filter(e => e.isActive).length}
+                      {allEmployees.filter(e => e.isActive).length}
                     </p>
                   </div>
                   <Badge className="bg-green-100 text-green-700">Active</Badge>
@@ -445,7 +467,7 @@ export default function Employees() {
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">Inactive Employees</p>
                     <p className="text-2xl font-bold text-red-600">
-                      {employees.filter(e => !e.isActive).length}
+                      {allEmployees.filter(e => !e.isActive).length}
                     </p>
                   </div>
                   <Badge variant="secondary">Inactive</Badge>
