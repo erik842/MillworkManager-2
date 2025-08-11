@@ -1017,13 +1017,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/jobs/:jobId/schedule", async (req, res) => {
     try {
       const { jobId } = req.params;
-      const result = insertJobScheduleSchema.safeParse({
+      
+      // Convert date strings to Date objects before validation
+      const scheduleData = {
         ...req.body,
-        jobId
-      });
+        jobId,
+        scheduledDate: req.body.scheduledDate ? new Date(req.body.scheduledDate) : null,
+        actualDate: req.body.actualDate ? new Date(req.body.actualDate) : null,
+      };
+      
+      const result = insertJobScheduleSchema.safeParse(scheduleData);
 
       if (!result.success) {
-        return res.status(400).json({ error: result.error });
+        console.error("Schedule validation error:", result.error.errors);
+        return res.status(400).json({ error: result.error.errors });
       }
 
       const scheduleEvent = await storage.createJobScheduleEvent(result.data);

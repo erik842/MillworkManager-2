@@ -326,10 +326,10 @@ export default function JobFolders() {
   // Schedule event handlers
   const handleCreateScheduleEvent = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newScheduleEvent.eventName || !newScheduleEvent.eventType || !newScheduleEvent.scheduledDate) {
+    if (!newScheduleEvent.eventName || !newScheduleEvent.eventType) {
       toast({
         title: "Missing Information",
-        description: "Please fill in all required fields.",
+        description: "Please fill in event name and type.",
         variant: "destructive",
       });
       return;
