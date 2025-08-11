@@ -85,7 +85,8 @@ import {
   rewardRedemptions,
   extraWork,
   materialPurchases,
-  leaderboards
+  leaderboards,
+  jobSchedule
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
@@ -2067,6 +2068,40 @@ export class DatabaseStorage implements IStorage {
     // For now, return empty array - will implement calculation logic later
     return [];
   }
+
+  // Job contact methods
+  async getJobContacts(jobId: string): Promise<JobContact[]> {
+    return await db
+      .select()
+      .from(jobContacts)
+      .where(eq(jobContacts.jobId, jobId));
+  }
+
+  async createJobContact(insertContact: InsertJobContact): Promise<JobContact> {
+    const [contact] = await db
+      .insert(jobContacts)
+      .values(insertContact)
+      .returning();
+    return contact;
+  }
+
+  // Job plan methods
+  async getJobPlans(jobId: string): Promise<JobPlan[]> {
+    return await db
+      .select()
+      .from(jobPlans)
+      .where(eq(jobPlans.jobId, jobId));
+  }
+
+  // Job task methods
+  async getJobTasks(jobId: string): Promise<JobTask[]> {
+    return await db
+      .select()
+      .from(jobTasks)
+      .where(eq(jobTasks.jobId, jobId));
+  }
+
+
 }
 
 export const storage = new DatabaseStorage();
