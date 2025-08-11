@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogOut, User } from "lucide-react";
 import { Link } from "wouter";
 import type { User as UserType } from "@shared/schema";
+import { Notifications } from "@/components/notifications";
 
 export default function Home() {
   const { user } = useAuth() as { user: UserType | undefined };
@@ -55,6 +56,7 @@ export default function Home() {
           </div>
           
           <div className="flex items-center space-x-2">
+            {user?.id && <Notifications employeeId={user.id} />}
             <Button variant="ghost" size="sm">
               <User className="h-4 w-4 mr-2" />
               Profile

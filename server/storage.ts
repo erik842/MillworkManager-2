@@ -57,6 +57,8 @@ import {
   type InsertJobContact,
   type JobTask,
   type InsertJobTask,
+  type Notification,
+  type InsertNotification,
   users,
   jobPlans,
   jobContacts,
@@ -85,12 +87,13 @@ import {
   rewardRedemptions,
   extraWork,
   materialPurchases,
-  leaderboards
+  leaderboards,
+  notifications
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
 import { db } from './db';
-import { eq } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 
 export interface IStorage {
   // User methods (for authentication)
@@ -208,6 +211,11 @@ export interface IStorage {
   updateJobCommunication(id: string, communication: Partial<JobCommunication>): Promise<JobCommunication | undefined>;
   deleteJobCommunication(id: string): Promise<boolean>;
   markCommunicationAsRead(id: string, employeeId: string): Promise<JobCommunication | undefined>;
+  
+  // Notification methods
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getEmployeeNotifications(employeeId: string): Promise<Notification[]>;
+  markNotificationRead(id: string): Promise<void>;
 
   // Job schedule methods
   getJobSchedule(jobId: string): Promise<JobSchedule[]>;
@@ -2138,6 +2146,29 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  // Notification methods
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db
+      .insert(notifications)
+      .values(notification)
+      .returning();
+    return newNotification;
+  }
+
+  async getEmployeeNotifications(employeeId: string): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.employeeId, employeeId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async markNotificationRead(id: string): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, id));
+  }
 
 }
 

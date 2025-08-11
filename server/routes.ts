@@ -995,6 +995,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Job communication routes
+  // Employee notifications routes
+  app.get("/api/notifications/:employeeId", async (req, res) => {
+    try {
+      const { employeeId } = req.params;
+      const notifications = await storage.getEmployeeNotifications(employeeId);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  app.patch("/api/notifications/:id/read", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.markNotificationRead(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ error: "Failed to mark notification as read" });
+    }
+  });
+
   app.get("/api/jobs/:jobId/communications", async (req, res) => {
     try {
       const { jobId } = req.params;
@@ -1187,6 +1210,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       const task = insertJobTaskSchema.parse(taskData);
       const newTask = await storage.createJobTask(task);
+      
+      // Create notification if task is assigned to a specific employee
+      if (newTask.assignedTo && newTask.assignedTo !== "other") {
+        await storage.createNotification({
+          employeeId: newTask.assignedTo,
+          title: "New Task Assignment",
+          message: `You have been assigned to task: ${newTask.taskName}`,
+          type: "task_assignment",
+          relatedId: newTask.id,
+          relatedType: "task",
+          read: false,
+        });
+      }
+      
       res.status(201).json(newTask);
     } catch (error) {
       console.error("Error creating job task:", error);

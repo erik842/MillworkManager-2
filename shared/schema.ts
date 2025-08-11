@@ -259,6 +259,19 @@ export const timesheetExports = pgTable("timesheet_exports", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Notifications for employee task assignments and updates
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  employeeId: varchar("employee_id").references(() => employees.id),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type").notNull().default("task_assignment"), // task_assignment, job_update, system_alert
+  relatedId: varchar("related_id"), // ID of related entity (task, job, etc.)
+  relatedType: text("related_type"), // task, job, schedule, etc.
+  read: boolean("read").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Insert schemas
 export const insertEmployeeSchema = createInsertSchema(employees).omit({
   id: true,
@@ -366,6 +379,11 @@ export const insertTimesheetExportSchema = createInsertSchema(timesheetExports).
   exportDate: true,
 });
 
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Job Communication Table for internal team collaboration  
 export const jobCommunications = pgTable("job_communications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -436,6 +454,9 @@ export type InsertTimesheetExport = z.infer<typeof insertTimesheetExportSchema>;
 
 export type JobCommunication = typeof jobCommunications.$inferSelect;
 export type InsertJobCommunication = z.infer<typeof insertJobCommunicationSchema>;
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 
 // User and authentication types
 export const upsertUserSchema = createInsertSchema(users).omit({
