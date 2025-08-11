@@ -496,12 +496,17 @@ export default function JobFolders() {
     if (!newMessage.trim() || !selectedJob) return;
     
     // Find the employee record that matches the current authenticated user
-    // For now, we'll use the admin user as Erik Ward (the authenticated user)
+    console.log('Looking for employee matching user:', user);
+    console.log('Available employees:', employees.map(emp => ({ id: emp.id, name: emp.name, username: emp.username })));
+    
     const currentUserEmployee = employees.find(emp => 
       emp.name.toLowerCase().includes('erik') || 
+      emp.username.toLowerCase().includes('erik') ||
       user?.firstName?.toLowerCase().includes('erik') ||
       user?.email?.includes('erik')
     );
+    
+    console.log('Found matching employee:', currentUserEmployee);
     
     // Fallback: if we can't match by name/email, use the first employee for the admin user
     const authorId = currentUserEmployee?.id || (user?.role === 'admin' ? employees[0]?.id : null);
