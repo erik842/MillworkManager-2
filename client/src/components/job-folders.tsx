@@ -532,15 +532,6 @@ export default function JobFolders() {
     mutationFn: async ({ id, ...event }: any) => {
       // Remove fields that shouldn't be updated (id, createdAt are managed by the database)
       const { createdAt, ...updateData } = event;
-      
-      // Convert date strings to Date objects for proper validation
-      if (updateData.scheduledDate) {
-        updateData.scheduledDate = new Date(updateData.scheduledDate);
-      }
-      if (updateData.actualDate) {
-        updateData.actualDate = new Date(updateData.actualDate);
-      }
-      
       const response = await apiRequest("PUT", `/api/schedule/${id}`, updateData);
       return response.json();
     },

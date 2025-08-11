@@ -1187,7 +1187,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       console.log("Updating schedule event:", id, "with data:", req.body);
       
-      const result = insertJobScheduleSchema.partial().safeParse(req.body);
+      // Transform the data to match expected format (same as create route)
+      const scheduleData = {
+        ...req.body,
+        scheduledDate: req.body.scheduledDate ? new Date(req.body.scheduledDate) : null,
+        actualDate: req.body.actualDate ? new Date(req.body.actualDate) : null,
+      };
+      
+      const result = insertJobScheduleSchema.partial().safeParse(scheduleData);
 
       if (!result.success) {
         console.error("Validation error:", result.error.issues);
