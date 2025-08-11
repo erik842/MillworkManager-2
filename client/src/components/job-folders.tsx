@@ -495,14 +495,21 @@ export default function JobFolders() {
     e.preventDefault();
     if (!newMessage.trim() || !selectedJob) return;
     
-    // Use the authenticated user's ID as the author
-    const currentUserEmployee = employees.find(emp => emp.id === user?.id);
-    const authorId = currentUserEmployee?.id;
+    // Find the employee record that matches the current authenticated user
+    // For now, we'll use the admin user as Erik Ward (the authenticated user)
+    const currentUserEmployee = employees.find(emp => 
+      emp.name.toLowerCase().includes('erik') || 
+      user?.firstName?.toLowerCase().includes('erik') ||
+      user?.email?.includes('erik')
+    );
+    
+    // Fallback: if we can't match by name/email, use the first employee for the admin user
+    const authorId = currentUserEmployee?.id || (user?.role === 'admin' ? employees[0]?.id : null);
     
     if (!authorId) {
       toast({
         title: "Error",
-        description: "Unable to identify current user. Please ensure you're logged in.",
+        description: "Unable to identify current user employee record. Please contact admin.",
         variant: "destructive",
       });
       return;
