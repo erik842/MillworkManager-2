@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -246,6 +247,17 @@ export default function Shop() {
 
   return (
     <div className="space-y-6">
+      {/* Header with Home Button */}
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold">Shop Management</h1>
+        <Link href="/">
+          <Button variant="ghost" size="sm">
+            <Home className="h-4 w-4 mr-2" />
+            Home
+          </Button>
+        </Link>
+      </div>
+
       {/* Shop Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
