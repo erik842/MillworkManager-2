@@ -39,10 +39,11 @@ export default function Employees() {
     enabled: user?.role === 'admin',
   });
 
-  // Filter employees based on active status
-  const employees = showInactive 
+  // Filter employees based on active status and sort alphabetically
+  const employees = (showInactive 
     ? allEmployees 
-    : allEmployees.filter(emp => emp.isActive);
+    : allEmployees.filter(emp => emp.isActive))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const form = useForm<EmployeeFormData>({
     resolver: zodResolver(employeeFormSchema),
