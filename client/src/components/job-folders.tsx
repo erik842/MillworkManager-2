@@ -780,6 +780,8 @@ export default function JobFolders() {
     mutationFn: async (job: any) => {
       const jobData = {
         ...job,
+        // Use job address as name if no homeowner name is provided
+        name: job.name || job.jobAddress || null,
         client: job.builder, // Use builder as client
         budget: job.budget ? parseFloat(job.budget) : null,
         dueDate: job.dueDate || null,
@@ -1033,7 +1035,7 @@ export default function JobFolders() {
               <CardContent className="p-6">
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{job.name}</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">{job.name || job.jobAddress || 'Untitled Job'}</h3>
                     <p className="text-sm text-gray-600">Job #{job.jobNumber}</p>
                   </div>
                   <Badge className={`${getStatusColor(job.status)} text-white`}>
