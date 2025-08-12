@@ -703,80 +703,150 @@ export default function Shop() {
             </Dialog>
           </div>
 
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Material</TableHead>
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Needed By</TableHead>
-                    <TableHead>Requested By</TableHead>
-                    <TableHead>Notes</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {requests.length === 0 ? (
+          {/* Desktop Table View */}
+          <div className="hidden lg:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={8} className="text-center text-gray-500 py-8">
-                        No material requests
-                      </TableCell>
+                      <TableHead>Material</TableHead>
+                      <TableHead>Quantity</TableHead>
+                      <TableHead>Priority</TableHead>
+                      <TableHead>Needed By</TableHead>
+                      <TableHead>Requested By</TableHead>
+                      <TableHead>Notes</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
-                  ) : (
-                    requests.map((request) => (
-                      <TableRow key={request.id}>
-                        <TableCell className="font-medium">
-                          {request.materialName || "Unknown Material"}
-                        </TableCell>
-                        <TableCell>{request.quantityNeeded}</TableCell>
-                        <TableCell>
-                          <Badge className={`${getPriorityColor(request.priority)} text-white capitalize`}>
-                            {request.priority}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {request.neededBy ? new Date(request.neededBy).toLocaleDateString() : "Not set"}
-                        </TableCell>
-                        <TableCell>{getEmployeeName(request.requestedBy)}</TableCell>
-                        <TableCell>
-                          {request.notes ? (
-                            <div className="text-sm text-gray-600 max-w-[200px] truncate" title={request.notes}>
-                              {request.notes}
-                            </div>
-                          ) : (
-                            <span className="text-gray-400">No notes</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Badge className={`${getStatusColor(request.status)} text-white capitalize`}>
-                            {request.status.replace('_', ' ')}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Select
-                            value={request.status}
-                            onValueChange={(status) => updateRequestMutation.mutate({ id: request.id, status })}
-                          >
-                            <SelectTrigger className="w-[120px]">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="ordered">Ordered</SelectItem>
-                              <SelectItem value="received">Received</SelectItem>
-                            </SelectContent>
-                          </Select>
+                  </TableHeader>
+                  <TableBody>
+                    {requests.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center text-gray-500 py-8">
+                          No material requests
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                    ) : (
+                      requests.map((request) => (
+                        <TableRow key={request.id}>
+                          <TableCell className="font-medium">
+                            {request.materialName || "Unknown Material"}
+                          </TableCell>
+                          <TableCell>{request.quantityNeeded}</TableCell>
+                          <TableCell>
+                            <Badge className={`${getPriorityColor(request.priority)} text-white capitalize`}>
+                              {request.priority}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {request.neededBy ? new Date(request.neededBy).toLocaleDateString() : "Not set"}
+                          </TableCell>
+                          <TableCell>{getEmployeeName(request.requestedBy)}</TableCell>
+                          <TableCell>
+                            {request.notes ? (
+                              <div className="text-sm text-gray-600 max-w-[200px] truncate" title={request.notes}>
+                                {request.notes}
+                              </div>
+                            ) : (
+                              <span className="text-gray-400">No notes</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={`${getStatusColor(request.status)} text-white capitalize`}>
+                              {request.status.replace('_', ' ')}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Select
+                              value={request.status}
+                              onValueChange={(status) => updateRequestMutation.mutate({ id: request.id, status })}
+                            >
+                              <SelectTrigger className="w-[120px]">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="ordered">Ordered</SelectItem>
+                                <SelectItem value="received">Received</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="lg:hidden space-y-4">
+            {requests.length === 0 ? (
+              <Card>
+                <CardContent className="p-6 text-center text-gray-500">
+                  No material requests
+                </CardContent>
+              </Card>
+            ) : (
+              requests.map((request) => (
+                <Card key={request.id}>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <h4 className="font-medium text-lg">{request.materialName || "Unknown Material"}</h4>
+                        <p className="text-sm text-gray-600">Qty: {request.quantityNeeded}</p>
+                      </div>
+                      <div className="flex flex-col items-end space-y-2">
+                        <Badge className={`${getPriorityColor(request.priority)} text-white capitalize`}>
+                          {request.priority}
+                        </Badge>
+                        <Badge className={`${getStatusColor(request.status)} text-white capitalize`}>
+                          {request.status.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 gap-2 text-sm">
+                      <div>
+                        <span className="font-medium">Needed By: </span>
+                        <span className="text-gray-600">
+                          {request.neededBy ? new Date(request.neededBy).toLocaleDateString() : "Not set"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="font-medium">Requested By: </span>
+                        <span className="text-gray-600">{getEmployeeName(request.requestedBy)}</span>
+                      </div>
+                      {request.notes && (
+                        <div>
+                          <span className="font-medium">Notes: </span>
+                          <span className="text-gray-600">{request.notes}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="pt-2 border-t">
+                      <Select
+                        value={request.status}
+                        onValueChange={(status) => updateRequestMutation.mutate({ id: request.id, status })}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Update Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pending">Pending</SelectItem>
+                          <SelectItem value="ordered">Ordered</SelectItem>
+                          <SelectItem value="received">Received</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
         </TabsContent>
 
         <TabsContent value="schedule" className="space-y-4">
