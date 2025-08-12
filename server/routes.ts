@@ -1785,13 +1785,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/shop/material-requests", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.user as any)?.claims?.sub || (req.session as any)?.userId;
+      
+      // Find the employee record for this user
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(400).json({ message: "User not found" });
+      }
+      
+      // Find employee by name match - this assumes the user's first/last name matches the employee name
+      const employees = await storage.getEmployees();
+      const userFullName = `${user.firstName || ""} ${user.lastName || ""}`.trim();
+      const matchingEmployee = employees.find(emp => 
+        emp.name.toLowerCase() === userFullName.toLowerCase() ||
+        emp.username.toLowerCase() === user.email?.split('@')[0]?.toLowerCase()
+      );
+      
+      if (!matchingEmployee) {
+        return res.status(400).json({ 
+          message: "No employee record found for this user. Please contact an administrator to set up your employee profile." 
+        });
+      }
+      
       // Clean up the data to handle optional fields and date conversion
       const requestData = { 
         materialName: req.body.materialName,
         quantityNeeded: req.body.quantityNeeded,
         priority: req.body.priority || "normal",
         neededBy: req.body.neededBy ? new Date(req.body.neededBy) : null,
-        requestedBy: userId,
+        requestedBy: matchingEmployee.id,
         notes: req.body.notes || null,
         jobId: req.body.jobId || null,
         materialId: null // We're using free text materialName, so materialId is null
