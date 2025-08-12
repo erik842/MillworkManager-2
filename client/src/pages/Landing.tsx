@@ -5,23 +5,23 @@ import { Hammer, Clock, Users, FileText, ShoppingCart, Wrench } from "lucide-rea
 export default function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto px-4 py-16">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <div className="flex items-center justify-center mb-6">
-            <Hammer className="h-12 w-12 text-blue-600 mr-3" />
-            <h1 className="text-5xl font-bold text-gray-900 dark:text-white">
+      <div className="container mx-auto px-3 sm:px-4 py-8 sm:py-16">
+        {/* Mobile-Optimized Header */}
+        <div className="text-center mb-8 sm:mb-16">
+          <div className="flex flex-col sm:flex-row items-center justify-center mb-4 sm:mb-6">
+            <Hammer className="h-8 sm:h-12 w-8 sm:w-12 text-blue-600 mb-2 sm:mb-0 sm:mr-3" />
+            <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-gray-900 dark:text-white">
               Ward Millwork Manager
             </h1>
           </div>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-lg lg:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto px-2">
             The complete interior millwork management solution for your team. 
             Track time, manage projects, optimize shop operations, and generate precise cutlists.
           </p>
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             <Button 
               size="lg" 
-              className="px-8 py-3 text-lg"
+              className="w-full sm:w-auto px-8 py-4 text-base sm:text-lg"
               onClick={() => window.location.href = '/api/login'}
             >
               Sign In to Get Started
@@ -29,8 +29,8 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* Features Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+        {/* Mobile-First Features Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 mb-8 sm:mb-16">
           <Card className="text-center">
             <CardHeader>
               <Clock className="h-8 w-8 text-blue-600 mx-auto mb-2" />
@@ -92,19 +92,20 @@ export default function Landing() {
           </Card>
         </div>
 
-        {/* Call to Action */}
-        <div className="text-center">
+        {/* Mobile-Optimized Call to Action */}
+        <div className="text-center px-2">
           <Card className="max-w-2xl mx-auto">
-            <CardContent className="pt-6">
-              <h2 className="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">
+            <CardContent className="p-4 sm:pt-6">
+              <h2 className="text-xl sm:text-2xl font-semibold mb-3 sm:mb-4 text-gray-900 dark:text-white">
                 Team Access Only
               </h2>
-              <p className="text-gray-600 dark:text-gray-300 mb-6">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 mb-4 sm:mb-6">
                 This Ward Millwork Manager system is for authorized team members only. 
                 Sign in to access your project management tools and workflow systems.
               </p>
               <Button 
                 size="lg" 
+                className="w-full sm:w-auto py-3 text-base"
                 onClick={() => window.location.href = '/api/login'}
               >
                 Team Member Sign In

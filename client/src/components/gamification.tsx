@@ -269,24 +269,24 @@ export default function GamificationSystem() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">Milestone Rewards</h1>
-        <p className="text-gray-600">Track progress, earn points, and unlock rewards</p>
+    <div className="p-3 sm:p-6">
+      <div className="mb-6 sm:mb-8 text-center sm:text-left">
+        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">Milestone Rewards</h1>
+        <p className="text-sm sm:text-base text-gray-600">Track progress, earn points, and unlock rewards</p>
       </div>
 
       <Tabs defaultValue="dashboard" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-          <TabsTrigger value="milestones">Milestones</TabsTrigger>
-          <TabsTrigger value="achievements">Achievements</TabsTrigger>
-          <TabsTrigger value="rewards">Rewards</TabsTrigger>
-          <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
+        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-5 sm:h-10 sm:p-1">
+          <TabsTrigger value="dashboard" className="flex-1 min-w-[75px] text-xs sm:text-sm">Dashboard</TabsTrigger>
+          <TabsTrigger value="milestones" className="flex-1 min-w-[75px] text-xs sm:text-sm">Milestones</TabsTrigger>
+          <TabsTrigger value="achievements" className="flex-1 min-w-[80px] text-xs sm:text-sm">Achievements</TabsTrigger>
+          <TabsTrigger value="rewards" className="flex-1 min-w-[70px] text-xs sm:text-sm">Rewards</TabsTrigger>
+          <TabsTrigger value="leaderboard" className="flex-1 min-w-[85px] text-xs sm:text-sm">Leaderboard</TabsTrigger>
         </TabsList>
 
         <TabsContent value="dashboard" className="space-y-6">
           {/* Employee Stats Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Total Points</CardTitle>

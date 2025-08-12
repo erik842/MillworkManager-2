@@ -540,12 +540,12 @@ export default function Cutlists() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header with Home Button */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">{t("cutlistManagement", displayLang)}</h1>
+    <div className="px-3 sm:px-4 py-4 space-y-6">
+      {/* Mobile-Optimized Header with Home Button */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-3 sm:space-y-0">
+        <h1 className="text-xl sm:text-2xl font-bold text-center sm:text-left">{t("cutlistManagement", displayLang)}</h1>
         <Link href="/">
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" className="w-full sm:w-auto py-3 sm:py-2">
             <Home className="h-4 w-4 mr-2" />
             {t("home", displayLang)}
           </Button>
@@ -1840,9 +1840,9 @@ export default function Cutlists() {
           </DialogHeader>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="select">Select Type</TabsTrigger>
-              <TabsTrigger value="configure" disabled={!selectedGenerator}>Configure & Generate</TabsTrigger>
+            <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-2 sm:h-10 sm:p-1">
+              <TabsTrigger value="select" className="flex-1 min-w-[100px] text-xs sm:text-sm">Select Type</TabsTrigger>
+              <TabsTrigger value="configure" disabled={!selectedGenerator} className="flex-1 min-w-[140px] text-xs sm:text-sm">Configure & Generate</TabsTrigger>
             </TabsList>
 
             <TabsContent value="select" className="space-y-4">

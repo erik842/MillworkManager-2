@@ -246,20 +246,20 @@ export default function Shop() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header with Home Button */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Shop Management</h1>
+    <div className="px-3 sm:px-4 py-4 space-y-6">
+      {/* Mobile-Optimized Header with Home Button */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-3 sm:space-y-0">
+        <h1 className="text-xl sm:text-2xl font-bold text-center sm:text-left">Shop Management</h1>
         <Link href="/">
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" className="w-full sm:w-auto py-3 sm:py-2">
             <Home className="h-4 w-4 mr-2" />
             Home
           </Button>
         </Link>
       </div>
 
-      {/* Shop Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* Mobile-First Shop Overview Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center space-x-3">
@@ -318,12 +318,12 @@ export default function Shop() {
       </div>
 
       <Tabs defaultValue="materials" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="materials">Materials & Inventory</TabsTrigger>
-          <TabsTrigger value="requests">Material Requests</TabsTrigger>
-          <TabsTrigger value="schedule">Shop Schedule</TabsTrigger>
-          <TabsTrigger value="drawings">Shop Drawings</TabsTrigger>
-          <TabsTrigger value="cutlists">Cabinetry Cutlists</TabsTrigger>
+        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-5 sm:h-10 sm:p-1">
+          <TabsTrigger value="materials" className="flex-1 min-w-[85px] text-xs sm:text-sm">Materials</TabsTrigger>
+          <TabsTrigger value="requests" className="flex-1 min-w-[85px] text-xs sm:text-sm">Requests</TabsTrigger>
+          <TabsTrigger value="schedule" className="flex-1 min-w-[85px] text-xs sm:text-sm">Schedule</TabsTrigger>
+          <TabsTrigger value="drawings" className="flex-1 min-w-[85px] text-xs sm:text-sm">Drawings</TabsTrigger>
+          <TabsTrigger value="cutlists" className="flex-1 min-w-[85px] text-xs sm:text-sm">Cabinetry</TabsTrigger>
         </TabsList>
 
         <TabsContent value="materials" className="space-y-4">

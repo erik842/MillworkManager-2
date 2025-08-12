@@ -197,16 +197,17 @@ export function WorkflowRecommendations({ className }: WorkflowRecommendationsPr
 
   return (
     <div className={`space-y-6 ${className}`}>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Workflow Recommendations</h1>
-          <p className="text-gray-600 mt-1">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
+        <div className="text-center sm:text-left">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">Workflow Recommendations</h1>
+          <p className="text-sm sm:text-base text-gray-600 mt-1">
             AI-powered insights to optimize your millwork processes
           </p>
         </div>
         <Button 
           onClick={() => createSampleRecommendationMutation.mutate()}
           disabled={createSampleRecommendationMutation.isPending}
+          className="w-full sm:w-auto py-3 sm:py-2"
         >
           <Lightbulb className="h-4 w-4 mr-2" />
           Generate Sample
@@ -214,22 +215,24 @@ export function WorkflowRecommendations({ className }: WorkflowRecommendationsPr
       </div>
 
       <Tabs defaultValue="recommendations" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="recommendations" className="flex items-center gap-2">
-            <Lightbulb className="h-4 w-4" />
-            Recommendations
+        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-4 sm:h-10 sm:p-1">
+          <TabsTrigger value="recommendations" className="flex-1 min-w-[100px] flex items-center justify-center gap-1 text-xs sm:text-sm">
+            <Lightbulb className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">Recommendations</span>
+            <span className="sm:hidden">Recs</span>
           </TabsTrigger>
-          <TabsTrigger value="patterns" className="flex items-center gap-2">
-            <BarChart3 className="h-4 w-4" />
+          <TabsTrigger value="patterns" className="flex-1 min-w-[80px] flex items-center justify-center gap-1 text-xs sm:text-sm">
+            <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
             Patterns
           </TabsTrigger>
-          <TabsTrigger value="metrics" className="flex items-center gap-2">
-            <Target className="h-4 w-4" />
+          <TabsTrigger value="metrics" className="flex-1 min-w-[75px] flex items-center justify-center gap-1 text-xs sm:text-sm">
+            <Target className="h-3 w-3 sm:h-4 sm:w-4" />
             Metrics
           </TabsTrigger>
-          <TabsTrigger value="optimizations" className="flex items-center gap-2">
-            <Zap className="h-4 w-4" />
-            Optimizations
+          <TabsTrigger value="optimizations" className="flex-1 min-w-[90px] flex items-center justify-center gap-1 text-xs sm:text-sm">
+            <Zap className="h-3 w-3 sm:h-4 sm:w-4" />
+            <span className="hidden sm:inline">Optimizations</span>
+            <span className="sm:hidden">Opts</span>
           </TabsTrigger>
         </TabsList>
 

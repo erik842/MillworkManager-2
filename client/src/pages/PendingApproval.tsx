@@ -33,8 +33,8 @@ export default function PendingApproval({ user }: PendingApprovalProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4">
-      <Card className="max-w-md w-full">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-3 sm:p-4">
+      <Card className="max-w-md w-full mx-2 sm:mx-0">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <Avatar className="h-16 w-16">
@@ -79,7 +79,7 @@ export default function PendingApproval({ user }: PendingApprovalProps) {
           <div className="space-y-3">
             <Button 
               variant="outline" 
-              className="w-full"
+              className="w-full py-3 text-base"
               onClick={() => window.location.reload()}
             >
               Check Status
@@ -87,7 +87,7 @@ export default function PendingApproval({ user }: PendingApprovalProps) {
             
             <Button 
               variant="ghost" 
-              className="w-full"
+              className="w-full py-3 text-base"
               onClick={() => window.location.href = '/api/logout'}
             >
               <LogOut className="h-4 w-4 mr-2" />
