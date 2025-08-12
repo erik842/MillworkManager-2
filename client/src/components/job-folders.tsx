@@ -1292,14 +1292,14 @@ export default function JobFolders() {
             </DialogHeader>
 
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="grid w-full grid-cols-7">
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="schedule">Schedule</TabsTrigger>
-                <TabsTrigger value="contacts">Contacts</TabsTrigger>
-                <TabsTrigger value="plans">Plans</TabsTrigger>
-                <TabsTrigger value="costs">Costs</TabsTrigger>
-                <TabsTrigger value="tasks">Tasks</TabsTrigger>
-                <TabsTrigger value="communication">Communication</TabsTrigger>
+              <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-7 sm:h-10 sm:p-1">
+                <TabsTrigger value="overview" className="flex-1 min-w-[80px] text-xs sm:text-sm">Overview</TabsTrigger>
+                <TabsTrigger value="schedule" className="flex-1 min-w-[80px] text-xs sm:text-sm">Schedule</TabsTrigger>
+                <TabsTrigger value="contacts" className="flex-1 min-w-[80px] text-xs sm:text-sm">Contacts</TabsTrigger>
+                <TabsTrigger value="plans" className="flex-1 min-w-[70px] text-xs sm:text-sm">Plans</TabsTrigger>
+                <TabsTrigger value="costs" className="flex-1 min-w-[70px] text-xs sm:text-sm">Costs</TabsTrigger>
+                <TabsTrigger value="tasks" className="flex-1 min-w-[70px] text-xs sm:text-sm">Tasks</TabsTrigger>
+                <TabsTrigger value="communication" className="flex-1 min-w-[100px] text-xs sm:text-sm">Communication</TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="space-y-4">
