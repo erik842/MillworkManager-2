@@ -1081,65 +1081,141 @@ export default function Shop() {
             </Dialog>
           </div>
 
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Task</TableHead>
-                    <TableHead>Assigned To</TableHead>
-                    <TableHead>Scheduled Date</TableHead>
-                    <TableHead>Est. Hours</TableHead>
-                    <TableHead>Actual Hours</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {schedule.length === 0 ? (
+          {/* Desktop Table View */}
+          <div className="hidden lg:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center text-gray-500 py-8">
-                        No scheduled tasks
-                      </TableCell>
+                      <TableHead>Task</TableHead>
+                      <TableHead>Assigned To</TableHead>
+                      <TableHead>Scheduled Date</TableHead>
+                      <TableHead>Est. Hours</TableHead>
+                      <TableHead>Actual Hours</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
-                  ) : (
-                    schedule.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-medium">{item.taskDescription}</TableCell>
-                        <TableCell>{getEmployeeName(item.assignedTo || "")}</TableCell>
-                        <TableCell>{new Date(item.scheduledDate).toLocaleDateString()}</TableCell>
-                        <TableCell>{item.estimatedHours || "Not set"}</TableCell>
-                        <TableCell>{item.actualHours || "-"}</TableCell>
-                        <TableCell>
-                          <Badge className={`${getStatusColor(item.status)} text-white capitalize`}>
-                            {item.status.replace('_', ' ')}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Select
-                            value={item.status}
-                            onValueChange={(status) => {
-                              // TODO: Implement schedule update mutation
-                              toast({ title: "Update Status", description: `Status changed to ${status}` });
-                            }}
-                          >
-                            <SelectTrigger className="w-[120px]">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="scheduled">Scheduled</SelectItem>
-                              <SelectItem value="in_progress">In Progress</SelectItem>
-                              <SelectItem value="completed">Completed</SelectItem>
-                            </SelectContent>
-                          </Select>
+                  </TableHeader>
+                  <TableBody>
+                    {schedule.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center text-gray-500 py-8">
+                          No scheduled tasks
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                    ) : (
+                      schedule.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell className="font-medium">{item.taskDescription}</TableCell>
+                          <TableCell>{getEmployeeName(item.assignedTo || "")}</TableCell>
+                          <TableCell>{new Date(item.scheduledDate).toLocaleDateString()}</TableCell>
+                          <TableCell>{item.estimatedHours || "Not set"}</TableCell>
+                          <TableCell>{item.actualHours || "-"}</TableCell>
+                          <TableCell>
+                            <Badge className={`${getStatusColor(item.status)} text-white capitalize`}>
+                              {item.status.replace('_', ' ')}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Select
+                              value={item.status}
+                              onValueChange={(status) => {
+                                // TODO: Implement schedule update mutation
+                                toast({ title: "Update Status", description: `Status changed to ${status}` });
+                              }}
+                            >
+                              <SelectTrigger className="w-[120px]">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="scheduled">Scheduled</SelectItem>
+                                <SelectItem value="in_progress">In Progress</SelectItem>
+                                <SelectItem value="completed">Completed</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="lg:hidden space-y-4">
+            {schedule.length === 0 ? (
+              <Card>
+                <CardContent className="p-6 text-center text-gray-500">
+                  No scheduled tasks
+                </CardContent>
+              </Card>
+            ) : (
+              schedule.map((item) => (
+                <Card key={item.id}>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <h4 className="font-medium text-lg">{item.taskDescription}</h4>
+                        <p className="text-sm text-gray-600">
+                          Assigned to: {getEmployeeName(item.assignedTo || "")}
+                        </p>
+                      </div>
+                      <Badge className={`${getStatusColor(item.status)} text-white capitalize`}>
+                        {item.status.replace('_', ' ')}
+                      </Badge>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 gap-2 text-sm">
+                      <div>
+                        <span className="font-medium">Scheduled: </span>
+                        <span className="text-gray-600">
+                          {new Date(item.scheduledDate).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <span className="font-medium">Est. Hours: </span>
+                          <span className="text-gray-600">{item.estimatedHours || "Not set"}</span>
+                        </div>
+                        <div>
+                          <span className="font-medium">Actual: </span>
+                          <span className="text-gray-600">{item.actualHours || "-"}</span>
+                        </div>
+                      </div>
+                      {item.notes && (
+                        <div>
+                          <span className="font-medium">Notes: </span>
+                          <span className="text-gray-600">{item.notes}</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="pt-2 border-t">
+                      <Select
+                        value={item.status}
+                        onValueChange={(status) => {
+                          // TODO: Implement schedule update mutation
+                          toast({ title: "Update Status", description: `Status changed to ${status}` });
+                        }}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Update Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="scheduled">Scheduled</SelectItem>
+                          <SelectItem value="in_progress">In Progress</SelectItem>
+                          <SelectItem value="completed">Completed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
         </TabsContent>
 
         <TabsContent value="drawings" className="space-y-4">
