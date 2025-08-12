@@ -86,7 +86,7 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - Employee card on home page hidden for non-admin users
 - Backend API endpoints protected with requireRole('admin') middleware
 
-### August 12, 2025 (Complete Mobile Optimization)
+### August 12, 2025 (Complete Mobile Optimization & Shop Management Enhancement)
 - **Comprehensive Mobile-First Transformation**: Successfully optimized entire application for mobile phone usage
 - **All Pages Optimized**: Landing, PendingApproval, Employees, Home, Jobs, TimeSheet, Shop, Cutlists, Workflow, and Gamification pages now mobile-friendly
 - **Universal Tab System Fix**: Implemented flexible wrapping tab layouts across all components using `flex flex-wrap` instead of fixed grids
@@ -94,6 +94,9 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - **Responsive Grid Layouts**: Converted all layouts to mobile-first patterns (grid-cols-1 sm:grid-cols-2 lg:grid-cols-4)
 - **Mobile Header Optimization**: Headers now stack vertically on mobile with centered text and full-width buttons
 - **Component-Specific Mobile Design**: Shop, Cutlists, Workflow, and Gamification components optimized with mobile navigation and content layouts
-- **Advanced Tab Wrapping**: All tab systems (Shop: 5 tabs, Workflow: 4 tabs, Gamification: 5 tabs) wrap properly on mobile screens
+- **Advanced Tab Wrapping**: All tab systems (Shop: 7 tabs, Workflow: 4 tabs, Gamification: 5 tabs) wrap properly on mobile screens
 - **Mobile Typography**: Responsive text sizing (text-xs sm:text-sm, text-xl sm:text-2xl lg:text-3xl) for optimal readability
 - **iOS Safari Optimizations**: 16px font size on inputs prevents unwanted zooming, proper touch target sizing
+- **Complete Shop Schedule Management**: Fixed schedule creation errors, added status update functionality, and implemented "Done" tab for completed tasks
+- **Material Request Completion**: Added "Complete" status and "Prior" tab for completed material requests with full mobile responsiveness
+- **Seamless Status Workflow**: Tasks and requests automatically move to respective prior/done tabs when marked complete

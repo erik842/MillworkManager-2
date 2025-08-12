@@ -333,11 +333,12 @@ export default function Shop() {
       </div>
 
       <Tabs defaultValue="materials" className="w-full">
-        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-6 sm:h-10 sm:p-1">
+        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-7 sm:h-10 sm:p-1">
           <TabsTrigger value="materials" className="flex-1 min-w-[70px] text-xs sm:text-sm">Materials</TabsTrigger>
           <TabsTrigger value="requests" className="flex-1 min-w-[70px] text-xs sm:text-sm">Requests</TabsTrigger>
-          <TabsTrigger value="prior-requests" className="flex-1 min-w-[70px] text-xs sm:text-sm">Prior</TabsTrigger>
+          <TabsTrigger value="prior-requests" className="flex-1 min-w-[60px] text-xs sm:text-sm">Prior</TabsTrigger>
           <TabsTrigger value="schedule" className="flex-1 min-w-[70px] text-xs sm:text-sm">Schedule</TabsTrigger>
+          <TabsTrigger value="prior-tasks" className="flex-1 min-w-[60px] text-xs sm:text-sm">Done</TabsTrigger>
           <TabsTrigger value="drawings" className="flex-1 min-w-[70px] text-xs sm:text-sm">Drawings</TabsTrigger>
           <TabsTrigger value="cutlists" className="flex-1 min-w-[70px] text-xs sm:text-sm">Cabinetry</TabsTrigger>
         </TabsList>
@@ -1113,14 +1114,14 @@ export default function Shop() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {schedule.length === 0 ? (
+                    {schedule.filter(item => item.status !== 'completed').length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={7} className="text-center text-gray-500 py-8">
-                          No scheduled tasks
+                          No active scheduled tasks
                         </TableCell>
                       </TableRow>
                     ) : (
-                      schedule.map((item) => (
+                      schedule.filter(item => item.status !== 'completed').map((item) => (
                         <TableRow key={item.id}>
                           <TableCell className="font-medium">{item.taskDescription}</TableCell>
                           <TableCell>{getEmployeeName(item.assignedTo || "")}</TableCell>
@@ -1158,14 +1159,14 @@ export default function Shop() {
 
           {/* Mobile Card View */}
           <div className="lg:hidden space-y-4">
-            {schedule.length === 0 ? (
+            {schedule.filter(item => item.status !== 'completed').length === 0 ? (
               <Card>
                 <CardContent className="p-6 text-center text-gray-500">
-                  No scheduled tasks
+                  No active scheduled tasks
                 </CardContent>
               </Card>
             ) : (
-              schedule.map((item) => (
+              schedule.filter(item => item.status !== 'completed').map((item) => (
                 <Card key={item.id}>
                   <CardContent className="p-4 space-y-3">
                     <div className="flex justify-between items-start">
@@ -1219,6 +1220,122 @@ export default function Shop() {
                           <SelectItem value="completed">Completed</SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="prior-tasks" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-semibold">Completed Tasks</h3>
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden lg:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Task</TableHead>
+                      <TableHead>Assigned To</TableHead>
+                      <TableHead>Scheduled Date</TableHead>
+                      <TableHead>Est. Hours</TableHead>
+                      <TableHead>Actual Hours</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Completed</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {schedule.filter(item => item.status === 'completed').length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center text-gray-500 py-8">
+                          No completed tasks
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      schedule.filter(item => item.status === 'completed').map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell className="font-medium">{item.taskDescription}</TableCell>
+                          <TableCell>{getEmployeeName(item.assignedTo || "")}</TableCell>
+                          <TableCell>{new Date(item.scheduledDate).toLocaleDateString()}</TableCell>
+                          <TableCell>{item.estimatedHours || "Not set"}</TableCell>
+                          <TableCell>{item.actualHours || "-"}</TableCell>
+                          <TableCell>
+                            <Badge className="bg-success text-white">
+                              Completed
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-sm text-gray-500">
+                              {new Date(item.createdAt || new Date()).toLocaleDateString()}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="lg:hidden space-y-4">
+            {schedule.filter(item => item.status === 'completed').length === 0 ? (
+              <Card>
+                <CardContent className="p-6 text-center text-gray-500">
+                  No completed tasks
+                </CardContent>
+              </Card>
+            ) : (
+              schedule.filter(item => item.status === 'completed').map((item) => (
+                <Card key={item.id}>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <h4 className="font-medium text-lg">{item.taskDescription}</h4>
+                        <p className="text-sm text-gray-600">
+                          Assigned to: {getEmployeeName(item.assignedTo || "")}
+                        </p>
+                      </div>
+                      <Badge className="bg-success text-white">
+                        Completed
+                      </Badge>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 gap-2 text-sm">
+                      <div>
+                        <span className="font-medium">Scheduled: </span>
+                        <span className="text-gray-600">
+                          {new Date(item.scheduledDate).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <span className="font-medium">Est. Hours: </span>
+                          <span className="text-gray-600">{item.estimatedHours || "Not set"}</span>
+                        </div>
+                        <div>
+                          <span className="font-medium">Actual: </span>
+                          <span className="text-gray-600">{item.actualHours || "-"}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="font-medium">Completed: </span>
+                        <span className="text-gray-600">
+                          {new Date(item.createdAt || new Date()).toLocaleDateString()}
+                        </span>
+                      </div>
+                      {item.notes && (
+                        <div>
+                          <span className="font-medium">Notes: </span>
+                          <span className="text-gray-600">{item.notes}</span>
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
