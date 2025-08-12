@@ -1860,7 +1860,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/shop/schedule", isAuthenticated, async (req, res) => {
     try {
-      const scheduleItem = await storage.createShopScheduleItem(req.body);
+      // Clean up the data to handle date conversion and optional fields
+      const scheduleData = {
+        jobId: req.body.jobId || null,
+        taskDescription: req.body.taskName, // Map taskName to taskDescription
+        assignedTo: req.body.assignedTo || null,
+        scheduledDate: new Date(req.body.scheduledDate),
+        estimatedHours: req.body.estimatedHours ? parseFloat(req.body.estimatedHours) : null,
+        actualHours: null, // Not set during creation
+        status: req.body.status || "scheduled",
+        notes: req.body.description || null, // Map description to notes
+      };
+      
+      const scheduleItem = await storage.createShopScheduleItem(scheduleData);
       res.status(201).json(scheduleItem);
     } catch (error) {
       console.error("Error creating shop schedule item:", error);
