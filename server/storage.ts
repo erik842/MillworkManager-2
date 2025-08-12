@@ -2140,6 +2140,15 @@ export class DatabaseStorage implements IStorage {
     return contact;
   }
 
+  async updateJobContact(id: string, updates: Partial<JobContact>): Promise<JobContact | undefined> {
+    const [contact] = await db
+      .update(jobContacts)
+      .set(updates)
+      .where(eq(jobContacts.id, id))
+      .returning();
+    return contact;
+  }
+
   // Job plan methods
   async getJobPlans(jobId: string): Promise<JobPlan[]> {
     return await db
