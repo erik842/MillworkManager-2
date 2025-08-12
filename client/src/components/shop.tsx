@@ -318,12 +318,13 @@ export default function Shop() {
       </div>
 
       <Tabs defaultValue="materials" className="w-full">
-        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-5 sm:h-10 sm:p-1">
-          <TabsTrigger value="materials" className="flex-1 min-w-[85px] text-xs sm:text-sm">Materials</TabsTrigger>
-          <TabsTrigger value="requests" className="flex-1 min-w-[85px] text-xs sm:text-sm">Requests</TabsTrigger>
-          <TabsTrigger value="schedule" className="flex-1 min-w-[85px] text-xs sm:text-sm">Schedule</TabsTrigger>
-          <TabsTrigger value="drawings" className="flex-1 min-w-[85px] text-xs sm:text-sm">Drawings</TabsTrigger>
-          <TabsTrigger value="cutlists" className="flex-1 min-w-[85px] text-xs sm:text-sm">Cabinetry</TabsTrigger>
+        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-6 sm:h-10 sm:p-1">
+          <TabsTrigger value="materials" className="flex-1 min-w-[70px] text-xs sm:text-sm">Materials</TabsTrigger>
+          <TabsTrigger value="requests" className="flex-1 min-w-[70px] text-xs sm:text-sm">Requests</TabsTrigger>
+          <TabsTrigger value="prior-requests" className="flex-1 min-w-[70px] text-xs sm:text-sm">Prior</TabsTrigger>
+          <TabsTrigger value="schedule" className="flex-1 min-w-[70px] text-xs sm:text-sm">Schedule</TabsTrigger>
+          <TabsTrigger value="drawings" className="flex-1 min-w-[70px] text-xs sm:text-sm">Drawings</TabsTrigger>
+          <TabsTrigger value="cutlists" className="flex-1 min-w-[70px] text-xs sm:text-sm">Cabinetry</TabsTrigger>
         </TabsList>
 
         <TabsContent value="materials" className="space-y-4">
@@ -623,7 +624,7 @@ export default function Shop() {
 
         <TabsContent value="requests" className="space-y-4">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">Material Requests</h3>
+            <h3 className="text-lg font-semibold">Active Material Requests</h3>
             <Dialog open={showNewRequest} onOpenChange={setShowNewRequest}>
               <DialogTrigger asChild>
                 <Button className="bg-primary hover:bg-primary-dark">
@@ -721,14 +722,14 @@ export default function Shop() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {requests.length === 0 ? (
+                    {requests.filter(req => req.status !== 'complete').length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={8} className="text-center text-gray-500 py-8">
                           No material requests
                         </TableCell>
                       </TableRow>
                     ) : (
-                      requests.map((request) => (
+                      requests.filter(req => req.status !== 'complete').map((request) => (
                         <TableRow key={request.id}>
                           <TableCell className="font-medium">
                             {request.materialName || "Unknown Material"}
@@ -769,6 +770,7 @@ export default function Shop() {
                                 <SelectItem value="pending">Pending</SelectItem>
                                 <SelectItem value="ordered">Ordered</SelectItem>
                                 <SelectItem value="received">Received</SelectItem>
+                                <SelectItem value="complete">Complete</SelectItem>
                               </SelectContent>
                             </Select>
                           </TableCell>
@@ -783,14 +785,14 @@ export default function Shop() {
 
           {/* Mobile Card View */}
           <div className="lg:hidden space-y-4">
-            {requests.length === 0 ? (
+            {requests.filter(req => req.status !== 'complete').length === 0 ? (
               <Card>
                 <CardContent className="p-6 text-center text-gray-500">
                   No material requests
                 </CardContent>
               </Card>
             ) : (
-              requests.map((request) => (
+              requests.filter(req => req.status !== 'complete').map((request) => (
                 <Card key={request.id}>
                   <CardContent className="p-4 space-y-3">
                     <div className="flex justify-between items-start">
@@ -839,8 +841,138 @@ export default function Shop() {
                           <SelectItem value="pending">Pending</SelectItem>
                           <SelectItem value="ordered">Ordered</SelectItem>
                           <SelectItem value="received">Received</SelectItem>
+                          <SelectItem value="complete">Complete</SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="prior-requests" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-semibold">Prior Material Requests</h3>
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden lg:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Material</TableHead>
+                      <TableHead>Quantity</TableHead>
+                      <TableHead>Priority</TableHead>
+                      <TableHead>Needed By</TableHead>
+                      <TableHead>Requested By</TableHead>
+                      <TableHead>Notes</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Completed</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {requests.filter(req => req.status === 'complete').length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center text-gray-500 py-8">
+                          No completed material requests
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      requests.filter(req => req.status === 'complete').map((request) => (
+                        <TableRow key={request.id}>
+                          <TableCell className="font-medium">
+                            {request.materialName || "Unknown Material"}
+                          </TableCell>
+                          <TableCell>{request.quantityNeeded}</TableCell>
+                          <TableCell>
+                            <Badge className={`${getPriorityColor(request.priority)} text-white capitalize`}>
+                              {request.priority}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            {request.neededBy ? new Date(request.neededBy).toLocaleDateString() : "Not set"}
+                          </TableCell>
+                          <TableCell>{getEmployeeName(request.requestedBy)}</TableCell>
+                          <TableCell>
+                            {request.notes ? (
+                              <div className="text-sm text-gray-600 max-w-[200px] truncate" title={request.notes}>
+                                {request.notes}
+                              </div>
+                            ) : (
+                              <span className="text-gray-400">No notes</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge className="bg-green-500 text-white">
+                              Complete
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-sm text-gray-500">
+                              {new Date(request.createdAt).toLocaleDateString()}
+                            </span>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Card View */}
+          <div className="lg:hidden space-y-4">
+            {requests.filter(req => req.status === 'complete').length === 0 ? (
+              <Card>
+                <CardContent className="p-6 text-center text-gray-500">
+                  No completed material requests
+                </CardContent>
+              </Card>
+            ) : (
+              requests.filter(req => req.status === 'complete').map((request) => (
+                <Card key={request.id}>
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <h4 className="font-medium text-lg">{request.materialName || "Unknown Material"}</h4>
+                        <p className="text-sm text-gray-600">Qty: {request.quantityNeeded}</p>
+                      </div>
+                      <div className="flex flex-col items-end space-y-2">
+                        <Badge className={`${getPriorityColor(request.priority)} text-white capitalize`}>
+                          {request.priority}
+                        </Badge>
+                        <Badge className="bg-green-500 text-white">
+                          Complete
+                        </Badge>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 gap-2 text-sm">
+                      <div>
+                        <span className="font-medium">Needed By: </span>
+                        <span className="text-gray-600">
+                          {request.neededBy ? new Date(request.neededBy).toLocaleDateString() : "Not set"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="font-medium">Requested By: </span>
+                        <span className="text-gray-600">{getEmployeeName(request.requestedBy)}</span>
+                      </div>
+                      <div>
+                        <span className="font-medium">Completed: </span>
+                        <span className="text-gray-600">{new Date(request.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      {request.notes && (
+                        <div>
+                          <span className="font-medium">Notes: </span>
+                          <span className="text-gray-600">{request.notes}</span>
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
