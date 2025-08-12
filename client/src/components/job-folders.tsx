@@ -948,97 +948,110 @@ export default function JobFolders() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Navigation Header */}
-      <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center space-x-4">
+      {/* Mobile-Optimized Navigation Header */}
+      <div className="bg-white border-b sticky top-0 z-50">
+        <div className="px-3 sm:px-4">
+          <div className="flex justify-between items-center py-3">
+            <div className="flex items-center space-x-2">
               <Link href="/">
-                <Button variant="ghost" size="sm">
-                  <Home className="h-4 w-4 mr-2" />
-                  Home
+                <Button variant="ghost" size="sm" className="p-2">
+                  <Home className="h-5 w-5" />
                 </Button>
               </Link>
-              <span className="text-gray-300">|</span>
-              <h2 className="text-xl font-semibold text-gray-900">Job Folders</h2>
+              <h2 className="text-lg font-semibold text-gray-900 hidden sm:block">Job Folders</h2>
+              <h2 className="text-base font-semibold text-gray-900 sm:hidden">Jobs</h2>
             </div>
             
-            <div className="flex items-center space-x-2">
+            {/* Mobile Navigation Menu - Compact */}
+            <div className="flex items-center space-x-1">
               <Link href="/timesheet">
-                <Button variant="ghost" size="sm">Timesheet</Button>
+                <Button variant="ghost" size="sm" className="p-2 text-xs">
+                  <Clock className="h-4 w-4 sm:mr-1" />
+                  <span className="hidden sm:inline">Time</span>
+                </Button>
               </Link>
               <Link href="/shop">
-                <Button variant="ghost" size="sm">Shop</Button>
+                <Button variant="ghost" size="sm" className="p-2 text-xs">
+                  <Building className="h-4 w-4 sm:mr-1" />
+                  <span className="hidden sm:inline">Shop</span>
+                </Button>
               </Link>
               <Link href="/cutlists">
-                <Button variant="ghost" size="sm">Cutlists</Button>
+                <Button variant="ghost" size="sm" className="p-2 text-xs">
+                  <FileText className="h-4 w-4 sm:mr-1" />
+                  <span className="hidden sm:inline">Cuts</span>
+                </Button>
               </Link>
-              <span className="text-gray-300">|</span>
               <Button 
                 variant="ghost" 
                 size="sm"
+                className="p-2"
                 onClick={() => window.location.href = '/api/logout'}
               >
-                <LogOut className="h-4 w-4 mr-2" />
-                Sign Out
+                <LogOut className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Search and Filter Bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
-        <div className="flex-1 max-w-md">
+      <div className="px-3 sm:px-4 py-4 space-y-4">
+        {/* Mobile-First Search and Filter Bar */}
+        <div className="space-y-3">
+          {/* Search Bar */}
           <div className="relative">
             <Input
               type="text"
               placeholder="Search jobs..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className="pl-10 text-base py-3"
             />
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="text-gray-400" size={16} />
+              <Search className="text-gray-400" size={18} />
             </div>
           </div>
-        </div>
-        <div className="flex space-x-3">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="on_hold">On Hold</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button className="bg-primary hover:bg-primary-dark">
-            <Plus size={16} className="mr-2" />
-            New Job
-          </Button>
+          
+          {/* Filter and New Job Row */}
+          <div className="flex justify-between items-center gap-3">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="flex-1 max-w-[150px] text-base py-3">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Status</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                <SelectItem value="on_hold">On Hold</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button className="bg-primary hover:bg-primary-dark px-4 py-3 text-base">
+              <Plus size={18} className="mr-2" />
+              New Job
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Jobs Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Mobile-Optimized Jobs List */}
+      <div className="px-3 sm:px-4 space-y-3">
         {filteredJobs.length === 0 ? (
-          <div className="col-span-full text-center py-8 text-gray-500">
-            {searchTerm || statusFilter !== "all" ? "No jobs match your filters" : "No jobs created yet"}
+          <div className="text-center py-12 text-gray-500">
+            <div className="text-base">
+              {searchTerm || statusFilter !== "all" ? "No jobs match your filters" : "No jobs created yet"}
+            </div>
           </div>
         ) : (
           filteredJobs.map((job) => (
             <Card key={job.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{job.name || job.jobAddress || 'Untitled Job'}</h3>
-                    <p className="text-sm text-gray-600">Job #{job.jobNumber}</p>
+              <CardContent className="p-4">
+                {/* Mobile-First Job Header */}
+                <div className="flex justify-between items-start mb-3">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-semibold text-gray-900 truncate">{job.name || job.jobAddress || 'Untitled Job'}</h3>
+                    <p className="text-sm text-gray-600">#{job.jobNumber}</p>
                   </div>
-                  <Badge className={`${getStatusColor(job.status)} text-white`}>
+                  <Badge className={`${getStatusColor(job.status)} text-white text-xs px-2 py-1 ml-2 shrink-0`}>
                     {getStatusLabel(job.status)}
                   </Badge>
                 </div>
@@ -1075,25 +1088,26 @@ export default function JobFolders() {
                   />
                 </div>
 
-                <div className="flex space-x-2">
+                {/* Mobile-Optimized Action Buttons */}
+                <div className="flex gap-2">
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="flex-1"
+                    className="flex-1 py-3 text-sm"
                     onClick={() => {
                       setSelectedJob(job);
                       setShowJobDetails(true);
                     }}
                   >
-                    <Eye size={14} className="mr-1" />
-                    View Details
+                    <Eye size={16} className="mr-2" />
+                    View
                   </Button>
                   <Button 
                     size="sm" 
-                    className="flex-1 bg-primary hover:bg-primary-dark"
+                    className="flex-1 bg-primary hover:bg-primary-dark py-3 text-sm"
                     onClick={() => handleEditJob(job)}
                   >
-                    <Edit size={14} className="mr-1" />
+                    <Edit size={16} className="mr-2" />
                     Edit
                   </Button>
                 </div>
@@ -1103,54 +1117,60 @@ export default function JobFolders() {
         )}
       </div>
 
-      {/* Job Creation Form */}
-      <Card>
-        <CardContent className="p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            {isEditingJob ? "Edit Job" : "Create New Job"}
-          </h3>
-          <form onSubmit={handleCreateJob} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="job-name">Homeowner Name (Optional)</Label>
-                <Input
-                  id="job-name"
-                  type="text"
-                  placeholder="Enter homeowner name..."
-                  value={newJob.name}
-                  onChange={(e) => setNewJob(prev => ({ ...prev, name: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label htmlFor="job-builder">Builder *</Label>
-                <Input
-                  id="job-builder"
-                  type="text"
-                  placeholder="Builder/contractor name..."
-                  value={newJob.builder}
-                  onChange={(e) => setNewJob(prev => ({ ...prev, builder: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label htmlFor="job-address">Job Address</Label>
-                <Input
-                  id="job-address"
-                  type="text"
-                  placeholder="Job site address..."
-                  value={newJob.jobAddress}
-                  onChange={(e) => setNewJob(prev => ({ ...prev, jobAddress: e.target.value }))}
-                />
-              </div>
-              <div>
-                <Label htmlFor="lockbox-code">Lockbox Code</Label>
-                <Input
-                  id="lockbox-code"
-                  type="text"
-                  placeholder="Enter lockbox code..."
-                  value={newJob.lockboxCode}
-                  onChange={(e) => setNewJob(prev => ({ ...prev, lockboxCode: e.target.value }))}
-                />
-              </div>
+      {/* Mobile-Optimized Job Creation Form */}
+      <div className="px-3 sm:px-4 pb-6">
+        <Card>
+          <CardContent className="p-4">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              {isEditingJob ? "Edit Job" : "Create New Job"}
+            </h3>
+            <form onSubmit={handleCreateJob} className="space-y-4">
+              {/* Mobile-First: Single column layout with larger touch targets */}
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="job-name" className="text-base font-medium">Homeowner Name (Optional)</Label>
+                  <Input
+                    id="job-name"
+                    type="text"
+                    placeholder="Enter homeowner name..."
+                    value={newJob.name}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, name: e.target.value }))}
+                    className="mt-2 py-3 text-base"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="job-builder" className="text-base font-medium">Builder/Customer *</Label>
+                  <Input
+                    id="job-builder"
+                    type="text"
+                    placeholder="Builder/contractor name..."
+                    value={newJob.builder}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, builder: e.target.value }))}
+                    className="mt-2 py-3 text-base"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="job-address" className="text-base font-medium">Job Address</Label>
+                  <Input
+                    id="job-address"
+                    type="text"
+                    placeholder="Job site address..."
+                    value={newJob.jobAddress}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, jobAddress: e.target.value }))}
+                    className="mt-2 py-3 text-base"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lockbox-code" className="text-base font-medium">Lockbox Code</Label>
+                  <Input
+                    id="lockbox-code"
+                    type="text"
+                    placeholder="Enter lockbox code..."
+                    value={newJob.lockboxCode}
+                    onChange={(e) => setNewJob(prev => ({ ...prev, lockboxCode: e.target.value }))}
+                    className="mt-2 py-3 text-base"
+                  />
+                </div>
               <div>
                 <Label htmlFor="job-working-hours">Working Hours</Label>
                 <Input

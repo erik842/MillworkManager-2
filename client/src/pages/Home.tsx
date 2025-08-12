@@ -35,94 +35,106 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 py-8">
-        {/* Welcome Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center space-x-4">
-            <Avatar className="h-12 w-12">
+      <div className="px-3 sm:px-4 py-4 sm:py-8">
+        {/* Mobile-Optimized Welcome Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 space-y-4 sm:space-y-0">
+          <div className="flex items-center space-x-3">
+            <Avatar className="h-14 w-14 sm:h-12 sm:w-12">
               <AvatarImage src={user?.profileImageUrl || undefined} />
-              <AvatarFallback className="bg-blue-600 text-white">
+              <AvatarFallback className="bg-blue-600 text-white text-lg sm:text-base">
                 {getInitials(user?.firstName, user?.lastName, user?.email)}
               </AvatarFallback>
             </Avatar>
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white truncate">
                 Welcome back, {getDisplayName(user?.firstName, user?.lastName, user?.email)}!
               </h1>
-              <p className="text-gray-600 dark:text-gray-400 capitalize">
+              <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 capitalize">
                 {user?.role || 'employee'} • Ward Millwork Manager
               </p>
             </div>
           </div>
           
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center justify-end space-x-2">
             {user?.id && <Notifications employeeId={user.id} />}
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="hidden sm:flex">
               <User className="h-4 w-4 mr-2" />
               Profile
+            </Button>
+            <Button variant="ghost" size="sm" className="sm:hidden p-2">
+              <User className="h-5 w-5" />
             </Button>
             <Button 
               variant="ghost" 
               size="sm"
+              className="hidden sm:flex"
               onClick={() => window.location.href = '/api/logout'}
             >
               <LogOut className="h-4 w-4 mr-2" />
               Sign Out
             </Button>
+            <Button 
+              variant="ghost" 
+              size="sm"
+              className="sm:hidden p-2"
+              onClick={() => window.location.href = '/api/logout'}
+            >
+              <LogOut className="h-5 w-5" />
+            </Button>
           </div>
         </div>
 
-        {/* Quick Access Cards */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+        {/* Mobile-Optimized Quick Access Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <Link href="/timesheet">
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-              <CardHeader className="text-center pb-3">
-                <CardTitle className="text-lg">Time Tracking</CardTitle>
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
+              <CardHeader className="text-center pb-3 pt-6">
+                <CardTitle className="text-lg sm:text-xl">Time Tracking</CardTitle>
               </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+              <CardContent className="text-center pb-6">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Clock in/out and view your time records
                 </p>
-                <Button className="w-full">Open Timesheet</Button>
+                <Button className="w-full py-3 text-base">Open Timesheet</Button>
               </CardContent>
             </Card>
           </Link>
 
           <Link href="/jobs">
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-              <CardHeader className="text-center pb-3">
-                <CardTitle className="text-lg">Jobs</CardTitle>
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
+              <CardHeader className="text-center pb-3 pt-6">
+                <CardTitle className="text-lg sm:text-xl">Jobs</CardTitle>
               </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+              <CardContent className="text-center pb-6">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   View and manage active projects
                 </p>
-                <Button className="w-full">View Jobs</Button>
+                <Button className="w-full py-3 text-base">View Jobs</Button>
               </CardContent>
             </Card>
           </Link>
 
           <Link href="/shop">
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-              <CardHeader className="text-center pb-3">
-                <CardTitle className="text-lg">Shop</CardTitle>
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
+              <CardHeader className="text-center pb-3 pt-6">
+                <CardTitle className="text-lg sm:text-xl">Shop</CardTitle>
               </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+              <CardContent className="text-center pb-6">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Manage materials and shop schedules
                 </p>
-                <Button className="w-full">Open Shop</Button>
+                <Button className="w-full py-3 text-base">Open Shop</Button>
               </CardContent>
             </Card>
           </Link>
 
           <Link href="/cutlists">
-            <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-              <CardHeader className="text-center pb-3">
-                <CardTitle className="text-lg">Cutlists</CardTitle>
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
+              <CardHeader className="text-center pb-3 pt-6">
+                <CardTitle className="text-lg sm:text-xl">Cutlists</CardTitle>
               </CardHeader>
-              <CardContent className="text-center">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+              <CardContent className="text-center pb-6">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Generate and manage material cutlists
                 </p>
                 <Button className="w-full">View Cutlists</Button>
