@@ -61,7 +61,7 @@ export const timeEntries = pgTable("time_entries", {
 export const jobs = pgTable("jobs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   jobNumber: text("job_number").notNull().unique(),
-  name: text("name").notNull(),
+  name: text("name"),
   client: text("client").notNull(),
   builder: text("builder"),
   status: text("status").notNull().default("active"), // active, completed, on_hold

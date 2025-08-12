@@ -195,6 +195,7 @@ export default function JobFolders() {
   const [showNewContact, setShowNewContact] = useState(false);
   const [showEditContact, setShowEditContact] = useState(false);
   const [editingContact, setEditingContact] = useState<ContactFormData | null>(null);
+  const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [newContact, setNewContact] = useState<ContactFormData>({
     name: "",
     role: "",
@@ -731,7 +732,6 @@ export default function JobFolders() {
 
   const handleEditContact = (contact: any) => {
     setEditingContact({
-      id: contact.id,
       name: contact.name,
       role: contact.role,
       phone: contact.phone || "",
@@ -739,6 +739,7 @@ export default function JobFolders() {
       company: contact.company || "",
       notes: contact.notes || "",
     });
+    setEditingContactId(contact.id);
     setShowEditContact(true);
   };
 
@@ -761,7 +762,7 @@ export default function JobFolders() {
     setIsEditingJob(true);
     setEditingJobId(job.id);
     setNewJob({
-      name: job.name,
+      name: job.name || "",
       builder: job.client || job.builder || "", // Use client as builder for backwards compatibility
       dueDate: job.dueDate ? new Date(job.dueDate).toISOString().split('T')[0] : "",
       budget: job.budget ? job.budget.toString() : "",
@@ -887,10 +888,10 @@ export default function JobFolders() {
 
   const handleCreateJob = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newJob.name || !newJob.builder) {
+    if (!newJob.builder) {
       toast({
         title: "Missing Information",
-        description: "Please fill in homeowner name and builder/customer.",
+        description: "Please fill in builder/customer field.",
         variant: "destructive",
       });
       return;
@@ -932,7 +933,7 @@ export default function JobFolders() {
   };
 
   const filteredJobs = jobs.filter((job) => {
-    const matchesSearch = job.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = (job.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
                          job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          job.jobNumber.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || job.status === statusFilter;
@@ -1109,7 +1110,7 @@ export default function JobFolders() {
           <form onSubmit={handleCreateJob} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="job-name">Homeowner Name *</Label>
+                <Label htmlFor="job-name">Homeowner Name (Optional)</Label>
                 <Input
                   id="job-name"
                   type="text"
@@ -2174,7 +2175,7 @@ export default function JobFolders() {
                 {/* Slack-style header */}
                 <div className="flex items-center justify-between p-4 border-b bg-white">
                   <div className="flex items-center space-x-2">
-                    <h3 className="font-semibold text-lg">#{selectedJob.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}</h3>
+                    <h3 className="font-semibold text-lg">#{(selectedJob.name || 'untitled-job').toLowerCase().replace(/[^a-z0-9]/g, '-')}</h3>
                     <Badge variant="outline" className="text-xs">
                       {jobCommunications.length} messages
                     </Badge>
@@ -2329,10 +2330,11 @@ export default function JobFolders() {
                               </div>
                               
                               {/* Display emoji reactions */}
-                              {comm.reactions && Object.keys(comm.reactions as Record<string, string[]>).length > 0 && (
+                              {comm.reactions && Object.keys(comm.reactions as Record<string, unknown>).length > 0 && (
                                 <div className="flex flex-wrap gap-1 mt-2">
-                                  {Object.entries(comm.reactions as Record<string, string[]>).map(([emoji, userIds]) => (
-                                    userIds.length > 0 && (
+                                  {Object.entries(comm.reactions as Record<string, string[]>)
+                                    .filter(([_, userIds]) => Array.isArray(userIds) && userIds.length > 0)
+                                    .map(([emoji, userIds]) => (
                                       <button
                                         key={emoji}
                                         onClick={() => handleEmojiReaction(comm.id, emoji)}
@@ -2345,8 +2347,7 @@ export default function JobFolders() {
                                         <span>{emoji}</span>
                                         <span>{userIds.length}</span>
                                       </button>
-                                    )
-                                  ))}
+                                    ))}
                                 </div>
                               )}
                             </div>
@@ -2404,7 +2405,7 @@ export default function JobFolders() {
                               handleSendMessage(e);
                             }
                           }}
-                          placeholder={`Message #${selectedJob.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                          placeholder={`Message #${(selectedJob.name || 'untitled-job').toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                           className="resize-none min-h-[60px] max-h-32 border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                           rows={2}
                         />
