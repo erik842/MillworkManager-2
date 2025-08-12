@@ -1736,6 +1736,116 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Shop materials routes
+  app.get("/api/shop/materials", async (req, res) => {
+    try {
+      const materials = await storage.getShopMaterials();
+      res.json(materials);
+    } catch (error) {
+      console.error("Error fetching shop materials:", error);
+      res.status(500).json({ message: "Failed to fetch shop materials" });
+    }
+  });
+
+  app.post("/api/shop/materials", isAuthenticated, async (req, res) => {
+    try {
+      const material = await storage.createShopMaterial(req.body);
+      res.status(201).json(material);
+    } catch (error) {
+      console.error("Error creating shop material:", error);
+      res.status(500).json({ message: "Failed to create shop material" });
+    }
+  });
+
+  app.put("/api/shop/materials/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const material = await storage.updateShopMaterial(id, req.body);
+      if (!material) {
+        return res.status(404).json({ message: "Material not found" });
+      }
+      res.json(material);
+    } catch (error) {
+      console.error("Error updating shop material:", error);
+      res.status(500).json({ message: "Failed to update shop material" });
+    }
+  });
+
+  // Material requests routes
+  app.get("/api/shop/material-requests", async (req, res) => {
+    try {
+      const requests = await storage.getMaterialRequests();
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching material requests:", error);
+      res.status(500).json({ message: "Failed to fetch material requests" });
+    }
+  });
+
+  app.post("/api/shop/material-requests", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub || (req.session as any)?.userId;
+      const requestData = { 
+        ...req.body, 
+        requestedBy: userId
+      };
+      const request = await storage.createMaterialRequest(requestData);
+      res.status(201).json(request);
+    } catch (error) {
+      console.error("Error creating material request:", error);
+      res.status(500).json({ message: "Failed to create material request" });
+    }
+  });
+
+  app.put("/api/shop/material-requests/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const request = await storage.updateMaterialRequest(id, req.body);
+      if (!request) {
+        return res.status(404).json({ message: "Material request not found" });
+      }
+      res.json(request);
+    } catch (error) {
+      console.error("Error updating material request:", error);
+      res.status(500).json({ message: "Failed to update material request" });
+    }
+  });
+
+  // Shop schedule routes
+  app.get("/api/shop/schedule", async (req, res) => {
+    try {
+      const schedule = await storage.getShopSchedule();
+      res.json(schedule);
+    } catch (error) {
+      console.error("Error fetching shop schedule:", error);
+      res.status(500).json({ message: "Failed to fetch shop schedule" });
+    }
+  });
+
+  app.post("/api/shop/schedule", isAuthenticated, async (req, res) => {
+    try {
+      const scheduleItem = await storage.createShopScheduleItem(req.body);
+      res.status(201).json(scheduleItem);
+    } catch (error) {
+      console.error("Error creating shop schedule item:", error);
+      res.status(500).json({ message: "Failed to create shop schedule item" });
+    }
+  });
+
+  app.put("/api/shop/schedule/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const scheduleItem = await storage.updateShopScheduleItem(id, req.body);
+      if (!scheduleItem) {
+        return res.status(404).json({ message: "Shop schedule item not found" });
+      }
+      res.json(scheduleItem);
+    } catch (error) {
+      console.error("Error updating shop schedule item:", error);
+      res.status(500).json({ message: "Failed to update shop schedule item" });
+    }
+  });
+
   // Object Storage routes for PDF uploads
   
   // Serve private objects (plans) with authentication

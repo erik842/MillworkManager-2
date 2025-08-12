@@ -221,7 +221,8 @@ export const shopMaterials = pgTable("shop_materials", {
 export const materialRequests = pgTable("material_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   jobId: varchar("job_id").references(() => jobs.id),
-  materialId: varchar("material_id").notNull().references(() => shopMaterials.id),
+  materialName: text("material_name").notNull(), // Free text material name instead of foreign key
+  materialId: varchar("material_id").references(() => shopMaterials.id), // Optional reference to existing material
   quantityNeeded: decimal("quantity_needed", { precision: 10, scale: 3 }),
   priority: text("priority").notNull().default("normal"), // urgent, high, normal, low
   neededBy: timestamp("needed_by"),

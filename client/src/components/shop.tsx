@@ -42,7 +42,7 @@ export default function Shop() {
   });
   
   const [newRequest, setNewRequest] = useState({
-    materialId: "",
+    materialName: "",
     quantityNeeded: "",
     priority: "normal",
     neededBy: "",
@@ -140,7 +140,7 @@ export default function Shop() {
       queryClient.invalidateQueries({ queryKey: ["/api/shop/material-requests"] });
       toast({ title: "Success", description: "Material request created successfully." });
       setShowNewRequest(false);
-      setNewRequest({ materialId: "", quantityNeeded: "", priority: "normal", neededBy: "", notes: "" });
+      setNewRequest({ materialName: "", quantityNeeded: "", priority: "normal", neededBy: "", notes: "" });
     },
     onError: () => {
       toast({ title: "Error", description: "Failed to create request.", variant: "destructive" });
@@ -637,19 +637,13 @@ export default function Shop() {
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="request-material">Material *</Label>
-                    <Select value={newRequest.materialId} onValueChange={(value) => setNewRequest(prev => ({ ...prev, materialId: value }))}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select material" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {materials.map(material => (
-                          <SelectItem key={material.id} value={material.id}>
-                            {material.name} ({material.type})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="request-material">Material Name *</Label>
+                    <Input
+                      id="request-material"
+                      value={newRequest.materialName}
+                      onChange={(e) => setNewRequest(prev => ({ ...prev, materialName: e.target.value }))}
+                      placeholder="Enter material name (e.g., 2x4 Lumber, MDF Board, etc.)"
+                    />
                   </div>
                   <div>
                     <Label htmlFor="request-quantity">Quantity Needed *</Label>
@@ -699,7 +693,7 @@ export default function Shop() {
                     </Button>
                     <Button 
                       onClick={() => addRequestMutation.mutate(newRequest)}
-                      disabled={!newRequest.materialId || !newRequest.quantityNeeded || addRequestMutation.isPending}
+                      disabled={!newRequest.materialName || !newRequest.quantityNeeded || addRequestMutation.isPending}
                     >
                       {addRequestMutation.isPending ? "Creating..." : "Create Request"}
                     </Button>

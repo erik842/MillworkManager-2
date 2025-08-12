@@ -59,6 +59,12 @@ import {
   type InsertJobTask,
   type Notification,
   type InsertNotification,
+  type ShopMaterial,
+  type InsertShopMaterial,
+  type MaterialRequest,
+  type InsertMaterialRequest,
+  type ShopSchedule,
+  type InsertShopSchedule,
   users,
   jobPlans,
   jobContacts,
@@ -88,7 +94,10 @@ import {
   extraWork,
   materialPurchases,
   leaderboards,
-  notifications
+  notifications,
+  shopMaterials,
+  materialRequests,
+  shopSchedule
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
@@ -278,6 +287,21 @@ export interface IStorage {
   // Emoji reaction methods
   addEmojiReaction(communicationId: string, emoji: string, userId: string): Promise<JobCommunication | undefined>;
   removeEmojiReaction(communicationId: string, emoji: string, userId: string): Promise<JobCommunication | undefined>;
+
+  // Shop material methods
+  getShopMaterials(): Promise<ShopMaterial[]>;
+  createShopMaterial(material: InsertShopMaterial): Promise<ShopMaterial>;
+  updateShopMaterial(id: string, material: Partial<ShopMaterial>): Promise<ShopMaterial | undefined>;
+
+  // Material request methods
+  getMaterialRequests(): Promise<MaterialRequest[]>;
+  createMaterialRequest(request: InsertMaterialRequest): Promise<MaterialRequest>;
+  updateMaterialRequest(id: string, request: Partial<MaterialRequest>): Promise<MaterialRequest | undefined>;
+
+  // Shop schedule methods
+  getShopSchedule(): Promise<ShopSchedule[]>;
+  createShopScheduleItem(item: InsertShopSchedule): Promise<ShopSchedule>;
+  updateShopScheduleItem(id: string, item: Partial<ShopSchedule>): Promise<ShopSchedule | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -2271,6 +2295,63 @@ export class DatabaseStorage implements IStorage {
       console.error('Error removing emoji reaction:', error);
       return undefined;
     }
+  }
+
+  // Shop material methods
+  async getShopMaterials(): Promise<ShopMaterial[]> {
+    return await db.select().from(shopMaterials);
+  }
+
+  async createShopMaterial(material: InsertShopMaterial): Promise<ShopMaterial> {
+    const [created] = await db.insert(shopMaterials).values(material).returning();
+    return created;
+  }
+
+  async updateShopMaterial(id: string, material: Partial<ShopMaterial>): Promise<ShopMaterial | undefined> {
+    const [updated] = await db
+      .update(shopMaterials)
+      .set(material)
+      .where(eq(shopMaterials.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Material request methods
+  async getMaterialRequests(): Promise<MaterialRequest[]> {
+    return await db.select().from(materialRequests);
+  }
+
+  async createMaterialRequest(request: InsertMaterialRequest): Promise<MaterialRequest> {
+    const [created] = await db.insert(materialRequests).values(request).returning();
+    return created;
+  }
+
+  async updateMaterialRequest(id: string, request: Partial<MaterialRequest>): Promise<MaterialRequest | undefined> {
+    const [updated] = await db
+      .update(materialRequests)
+      .set(request)
+      .where(eq(materialRequests.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Shop schedule methods
+  async getShopSchedule(): Promise<ShopSchedule[]> {
+    return await db.select().from(shopSchedule);
+  }
+
+  async createShopScheduleItem(item: InsertShopSchedule): Promise<ShopSchedule> {
+    const [created] = await db.insert(shopSchedule).values(item).returning();
+    return created;
+  }
+
+  async updateShopScheduleItem(id: string, item: Partial<ShopSchedule>): Promise<ShopSchedule | undefined> {
+    const [updated] = await db
+      .update(shopSchedule)
+      .set(item)
+      .where(eq(shopSchedule.id, id))
+      .returning();
+    return updated;
   }
 
 }
