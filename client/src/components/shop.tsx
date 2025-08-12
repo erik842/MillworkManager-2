@@ -182,6 +182,21 @@ export default function Shop() {
     },
   });
 
+  // Update Schedule Item Mutation
+  const updateScheduleMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      const response = await apiRequest("PUT", `/api/shop/schedule/${id}`, { status });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/schedule"] });
+      toast({ title: "Success", description: "Schedule status updated successfully." });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update schedule.", variant: "destructive" });
+    },
+  });
+
   const getStockStatusColor = (current: number, minimum: number) => {
     if (current <= minimum * 0.5) return "bg-error";
     if (current <= minimum) return "bg-warning";
@@ -1120,10 +1135,7 @@ export default function Shop() {
                           <TableCell>
                             <Select
                               value={item.status}
-                              onValueChange={(status) => {
-                                // TODO: Implement schedule update mutation
-                                toast({ title: "Update Status", description: `Status changed to ${status}` });
-                              }}
+                              onValueChange={(status) => updateScheduleMutation.mutate({ id: item.id, status })}
                             >
                               <SelectTrigger className="w-[120px]">
                                 <SelectValue />
@@ -1196,10 +1208,7 @@ export default function Shop() {
                     <div className="pt-2 border-t">
                       <Select
                         value={item.status}
-                        onValueChange={(status) => {
-                          // TODO: Implement schedule update mutation
-                          toast({ title: "Update Status", description: `Status changed to ${status}` });
-                        }}
+                        onValueChange={(status) => updateScheduleMutation.mutate({ id: item.id, status })}
                       >
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder="Update Status" />
