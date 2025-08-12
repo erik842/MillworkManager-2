@@ -1388,17 +1388,24 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Detailed cabinet construction drawings and specifications</p>
                 <div className="space-y-2">
-                  {/* Debug: Show all drawings temporarily */}
-                  {shopDrawings.length === 0 ? (
-                    <p className="text-sm text-gray-500">No drawings uploaded</p>
+                  {shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).length === 0 ? (
+                    <p className="text-sm text-gray-500">No cabinet plans uploaded</p>
                   ) : (
-                    shopDrawings.map(plan => (
+                    shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).map(plan => (
                       <div key={plan.id} className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <span className="text-sm truncate block">{plan.title}</span>
-                          <span className="text-xs text-gray-400">Type: {plan.planType}</span>
-                        </div>
-                        <Button variant="ghost" size="sm">
+                        <span className="text-sm truncate">{plan.title}</span>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => {
+                            if (plan.filePath) {
+                              // Open the file in a new tab using the correct route
+                              window.open(plan.filePath, '_blank');
+                            } else if (plan.fileUrl) {
+                              window.open(plan.fileUrl, '_blank');
+                            }
+                          }}
+                        >
                           <Eye size={12} />
                         </Button>
                       </div>
