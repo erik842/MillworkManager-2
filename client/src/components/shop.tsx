@@ -1388,10 +1388,10 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Detailed cabinet construction drawings and specifications</p>
                 <div className="space-y-2">
-                  {shopDrawings.filter(plan => plan.title.toLowerCase().includes('cabinet')).length === 0 ? (
+                  {shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).length === 0 ? (
                     <p className="text-sm text-gray-500">No cabinet plans uploaded</p>
                   ) : (
-                    shopDrawings.filter(plan => plan.title.toLowerCase().includes('cabinet')).map(plan => (
+                    shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).map(plan => (
                       <div key={plan.id} className="flex items-center justify-between">
                         <span className="text-sm truncate">{plan.title}</span>
                         <Button variant="ghost" size="sm">
