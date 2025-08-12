@@ -713,6 +713,7 @@ export default function Shop() {
                     <TableHead>Priority</TableHead>
                     <TableHead>Needed By</TableHead>
                     <TableHead>Requested By</TableHead>
+                    <TableHead>Notes</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
@@ -720,7 +721,7 @@ export default function Shop() {
                 <TableBody>
                   {requests.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center text-gray-500 py-8">
+                      <TableCell colSpan={8} className="text-center text-gray-500 py-8">
                         No material requests
                       </TableCell>
                     </TableRow>
@@ -728,7 +729,7 @@ export default function Shop() {
                     requests.map((request) => (
                       <TableRow key={request.id}>
                         <TableCell className="font-medium">
-                          {materials.find(m => m.id === request.materialId)?.name || "Unknown Material"}
+                          {request.materialName || "Unknown Material"}
                         </TableCell>
                         <TableCell>{request.quantityNeeded}</TableCell>
                         <TableCell>
@@ -740,6 +741,15 @@ export default function Shop() {
                           {request.neededBy ? new Date(request.neededBy).toLocaleDateString() : "Not set"}
                         </TableCell>
                         <TableCell>{getEmployeeName(request.requestedBy)}</TableCell>
+                        <TableCell>
+                          {request.notes ? (
+                            <div className="text-sm text-gray-600 max-w-[200px] truncate" title={request.notes}>
+                              {request.notes}
+                            </div>
+                          ) : (
+                            <span className="text-gray-400">No notes</span>
+                          )}
+                        </TableCell>
                         <TableCell>
                           <Badge className={`${getStatusColor(request.status)} text-white capitalize`}>
                             {request.status.replace('_', ' ')}
