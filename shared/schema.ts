@@ -101,7 +101,7 @@ export const jobContacts = pgTable("job_contacts", {
 
 export const jobPlans = pgTable("job_plans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  jobId: varchar("job_id").notNull().references(() => jobs.id),
+  jobId: varchar("job_id").references(() => jobs.id), // Nullable for shop drawings
   planType: text("plan_type").notNull(), // architectural, shop_drawing, general
   title: text("title"),
   fileName: text("file_name"),

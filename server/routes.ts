@@ -1721,7 +1721,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { title, type, fileUrl } = req.body;
       
       const drawing = await storage.addJobPlan({
-        jobId: "",
+        jobId: null, // Shop drawings don't belong to specific jobs
         planType: type,
         filePath: fileUrl,
         fileName: title,
