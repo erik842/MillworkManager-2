@@ -215,16 +215,17 @@ export default function Employees() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Employee Management</h1>
-            <p className="text-gray-600 dark:text-gray-400">Manage your team members and their information</p>
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
+        {/* Mobile-Optimized Header */}
+        <div className="space-y-4 mb-6 sm:mb-8">
+          <div className="text-center sm:text-left">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Employee Management</h1>
+            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-1">Manage your team members and their information</p>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
+          {/* Mobile-First Controls */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-center sm:justify-start gap-2">
               <Switch
                 checked={showInactive}
                 onCheckedChange={setShowInactive}
@@ -235,22 +236,26 @@ export default function Employees() {
               </label>
             </div>
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={() => {
-                  setEditingEmployee(null);
-                  form.reset({
-                    name: "",
-                    username: "",
-                    hourlyRate: "",
-                    phoneNumber: "",
-                    isActive: true,
-                  });
-                }}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Employee
-                </Button>
-              </DialogTrigger>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="w-full py-3 text-base"
+                    onClick={() => {
+                      setEditingEmployee(null);
+                      form.reset({
+                        name: "",
+                        username: "",
+                        hourlyRate: "",
+                        phoneNumber: "",
+                        isActive: true,
+                      });
+                    }}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Employee
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                   <DialogTitle>{editingEmployee ? 'Edit Employee' : 'Add New Employee'}</DialogTitle>
@@ -359,9 +364,12 @@ export default function Employees() {
               </DialogContent>
             </Dialog>
 
-            <Link href="/">
-              <Button variant="outline">Back to Home</Button>
+            <Link href="/" className="w-full sm:w-auto">
+              <Button variant="outline" className="w-full py-3 text-base">
+                Back to Home
+              </Button>
             </Link>
+            </div>
           </div>
         </div>
 
