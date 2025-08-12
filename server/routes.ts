@@ -1785,9 +1785,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/shop/material-requests", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.user as any)?.claims?.sub || (req.session as any)?.userId;
+      // Clean up the data to handle optional fields and date conversion
       const requestData = { 
-        ...req.body, 
-        requestedBy: userId
+        materialName: req.body.materialName,
+        quantityNeeded: req.body.quantityNeeded,
+        priority: req.body.priority || "normal",
+        neededBy: req.body.neededBy ? new Date(req.body.neededBy) : null,
+        requestedBy: userId,
+        notes: req.body.notes || null,
+        jobId: req.body.jobId || null,
+        materialId: null // We're using free text materialName, so materialId is null
       };
       const request = await storage.createMaterialRequest(requestData);
       res.status(201).json(request);
