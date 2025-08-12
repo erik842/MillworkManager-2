@@ -576,12 +576,12 @@ export default function EmployeeHours() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header with Home Button */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">{t("timeTracking", displayLang)}</h1>
+    <div className="px-3 sm:px-4 py-4 space-y-6">
+      {/* Mobile-Optimized Header with Home Button */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-3 sm:space-y-0">
+        <h1 className="text-xl sm:text-2xl font-bold text-center sm:text-left">{t("timeTracking", displayLang)}</h1>
         <Link href="/">
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" className="w-full sm:w-auto py-3 sm:py-2">
             <Home className="h-4 w-4 mr-2" />
             {t("home", displayLang)}
           </Button>
@@ -589,46 +589,46 @@ export default function EmployeeHours() {
       </div>
 
       <Tabs defaultValue="timeclock" className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="timeclock">{t("timeClock", displayLang)}</TabsTrigger>
-          <TabsTrigger value="records">{t("timeRecords", displayLang)}</TabsTrigger>
-          <TabsTrigger value="export">{t("payrollExport", displayLang)}</TabsTrigger>
-          <TabsTrigger value="photos">{t("workPhotos", displayLang)}</TabsTrigger>
-          <TabsTrigger value="schedule">{t("employeeScheduling", displayLang)}</TabsTrigger>
-          <TabsTrigger value="geofencing">{t("jobLocations", displayLang)}</TabsTrigger>
+        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-6 sm:h-10 sm:p-1">
+          <TabsTrigger value="timeclock" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("timeClock", displayLang)}</TabsTrigger>
+          <TabsTrigger value="records" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("timeRecords", displayLang)}</TabsTrigger>
+          <TabsTrigger value="export" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("payrollExport", displayLang)}</TabsTrigger>
+          <TabsTrigger value="photos" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("workPhotos", displayLang)}</TabsTrigger>
+          <TabsTrigger value="schedule" className="flex-1 min-w-[90px] text-xs sm:text-sm">{t("employeeScheduling", displayLang)}</TabsTrigger>
+          <TabsTrigger value="geofencing" className="flex-1 min-w-[90px] text-xs sm:text-sm">{t("jobLocations", displayLang)}</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="timeclock" className="space-y-6">
-          {/* Clock In/Out Section */}
+        <TabsContent value="timeclock" className="space-y-4">
+          {/* Mobile-Optimized Clock In/Out Section */}
           <Card>
-        <CardContent className="p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">{t("quickClockInOut", displayLang)}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="employee-select">{t("employee", displayLang)}</Label>
-                <Select value={selectedEmployeeId} onValueChange={setSelectedEmployeeId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("selectEmployee", displayLang)} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {employees.map((employee) => (
-                      <SelectItem key={employee.id} value={employee.id}>
-                        {employee.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="job-select">{t("job", displayLang)} *</Label>
-                <Select value={selectedJobId} onValueChange={setSelectedJobId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("selectJobRequired", displayLang)} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {jobs.map((job) => (
-                      <SelectItem key={job.id} value={job.id}>
+            <CardContent className="p-4">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">{t("quickClockInOut", displayLang)}</h2>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4">
+                  <div>
+                    <Label htmlFor="employee-select" className="text-base font-medium">{t("employee", displayLang)}</Label>
+                    <Select value={selectedEmployeeId} onValueChange={setSelectedEmployeeId}>
+                      <SelectTrigger className="mt-2 py-3 text-base">
+                        <SelectValue placeholder={t("selectEmployee", displayLang)} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {employees.map((employee) => (
+                          <SelectItem key={employee.id} value={employee.id}>
+                            {employee.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="job-select" className="text-base font-medium">{t("job", displayLang)} *</Label>
+                    <Select value={selectedJobId} onValueChange={setSelectedJobId}>
+                      <SelectTrigger className="mt-2 py-3 text-base">
+                        <SelectValue placeholder={t("selectJobRequired", displayLang)} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {jobs.map((job) => (
+                          <SelectItem key={job.id} value={job.id}>
                         <div className="flex flex-col">
                           <span>{job.name}</span>
                           {job.jobAddress && (
@@ -642,21 +642,22 @@ export default function EmployeeHours() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="flex space-x-2">
+              {/* Mobile-Optimized Clock Buttons */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Button 
                   onClick={handleClockIn} 
                   disabled={clockInMutation.isPending}
-                  className="flex-1 bg-success hover:bg-green-600"
+                  className="py-4 text-base bg-success hover:bg-green-600"
                 >
-                  <Play size={16} className="mr-2" />
+                  <Play size={18} className="mr-2" />
                   {t("clockIn", displayLang)}
                 </Button>
                 <Button 
                   onClick={handleClockOut} 
                   disabled={clockOutMutation.isPending}
-                  className="flex-1 bg-error hover:bg-red-600"
+                  className="py-4 text-base bg-error hover:bg-red-600"
                 >
-                  <Square size={16} className="mr-2" />
+                  <Square size={18} className="mr-2" />
                   {t("clockOut", displayLang)}
                 </Button>
               </div>

@@ -241,24 +241,24 @@ export function EmployeeScheduling() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header with Controls */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold">{t("employeeScheduling", displayLang)}</h2>
-          <p className="text-gray-600">Plan and coordinate employee work assignments</p>
+    <div className="px-3 sm:px-4 py-4 space-y-6">
+      {/* Mobile-Optimized Header with Controls */}
+      <div className="space-y-4">
+        <div className="text-center sm:text-left">
+          <h2 className="text-xl sm:text-2xl font-bold">{t("employeeScheduling", displayLang)}</h2>
+          <p className="text-sm sm:text-base text-gray-600">Plan and coordinate employee work assignments</p>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
           <Input
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="w-auto"
+            className="flex-1 sm:w-auto py-3 text-base"
           />
           
           <Select value={viewMode} onValueChange={(value: "week" | "month") => setViewMode(value)}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="flex-1 sm:w-32 py-3 text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -269,9 +269,10 @@ export function EmployeeScheduling() {
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button className="py-3 px-4 text-base">
                 <Plus className="h-4 w-4 mr-2" />
-                {t("scheduleEmployee", displayLang)}
+                <span className="hidden sm:inline">{t("scheduleEmployee", displayLang)}</span>
+                <span className="sm:hidden">Schedule</span>
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-2xl">
