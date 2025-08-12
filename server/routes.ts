@@ -1794,11 +1794,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Find employee by name match - this assumes the user's first/last name matches the employee name
       const employees = await storage.getEmployees();
-      const userFullName = `${user.firstName || ""} ${user.lastName || ""}`.trim();
-      const matchingEmployee = employees.find(emp => 
-        emp.name.toLowerCase() === userFullName.toLowerCase() ||
-        emp.username.toLowerCase() === user.email?.split('@')[0]?.toLowerCase()
-      );
+      const userFullName = `${user.firstName?.trim() || ""} ${user.lastName?.trim() || ""}`.trim();
+      const emailUsername = user.email?.split('@')[0]?.toLowerCase();
+      
+      const matchingEmployee = employees.find(emp => {
+        // Clean up names for comparison
+        const empName = emp.name.trim().toLowerCase();
+        const empUsername = emp.username.toLowerCase();
+        const userNameLower = userFullName.toLowerCase();
+        
+        return empName === userNameLower || 
+               empUsername === emailUsername ||
+               empUsername === userNameLower.replace(/\s+/g, '').toLowerCase();
+      });
       
       if (!matchingEmployee) {
         return res.status(400).json({ 
