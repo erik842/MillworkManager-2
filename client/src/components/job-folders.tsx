@@ -1292,36 +1292,42 @@ export default function JobFolders() {
             </DialogHeader>
 
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 gap-1 h-auto p-1 bg-gray-100 dark:bg-gray-800">
-                <TabsTrigger value="overview" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
-                  <Eye className="h-3 w-3" />
-                  <span>Overview</span>
-                </TabsTrigger>
-                <TabsTrigger value="schedule" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
-                  <Calendar className="h-3 w-3" />
-                  <span>Schedule</span>
-                </TabsTrigger>
-                <TabsTrigger value="contacts" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
-                  <Users className="h-3 w-3" />
-                  <span>Contacts</span>
-                </TabsTrigger>
-                <TabsTrigger value="plans" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
-                  <FileText className="h-3 w-3" />
-                  <span>Plans</span>
-                </TabsTrigger>
-                <TabsTrigger value="costs" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
-                  <DollarSign className="h-3 w-3" />
-                  <span>Costs</span>
-                </TabsTrigger>
-                <TabsTrigger value="tasks" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
-                  <Package className="h-3 w-3" />
-                  <span>Tasks</span>
-                </TabsTrigger>
-                <TabsTrigger value="communication" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
-                  <Phone className="h-3 w-3" />
-                  <span>Chat</span>
-                </TabsTrigger>
-              </TabsList>
+              <div className="relative mb-4">
+                <TabsList className="flex w-full overflow-x-auto scrollbar-hide p-1 bg-gray-100 dark:bg-gray-800 gap-1 sm:grid sm:grid-cols-7">
+                  <TabsTrigger value="overview" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
+                    <Eye className="h-3 w-3 mr-1" />
+                    Overview
+                  </TabsTrigger>
+                  <TabsTrigger value="schedule" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
+                    <Calendar className="h-3 w-3 mr-1" />
+                    Schedule
+                  </TabsTrigger>
+                  <TabsTrigger value="contacts" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
+                    <Users className="h-3 w-3 mr-1" />
+                    Contacts
+                  </TabsTrigger>
+                  <TabsTrigger value="plans" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
+                    <FileText className="h-3 w-3 mr-1" />
+                    Plans
+                  </TabsTrigger>
+                  <TabsTrigger value="costs" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
+                    <DollarSign className="h-3 w-3 mr-1" />
+                    Costs
+                  </TabsTrigger>
+                  <TabsTrigger value="tasks" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
+                    <Package className="h-3 w-3 mr-1" />
+                    Tasks
+                  </TabsTrigger>
+                  <TabsTrigger value="communication" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
+                    <Phone className="h-3 w-3 mr-1" />
+                    Communication
+                  </TabsTrigger>
+                </TabsList>
+                {/* Mobile scroll indicator */}
+                <div className="sm:hidden absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-gray-100 dark:from-gray-800 to-transparent pointer-events-none flex items-center justify-center">
+                  <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
+                </div>
+              </div>
 
               <TabsContent value="overview" className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

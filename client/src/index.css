@@ -90,6 +90,16 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Hide scrollbars for clean mobile experience */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Mobile viewport adjustments */
   @media (max-width: 768px) {
     body {
