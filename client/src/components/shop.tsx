@@ -195,7 +195,19 @@ export default function Shop() {
 
   // Shop drawing upload mutations
   const createShopDrawingMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/job-plans", "PUT", data),
+    mutationFn: async (data: any) => {
+      const response = await fetch("/api/job-plans", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/job-plans"] });
       toast({ description: "Shop drawing uploaded successfully" });
