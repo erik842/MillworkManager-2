@@ -589,30 +589,30 @@ export default function EmployeeHours() {
       </div>
 
       <Tabs defaultValue="timeclock" className="w-full">
-        <TabsList className="grid w-full grid-cols-6 gap-0.5 h-auto p-1 bg-gray-100 dark:bg-gray-800">
-          <TabsTrigger value="timeclock" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1 sm:gap-0.5 h-auto p-1 bg-gray-100 dark:bg-gray-800">
+          <TabsTrigger value="timeclock" className="flex flex-col items-center py-2 px-1 sm:px-1 text-[10px] sm:text-[10px] leading-tight">
             <Clock className="h-3 w-3 mb-1" />
-            <span>{t("timeClock", displayLang)}</span>
+            <span className="text-center">{t("timeClock", displayLang)}</span>
           </TabsTrigger>
-          <TabsTrigger value="records" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+          <TabsTrigger value="records" className="flex flex-col items-center py-2 px-1 sm:px-1 text-[10px] sm:text-[10px] leading-tight">
             <FileText className="h-3 w-3 mb-1" />
-            <span>{t("timeRecords", displayLang)}</span>
+            <span className="text-center">{t("timeRecords", displayLang)}</span>
           </TabsTrigger>
-          <TabsTrigger value="export" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+          <TabsTrigger value="export" className="flex flex-col items-center py-2 px-1 sm:px-1 text-[10px] sm:text-[10px] leading-tight">
             <Package className="h-3 w-3 mb-1" />
-            <span>{t("payrollExport", displayLang)}</span>
+            <span className="text-center">{t("payrollExport", displayLang)}</span>
           </TabsTrigger>
-          <TabsTrigger value="photos" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+          <TabsTrigger value="photos" className="flex flex-col items-center py-2 px-1 sm:px-1 text-[10px] sm:text-[10px] leading-tight">
             <Camera className="h-3 w-3 mb-1" />
-            <span>{t("workPhotos", displayLang)}</span>
+            <span className="text-center">{t("workPhotos", displayLang)}</span>
           </TabsTrigger>
-          <TabsTrigger value="schedule" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+          <TabsTrigger value="schedule" className="flex flex-col items-center py-2 px-1 sm:px-1 text-[10px] sm:text-[10px] leading-tight">
             <Calendar className="h-3 w-3 mb-1" />
-            <span>{t("employeeScheduling", displayLang)}</span>
+            <span className="text-center">{t("employeeScheduling", displayLang)}</span>
           </TabsTrigger>
-          <TabsTrigger value="geofencing" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+          <TabsTrigger value="geofencing" className="flex flex-col items-center py-2 px-1 sm:px-1 text-[10px] sm:text-[10px] leading-tight">
             <MapPin className="h-3 w-3 mb-1" />
-            <span>{t("jobLocations", displayLang)}</span>
+            <span className="text-center">{t("jobLocations", displayLang)}</span>
           </TabsTrigger>
         </TabsList>
 
