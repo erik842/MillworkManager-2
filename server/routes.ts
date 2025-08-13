@@ -2007,8 +2007,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Update job plan with uploaded PDF
   app.put("/api/job-plans", isAuthenticated, async (req, res) => {
-    if (!req.body.planFileURL || !req.body.jobId) {
-      return res.status(400).json({ error: "planFileURL and jobId are required" });
+    if (!req.body.planFileURL) {
+      return res.status(400).json({ error: "planFileURL is required" });
     }
 
     const userId = (req.user as any)?.claims?.sub;
