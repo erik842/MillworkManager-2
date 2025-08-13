@@ -2220,49 +2220,115 @@ export default function JobFolders() {
                   </Button>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <Table className="min-w-full">
+                {/* Desktop table view */}
+                <div className="hidden lg:block overflow-x-auto">
+                  <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="min-w-[120px]">Task</TableHead>
-                        <TableHead className="min-w-[80px] text-xs">Proj. Hrs</TableHead>
-                        <TableHead className="min-w-[80px] text-xs">Actual Hrs</TableHead>
-                        <TableHead className="min-w-[80px]">Status</TableHead>
-                        <TableHead className="min-w-[100px] text-xs">Assigned</TableHead>
-                        <TableHead className="min-w-[80px]">Actions</TableHead>
+                        <TableHead>Task</TableHead>
+                        <TableHead className="text-xs">Proj. Hrs</TableHead>
+                        <TableHead className="text-xs">Actual Hrs</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-xs">Assigned</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
-                  <TableBody>
-                    {jobTasks.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="text-center text-gray-500 py-8">
-                          No tasks created yet
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      jobTasks.map((task) => (
-                        <TableRow key={task.id}>
-                          <TableCell className="font-medium text-xs sm:text-sm max-w-[120px] truncate">{task.taskName}</TableCell>
-                          <TableCell className="text-xs sm:text-sm">{task.projectedHours || "-"}</TableCell>
-                          <TableCell className="text-xs sm:text-sm">{task.actualHours || "-"}</TableCell>
-                          <TableCell>
-                            <Badge className={`${getStatusColor(task.status)} text-white text-xs`}>
+                    <TableBody>
+                      {jobTasks.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center text-gray-500 py-8">
+                            No tasks created yet
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        jobTasks.map((task) => (
+                          <TableRow key={task.id}>
+                            <TableCell className="font-medium">{task.taskName}</TableCell>
+                            <TableCell className="text-sm">{task.projectedHours || "-"}</TableCell>
+                            <TableCell className="text-sm">{task.actualHours || "-"}</TableCell>
+                            <TableCell>
+                              <Badge className={`${getStatusColor(task.status)} text-white text-xs`}>
+                                {task.status.replace('_', ' ')}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-sm">
+                              {!task.assignedTo 
+                                ? "Unassigned"
+                                : task.assignedTo === "other"
+                                ? "Other Employee"
+                                : employees.find(emp => emp.id === task.assignedTo)?.name || "Unknown Employee"
+                              }
+                            </TableCell>
+                            <TableCell>
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => {
+                                  setEditingTask({
+                                    taskName: task.taskName,
+                                    projectedHours: task.projectedHours || "",
+                                    assignedTo: task.assignedTo || "",
+                                    startDate: task.startDate ? new Date(task.startDate).toISOString().split('T')[0] : "",
+                                    notes: task.notes || "",
+                                  });
+                                  setShowEditTask(true);
+                                }}
+                              >
+                                Edit
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile card view */}
+                <div className="lg:hidden space-y-3">
+                  {jobTasks.length === 0 ? (
+                    <div className="text-center text-gray-500 py-8">
+                      No tasks created yet
+                    </div>
+                  ) : (
+                    jobTasks.map((task) => (
+                      <Card key={task.id} className="p-4">
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between">
+                            <h5 className="font-medium text-sm leading-tight">{task.taskName}</h5>
+                            <Badge className={`${getStatusColor(task.status)} text-white text-xs shrink-0`}>
                               {task.status.replace('_', ' ')}
                             </Badge>
-                          </TableCell>
-                          <TableCell className="text-xs max-w-[100px] truncate">
-                            {!task.assignedTo 
-                              ? "Unassigned"
-                              : task.assignedTo === "other"
-                              ? "Other Employee"
-                              : employees.find(emp => emp.id === task.assignedTo)?.name || "Unknown Employee"
-                            }
-                          </TableCell>
-                          <TableCell>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-3 text-xs text-gray-600">
+                            <div className="flex justify-between">
+                              <span>Projected:</span>
+                              <span className="font-medium">{task.projectedHours || "-"} hrs</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span>Actual:</span>
+                              <span className="font-medium">{task.actualHours || "-"} hrs</span>
+                            </div>
+                          </div>
+                          
+                          <div className="text-xs text-gray-600">
+                            <span>Assigned to: </span>
+                            <span className="font-medium">
+                              {!task.assignedTo 
+                                ? "Unassigned"
+                                : task.assignedTo === "other"
+                                ? "Other Employee"
+                                : employees.find(emp => emp.id === task.assignedTo)?.name || "Unknown Employee"
+                              }
+                            </span>
+                          </div>
+                          
+                          <div className="flex justify-end pt-2">
                             <Button 
                               variant="outline" 
                               size="sm"
-                              className="text-xs py-1 px-2"
+                              className="text-xs py-1 px-3"
                               onClick={() => {
                                 setEditingTask({
                                   taskName: task.taskName,
@@ -2274,14 +2340,13 @@ export default function JobFolders() {
                                 setShowEditTask(true);
                               }}
                             >
-                              Edit
+                              Edit Task
                             </Button>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
+                          </div>
+                        </div>
+                      </Card>
+                    ))
+                  )}
                 </div>
               </TabsContent>
 
