@@ -1792,8 +1792,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const drawing = await storage.addJobPlan({
-        jobId: "shop-drawings", // Shop drawings category
-        planType: type,
+        jobId: null, // Shop drawings don't belong to specific jobs
+        planType: type || "shop_drawing",
         filePath: fileUrl,
         fileName: title,
         uploadedBy: userId,
@@ -2025,7 +2025,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update job with plan file path
       const jobPlan = await storage.addJobPlan({
-        jobId: req.body.jobId,
+        jobId: req.body.jobId || null, // Allow null for shop drawings
         planType: req.body.planType || 'general',
         filePath: objectPath,
         fileName: req.body.fileName || 'plan.pdf',

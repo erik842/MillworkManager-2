@@ -295,7 +295,7 @@ export default function Shop() {
       // Create job plan entry for the shop drawing
       createShopDrawingMutation.mutate({
         planFileURL: uploadURL,
-        jobId: "shop-drawings", // Generic shop drawings category
+        jobId: null, // No specific job for shop drawings
         planType: "shop_drawing",
         fileName: fileName,
       });
