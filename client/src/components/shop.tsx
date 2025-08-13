@@ -1388,22 +1388,17 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Detailed cabinet construction drawings and specifications</p>
                 <div className="space-y-2">
-                  {/* Debug: Show all drawings to troubleshoot */}
-                  {shopDrawings.length === 0 ? (
-                    <p className="text-sm text-gray-500">No drawings uploaded</p>
+                  {shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).length === 0 ? (
+                    <p className="text-sm text-gray-500">No cabinet plans uploaded</p>
                   ) : (
-                    shopDrawings.map(plan => (
+                    shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).map(plan => (
                       <div key={plan.id} className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <span className="text-sm truncate block">{plan.title}</span>
-                          <span className="text-xs text-gray-400">Type: {plan.planType}</span>
-                        </div>
+                        <span className="text-sm truncate">{plan.title}</span>
                         <Button 
                           variant="ghost" 
                           size="sm"
                           onClick={() => {
                             if (plan.filePath) {
-                              // Open the file in a new tab using the correct route
                               window.open(plan.filePath, '_blank');
                             } else if (plan.fileUrl) {
                               window.open(plan.fileUrl, '_blank');
@@ -1415,7 +1410,6 @@ export default function Shop() {
                       </div>
                     ))
                   )}
-                  <p className="text-xs text-gray-400 mt-2">Total drawings: {shopDrawings.length}</p>
                 </div>
                 <ObjectUploader
                   maxNumberOfFiles={3}
@@ -1458,7 +1452,28 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Custom millwork and trim detail drawings</p>
                 <div className="space-y-2">
-                  <p className="text-sm text-gray-500">No millwork details uploaded</p>
+                  {shopDrawings.filter(plan => plan.planType === 'millwork_detail' || plan.title?.toLowerCase().includes('millwork')).length === 0 ? (
+                    <p className="text-sm text-gray-500">No millwork details uploaded</p>
+                  ) : (
+                    shopDrawings.filter(plan => plan.planType === 'millwork_detail' || plan.title?.toLowerCase().includes('millwork')).map(plan => (
+                      <div key={plan.id} className="flex items-center justify-between">
+                        <span className="text-sm truncate">{plan.title}</span>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => {
+                            if (plan.filePath) {
+                              window.open(plan.filePath, '_blank');
+                            } else if (plan.fileUrl) {
+                              window.open(plan.fileUrl, '_blank');
+                            }
+                          }}
+                        >
+                          <Eye size={12} />
+                        </Button>
+                      </div>
+                    ))
+                  )}
                 </div>
                 <ObjectUploader
                   maxNumberOfFiles={3}
@@ -1501,7 +1516,28 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Step-by-step assembly and installation guides</p>
                 <div className="space-y-2">
-                  <p className="text-sm text-gray-500">No assembly drawings uploaded</p>
+                  {shopDrawings.filter(plan => plan.planType === 'assembly_drawing' || plan.title?.toLowerCase().includes('assembly')).length === 0 ? (
+                    <p className="text-sm text-gray-500">No assembly drawings uploaded</p>
+                  ) : (
+                    shopDrawings.filter(plan => plan.planType === 'assembly_drawing' || plan.title?.toLowerCase().includes('assembly')).map(plan => (
+                      <div key={plan.id} className="flex items-center justify-between">
+                        <span className="text-sm truncate">{plan.title}</span>
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => {
+                            if (plan.filePath) {
+                              window.open(plan.filePath, '_blank');
+                            } else if (plan.fileUrl) {
+                              window.open(plan.fileUrl, '_blank');
+                            }
+                          }}
+                        >
+                          <Eye size={12} />
+                        </Button>
+                      </div>
+                    ))
+                  )}
                 </div>
                 <ObjectUploader
                   maxNumberOfFiles={3}
@@ -1558,7 +1594,17 @@ export default function Shop() {
                           </p>
                         </div>
                       </div>
-                      <Button variant="ghost" size="sm">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => {
+                          if (drawing.filePath) {
+                            window.open(drawing.filePath, '_blank');
+                          } else if (drawing.fileUrl) {
+                            window.open(drawing.fileUrl, '_blank');
+                          }
+                        }}
+                      >
                         <Eye size={14} />
                       </Button>
                     </div>
