@@ -1322,41 +1322,45 @@ export default function JobFolders() {
       {/* Job Details Dialog */}
       {selectedJob && (
         <Dialog open={showJobDetails} onOpenChange={setShowJobDetails}>
-          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center justify-between">
-                <div>
-                  <span className="text-xl font-bold">{selectedJob.name}</span>
-                  <div className="text-sm text-gray-600">Job #{selectedJob.jobNumber} • {selectedJob.client}</div>
+          <DialogContent className="w-[95vw] max-w-6xl max-h-[90vh] overflow-y-auto p-3 sm:p-6">
+            <DialogHeader className="pb-4">
+              <DialogTitle className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-lg sm:text-xl font-bold truncate">{selectedJob.name || selectedJob.jobAddress || 'Untitled Job'}</h1>
+                  <div className="text-sm text-gray-600">Job #{selectedJob.jobNumber} • {selectedJob.builder}</div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    onClick={() => setShowJobDetails(false)}
-                  >
-                    ← Back to Jobs
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    onClick={() => {
-                      handleEditJob(selectedJob);
-                      setShowJobDetails(false); // Close the dialog when editing
-                    }}
-                  >
-                    <Edit size={14} className="mr-1" />
-                    Edit Job
-                  </Button>
-                  <Badge className={`${getStatusColor(selectedJob.status)} text-white`}>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 shrink-0">
+                  <Badge className={`${getStatusColor(selectedJob.status)} text-white self-start`}>
                     {getStatusLabel(selectedJob.status)}
                   </Badge>
+                  <div className="flex gap-2 w-full sm:w-auto">
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="flex-1 sm:flex-none text-xs py-2"
+                      onClick={() => setShowJobDetails(false)}
+                    >
+                      ← Back
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="flex-1 sm:flex-none text-xs py-2"
+                      onClick={() => {
+                        handleEditJob(selectedJob);
+                        setShowJobDetails(false); // Close the dialog when editing
+                      }}
+                    >
+                      <Edit size={12} className="mr-1" />
+                      Edit
+                    </Button>
+                  </div>
                 </div>
               </DialogTitle>
             </DialogHeader>
 
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="grid w-full grid-cols-7 gap-0.5 h-auto p-1 bg-gray-100 dark:bg-gray-800 mb-4">
+              <TabsList className="flex flex-wrap justify-start sm:grid sm:grid-cols-7 gap-0.5 h-auto p-1 bg-gray-100 dark:bg-gray-800 mb-4">
                 <TabsTrigger value="overview" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
                   <Eye className="h-3 w-3 mb-1" />
                   <span>View</span>
@@ -1388,7 +1392,7 @@ export default function JobFolders() {
               </TabsList>
 
               <TabsContent value="overview" className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                   <Card>
                     <CardContent className="p-4">
                       <h4 className="font-semibold mb-3 flex items-center">
@@ -1396,13 +1400,13 @@ export default function JobFolders() {
                         Job Information
                       </h4>
                       <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
+                        <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
                           <span className="text-gray-600">Builder:</span>
-                          <span>{selectedJob.client || selectedJob.builder}</span>
+                          <span className="break-words text-right sm:text-left">{selectedJob.client || selectedJob.builder}</span>
                         </div>
-                        <div className="flex justify-between">
+                        <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
                           <span className="text-gray-600">Address:</span>
-                          <span>{selectedJob.jobAddress || "Not set"}</span>
+                          <span className="break-words text-right sm:text-left">{selectedJob.jobAddress || "Not set"}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-600">Working Hours:</span>
@@ -2216,17 +2220,18 @@ export default function JobFolders() {
                   </Button>
                 </div>
 
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Task</TableHead>
-                      <TableHead>Projected Hours</TableHead>
-                      <TableHead>Actual Hours</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Assigned To</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
+                <div className="overflow-x-auto">
+                  <Table className="min-w-full">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="min-w-[120px]">Task</TableHead>
+                        <TableHead className="min-w-[80px] text-xs">Proj. Hrs</TableHead>
+                        <TableHead className="min-w-[80px] text-xs">Actual Hrs</TableHead>
+                        <TableHead className="min-w-[80px]">Status</TableHead>
+                        <TableHead className="min-w-[100px] text-xs">Assigned</TableHead>
+                        <TableHead className="min-w-[80px]">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {jobTasks.length === 0 ? (
                       <TableRow>
@@ -2237,15 +2242,15 @@ export default function JobFolders() {
                     ) : (
                       jobTasks.map((task) => (
                         <TableRow key={task.id}>
-                          <TableCell className="font-medium">{task.taskName}</TableCell>
-                          <TableCell>{task.projectedHours || "-"}</TableCell>
-                          <TableCell>{task.actualHours || "-"}</TableCell>
+                          <TableCell className="font-medium text-xs sm:text-sm max-w-[120px] truncate">{task.taskName}</TableCell>
+                          <TableCell className="text-xs sm:text-sm">{task.projectedHours || "-"}</TableCell>
+                          <TableCell className="text-xs sm:text-sm">{task.actualHours || "-"}</TableCell>
                           <TableCell>
-                            <Badge className={`${getStatusColor(task.status)} text-white`}>
+                            <Badge className={`${getStatusColor(task.status)} text-white text-xs`}>
                               {task.status.replace('_', ' ')}
                             </Badge>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="text-xs max-w-[100px] truncate">
                             {!task.assignedTo 
                               ? "Unassigned"
                               : task.assignedTo === "other"
@@ -2257,6 +2262,7 @@ export default function JobFolders() {
                             <Button 
                               variant="outline" 
                               size="sm"
+                              className="text-xs py-1 px-2"
                               onClick={() => {
                                 setEditingTask({
                                   taskName: task.taskName,
@@ -2276,6 +2282,7 @@ export default function JobFolders() {
                     )}
                   </TableBody>
                 </Table>
+                </div>
               </TabsContent>
 
               <TabsContent value="communication" className="h-[600px] flex flex-col">
