@@ -1292,14 +1292,35 @@ export default function JobFolders() {
             </DialogHeader>
 
             <Tabs defaultValue="overview" className="w-full">
-              <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-7 sm:h-10 sm:p-1">
-                <TabsTrigger value="overview" className="flex-1 min-w-[80px] text-xs sm:text-sm">Overview</TabsTrigger>
-                <TabsTrigger value="schedule" className="flex-1 min-w-[80px] text-xs sm:text-sm">Schedule</TabsTrigger>
-                <TabsTrigger value="contacts" className="flex-1 min-w-[80px] text-xs sm:text-sm">Contacts</TabsTrigger>
-                <TabsTrigger value="plans" className="flex-1 min-w-[70px] text-xs sm:text-sm">Plans</TabsTrigger>
-                <TabsTrigger value="costs" className="flex-1 min-w-[70px] text-xs sm:text-sm">Costs</TabsTrigger>
-                <TabsTrigger value="tasks" className="flex-1 min-w-[70px] text-xs sm:text-sm">Tasks</TabsTrigger>
-                <TabsTrigger value="communication" className="flex-1 min-w-[100px] text-xs sm:text-sm">Communication</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 gap-1 h-auto p-1 bg-gray-100 dark:bg-gray-800">
+                <TabsTrigger value="overview" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
+                  <Eye className="h-3 w-3" />
+                  <span>Overview</span>
+                </TabsTrigger>
+                <TabsTrigger value="schedule" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
+                  <Calendar className="h-3 w-3" />
+                  <span>Schedule</span>
+                </TabsTrigger>
+                <TabsTrigger value="contacts" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
+                  <Users className="h-3 w-3" />
+                  <span>Contacts</span>
+                </TabsTrigger>
+                <TabsTrigger value="plans" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
+                  <FileText className="h-3 w-3" />
+                  <span>Plans</span>
+                </TabsTrigger>
+                <TabsTrigger value="costs" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
+                  <DollarSign className="h-3 w-3" />
+                  <span>Costs</span>
+                </TabsTrigger>
+                <TabsTrigger value="tasks" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
+                  <Package className="h-3 w-3" />
+                  <span>Tasks</span>
+                </TabsTrigger>
+                <TabsTrigger value="communication" className="px-1 py-2 text-xs flex flex-col items-center space-y-1">
+                  <Phone className="h-3 w-3" />
+                  <span>Chat</span>
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="overview" className="space-y-4">
