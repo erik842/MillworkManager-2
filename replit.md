@@ -100,3 +100,12 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - **Complete Shop Schedule Management**: Fixed schedule creation errors, added status update functionality, and implemented "Done" tab for completed tasks
 - **Material Request Completion**: Added "Complete" status and "Prior" tab for completed material requests with full mobile responsiveness
 - **Seamless Status Workflow**: Tasks and requests automatically move to respective prior/done tabs when marked complete
+
+### August 13, 2025 (File Upload & Shop Drawings Enhancement)
+- **Shop Drawings File Upload System**: Implemented comprehensive file upload functionality for shop drawings
+- **Object Storage Integration**: Set up secure cloud storage for drawing files with authentication and access control
+- **Multi-Format Support**: Upload support for PDF, DWG, JPG, PNG files up to 50MB
+- **Viewing and Download**: Added view and download buttons for uploaded drawings with proper file handling
+- **Empty State Design**: Created user-friendly empty state for when no drawings are uploaded
+- **Mobile Tab Layout Fix**: Fixed Time Tracking tab spacing issues with responsive grid layout (2 cols mobile, 3 tablet, 6 desktop)
+- **File Management Interface**: Professional file management with upload progress, error handling, and success feedback

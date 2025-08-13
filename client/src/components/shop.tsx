@@ -252,10 +252,20 @@ export default function Shop() {
   // Upload handlers for shop drawings
   const handleGetUploadParameters = async () => {
     try {
-      const response = await apiRequest("/api/objects/upload", "POST", {}) as { uploadURL: string };
+      const response = await fetch("/api/objects/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json() as { uploadURL: string };
       return {
         method: 'PUT' as const,
-        url: response.uploadURL,
+        url: data.uploadURL,
       };
     } catch (error) {
       console.error("Error getting upload parameters:", error);
