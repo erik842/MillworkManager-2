@@ -403,9 +403,12 @@ export default function Shop() {
   const handleScheduleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const data = {
-      ...scheduleForm,
+      jobId: scheduleForm.jobId || null,
+      taskName: scheduleForm.taskDescription, // Map taskDescription to taskName for backend
+      assignedTo: scheduleForm.assignedTo || null,
       scheduledDate: new Date(scheduleForm.scheduledDate),
       estimatedHours: scheduleForm.estimatedHours ? parseFloat(scheduleForm.estimatedHours) : null,
+      description: scheduleForm.notes || null, // Map notes to description for backend
     };
 
     if (editingSchedule) {
@@ -1143,14 +1146,14 @@ export default function Shop() {
               <div>
                 <Label htmlFor="assignedTo">Assigned To</Label>
                 <Select
-                  value={scheduleForm.assignedTo}
-                  onValueChange={(value) => setScheduleForm(prev => ({ ...prev, assignedTo: value }))}
+                  value={scheduleForm.assignedTo || "none"}
+                  onValueChange={(value) => setScheduleForm(prev => ({ ...prev, assignedTo: value === "none" ? "" : value }))}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select employee" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Unassigned</SelectItem>
+                    <SelectItem value="none">Unassigned</SelectItem>
                     {employees.map((employee) => (
                       <SelectItem key={employee.id} value={employee.id}>
                         {employee.name}
