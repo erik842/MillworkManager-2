@@ -1292,42 +1292,36 @@ export default function JobFolders() {
             </DialogHeader>
 
             <Tabs defaultValue="overview" className="w-full">
-              <div className="relative mb-4">
-                <TabsList className="flex w-full overflow-x-auto scrollbar-hide p-1 bg-gray-100 dark:bg-gray-800 gap-1 sm:grid sm:grid-cols-7">
-                  <TabsTrigger value="overview" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
-                    <Eye className="h-3 w-3 mr-1" />
-                    Overview
-                  </TabsTrigger>
-                  <TabsTrigger value="schedule" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
-                    <Calendar className="h-3 w-3 mr-1" />
-                    Schedule
-                  </TabsTrigger>
-                  <TabsTrigger value="contacts" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
-                    <Users className="h-3 w-3 mr-1" />
-                    Contacts
-                  </TabsTrigger>
-                  <TabsTrigger value="plans" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
-                    <FileText className="h-3 w-3 mr-1" />
-                    Plans
-                  </TabsTrigger>
-                  <TabsTrigger value="costs" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
-                    <DollarSign className="h-3 w-3 mr-1" />
-                    Costs
-                  </TabsTrigger>
-                  <TabsTrigger value="tasks" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
-                    <Package className="h-3 w-3 mr-1" />
-                    Tasks
-                  </TabsTrigger>
-                  <TabsTrigger value="communication" className="flex-shrink-0 px-3 py-2 text-xs whitespace-nowrap">
-                    <Phone className="h-3 w-3 mr-1" />
-                    Communication
-                  </TabsTrigger>
-                </TabsList>
-                {/* Mobile scroll indicator */}
-                <div className="sm:hidden absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-gray-100 dark:from-gray-800 to-transparent pointer-events-none flex items-center justify-center">
-                  <div className="w-1 h-1 bg-gray-400 rounded-full"></div>
-                </div>
-              </div>
+              <TabsList className="grid w-full grid-cols-7 gap-0.5 h-auto p-1 bg-gray-100 dark:bg-gray-800 mb-4">
+                <TabsTrigger value="overview" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+                  <Eye className="h-3 w-3 mb-1" />
+                  <span>View</span>
+                </TabsTrigger>
+                <TabsTrigger value="schedule" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+                  <Calendar className="h-3 w-3 mb-1" />
+                  <span>Schedule</span>
+                </TabsTrigger>
+                <TabsTrigger value="contacts" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+                  <Users className="h-3 w-3 mb-1" />
+                  <span>Contacts</span>
+                </TabsTrigger>
+                <TabsTrigger value="plans" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+                  <FileText className="h-3 w-3 mb-1" />
+                  <span>Plans</span>
+                </TabsTrigger>
+                <TabsTrigger value="costs" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+                  <DollarSign className="h-3 w-3 mb-1" />
+                  <span>Costs</span>
+                </TabsTrigger>
+                <TabsTrigger value="tasks" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+                  <Package className="h-3 w-3 mb-1" />
+                  <span>Tasks</span>
+                </TabsTrigger>
+                <TabsTrigger value="communication" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+                  <Phone className="h-3 w-3 mb-1" />
+                  <span>Chat</span>
+                </TabsTrigger>
+              </TabsList>
 
               <TabsContent value="overview" className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
