@@ -26,7 +26,6 @@ import {
   Wrench,
   Boxes,
   ClipboardList,
-  Settings,
   Archive,
   ArrowLeft,
   Upload,
@@ -558,10 +557,7 @@ export default function Shop() {
               <FileText className="h-3 w-3 mb-1" />
               <span>Drawings</span>
             </TabsTrigger>
-            <TabsTrigger value="settings" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
-              <Settings className="h-3 w-3 mb-1" />
-              <span>Settings</span>
-            </TabsTrigger>
+
           </TabsList>
 
           {/* Materials Tab */}
@@ -898,26 +894,7 @@ export default function Shop() {
           </TabsContent>
 
           {/* Settings Tab */}
-          <TabsContent value="settings" className="mt-4">
-            <div className="space-y-4">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Shop Settings</h2>
-              
-              <Card>
-                <CardHeader>
-                  <CardTitle>Shop Configuration</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Configure shop settings, material categories, and default values.
-                  </p>
-                  <Button variant="outline" className="w-full sm:w-auto">
-                    <Settings className="h-4 w-4 mr-2" />
-                    Manage Settings
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
+
         </Tabs>
       </div>
 
