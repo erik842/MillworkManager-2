@@ -1360,7 +1360,7 @@ export default function Shop() {
               }}
               onComplete={async (result) => {
                 try {
-                  for (const file of result.successful) {
+                  for (const file of result.successful || []) {
                     await apiRequest("POST", "/api/shop/drawings", {
                       title: file.name,
                       type: "shop_drawing",
@@ -1398,10 +1398,12 @@ export default function Shop() {
                           variant="ghost" 
                           size="sm"
                           onClick={() => {
-                            if (plan.filePath) {
-                              window.open(plan.filePath, '_blank');
-                            } else if (plan.fileUrl) {
-                              window.open(plan.fileUrl, '_blank');
+                            const fileUrl = plan.filePath || plan.fileUrl;
+                            if (fileUrl) {
+                              // Convert direct storage URLs to authenticated route
+                              const fileName = fileUrl.split('/').pop();
+                              const authenticatedUrl = `/api/shop/drawings/file/${fileName}`;
+                              window.open(authenticatedUrl, '_blank');
                             }
                           }}
                         >
@@ -1424,7 +1426,7 @@ export default function Shop() {
                   }}
                   onComplete={async (result) => {
                     try {
-                      for (const file of result.successful) {
+                      for (const file of result.successful || []) {
                         await apiRequest("POST", "/api/shop/drawings", {
                           title: `Cabinet Plan - ${file.name}`,
                           type: "cabinet_plan",
@@ -1462,10 +1464,12 @@ export default function Shop() {
                           variant="ghost" 
                           size="sm"
                           onClick={() => {
-                            if (plan.filePath) {
-                              window.open(plan.filePath, '_blank');
-                            } else if (plan.fileUrl) {
-                              window.open(plan.fileUrl, '_blank');
+                            const fileUrl = plan.filePath || plan.fileUrl;
+                            if (fileUrl) {
+                              // Convert direct storage URLs to authenticated route
+                              const fileName = fileUrl.split('/').pop();
+                              const authenticatedUrl = `/api/shop/drawings/file/${fileName}`;
+                              window.open(authenticatedUrl, '_blank');
                             }
                           }}
                         >
@@ -1488,7 +1492,7 @@ export default function Shop() {
                   }}
                   onComplete={async (result) => {
                     try {
-                      for (const file of result.successful) {
+                      for (const file of result.successful || []) {
                         await apiRequest("POST", "/api/shop/drawings", {
                           title: `Millwork Detail - ${file.name}`,
                           type: "millwork_detail",
@@ -1526,10 +1530,12 @@ export default function Shop() {
                           variant="ghost" 
                           size="sm"
                           onClick={() => {
-                            if (plan.filePath) {
-                              window.open(plan.filePath, '_blank');
-                            } else if (plan.fileUrl) {
-                              window.open(plan.fileUrl, '_blank');
+                            const fileUrl = plan.filePath || plan.fileUrl;
+                            if (fileUrl) {
+                              // Convert direct storage URLs to authenticated route
+                              const fileName = fileUrl.split('/').pop();
+                              const authenticatedUrl = `/api/shop/drawings/file/${fileName}`;
+                              window.open(authenticatedUrl, '_blank');
                             }
                           }}
                         >
@@ -1552,7 +1558,7 @@ export default function Shop() {
                   }}
                   onComplete={async (result) => {
                     try {
-                      for (const file of result.successful) {
+                      for (const file of result.successful || []) {
                         await apiRequest("POST", "/api/shop/drawings", {
                           title: `Assembly Drawing - ${file.name}`,
                           type: "assembly_drawing",

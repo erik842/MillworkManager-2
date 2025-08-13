@@ -12,7 +12,9 @@ const ACL_POLICY_METADATA_KEY = "custom:aclPolicy";
 // - GROUP_MEMBER: the users who are members of a specific group;
 // - SUBSCRIBER: the users who are subscribers of a specific service / content
 //   creator.
-export enum ObjectAccessGroupType {}
+export enum ObjectAccessGroupType {
+  AUTHENTICATED_USERS = "AUTHENTICATED_USERS"
+}
 
 // The logic user group that can access the object.
 export interface ObjectAccessGroup {
@@ -82,21 +84,24 @@ abstract class BaseObjectAccessGroup implements ObjectAccessGroup {
   public abstract hasMember(userId: string): Promise<boolean>;
 }
 
+// Access group for all authenticated users
+class AuthenticatedUsersAccessGroup extends BaseObjectAccessGroup {
+  constructor(id: string) {
+    super(ObjectAccessGroupType.AUTHENTICATED_USERS, id);
+  }
+
+  async hasMember(userId: string): Promise<boolean> {
+    // Any valid userId means the user is authenticated
+    return !!userId;
+  }
+}
+
 function createObjectAccessGroup(
   group: ObjectAccessGroup,
 ): BaseObjectAccessGroup {
   switch (group.type) {
-    // Implement the case for each type of access group to instantiate.
-    //
-    // For example:
-    // case "USER_LIST":
-    //   return new UserListAccessGroup(group.id);
-    // case "EMAIL_DOMAIN":
-    //   return new EmailDomainAccessGroup(group.id);
-    // case "GROUP_MEMBER":
-    //   return new GroupMemberAccessGroup(group.id);
-    // case "SUBSCRIBER":
-    //   return new SubscriberAccessGroup(group.id);
+    case ObjectAccessGroupType.AUTHENTICATED_USERS:
+      return new AuthenticatedUsersAccessGroup(group.id);
     default:
       throw new Error(`Unknown access group type: ${group.type}`);
   }

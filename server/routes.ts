@@ -6,7 +6,7 @@ import {
   ObjectStorageService,
   ObjectNotFoundError,
 } from "./objectStorage";
-import { ObjectPermission } from "./objectAcl";
+import { ObjectPermission, ObjectAccessGroupType } from "./objectAcl";
 import { 
   insertEmployeeSchema, 
   insertTimeEntrySchema, 
@@ -1714,11 +1714,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Serve shop drawing file with authentication
+  app.get("/api/shop/drawings/file/*", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.claims?.sub;
+      const filePath = req.params[0]; // Get the path after /file/
+      
+      const objectStorageService = new ObjectStorageService();
+      const objectFile = await objectStorageService.getObjectEntityFile(filePath);
+      
+      // Check if user can access this file
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        userId,
+        objectFile,
+        requestedPermission: ObjectPermission.READ
+      });
+      
+      if (!canAccess) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Stream the file content
+      const stream = objectFile.createReadStream();
+      
+      // Set appropriate content type
+      const fileName = objectFile.name;
+      if (fileName.endsWith('.pdf')) {
+        res.setHeader('Content-Type', 'application/pdf');
+      } else if (fileName.endsWith('.png')) {
+        res.setHeader('Content-Type', 'image/png');
+      } else if (fileName.endsWith('.jpg') || fileName.endsWith('.jpeg')) {
+        res.setHeader('Content-Type', 'image/jpeg');
+      } else {
+        res.setHeader('Content-Type', 'application/octet-stream');
+      }
+      
+      stream.pipe(res);
+    } catch (error) {
+      console.error("Error serving shop drawing file:", error);
+      res.status(404).json({ error: "File not found" });
+    }
+  });
+
   // Create shop drawing
   app.post("/api/shop/drawings", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
       const { title, type, fileUrl } = req.body;
+      
+      // Set ACL policy for the uploaded file to allow authenticated access
+      try {
+        const objectStorageService = new ObjectStorageService();
+        const objectFile = await objectStorageService.getObjectEntityFile(fileUrl);
+        
+        // Set ACL policy to allow the uploader and any authenticated user to read
+        await objectStorageService.setObjectAclPolicy(objectFile, {
+          owner: userId,
+          visibility: "private",
+          aclRules: [{
+            group: { type: ObjectAccessGroupType.AUTHENTICATED_USERS, id: "authenticated" },
+            permission: ObjectPermission.READ
+          }]
+        });
+      } catch (aclError) {
+        console.error("Error setting ACL policy:", aclError);
+        // Continue with drawing creation even if ACL setting fails
+      }
       
       const drawing = await storage.addJobPlan({
         jobId: null, // Shop drawings don't belong to specific jobs
