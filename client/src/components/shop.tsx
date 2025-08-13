@@ -219,7 +219,7 @@ export default function Shop() {
   });
 
   const deleteShopDrawingMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/job-plans/${id}`, "DELETE"),
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/job-plans/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/job-plans"] });
       toast({ description: "Shop drawing deleted successfully" });
