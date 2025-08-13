@@ -27,7 +27,8 @@ import {
   Boxes,
   ClipboardList,
   Settings,
-  Archive
+  Archive,
+  ArrowLeft
 } from "lucide-react";
 import type { 
   ShopMaterial, 
@@ -38,6 +39,7 @@ import type {
   JobPlan 
 } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
+import { Link } from "wouter";
 
 export default function Shop() {
   const { toast } = useToast();
@@ -374,6 +376,13 @@ export default function Shop() {
         <div className="px-3 sm:px-4 py-3">
           <div className="flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center space-x-3">
+              <Link href="/" className="flex-shrink-0">
+                <Button variant="ghost" size="sm" className="py-2 px-3">
+                  <ArrowLeft className="h-4 w-4 mr-1" />
+                  <span className="hidden sm:inline">Back to Home</span>
+                  <span className="sm:hidden">Home</span>
+                </Button>
+              </Link>
               <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
                 <Wrench className="text-white" size={20} />
               </div>

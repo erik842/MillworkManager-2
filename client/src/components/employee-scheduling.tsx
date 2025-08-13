@@ -13,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/hooks/use-language";
 import { t } from "@/lib/translations";
-import { Calendar, Clock, User, MapPin, Plus, Edit, Trash2, Eye, Users, AlertTriangle, Copy, RefreshCw } from "lucide-react";
+import { Calendar, Clock, User, MapPin, Plus, Edit, Trash2, Eye, Users, AlertTriangle, Copy, RefreshCw, ArrowLeft, Home } from "lucide-react";
+import { Link } from "wouter";
 import type { Employee, Job, EmployeeSchedule, InsertEmployeeSchedule } from "@shared/schema";
 
 export function EmployeeScheduling() {
@@ -244,9 +245,18 @@ export function EmployeeScheduling() {
     <div className="px-3 sm:px-4 py-4 space-y-6">
       {/* Mobile-Optimized Header with Controls */}
       <div className="space-y-4">
-        <div className="text-center sm:text-left">
-          <h2 className="text-xl sm:text-2xl font-bold">{t("employeeScheduling", displayLang)}</h2>
-          <p className="text-sm sm:text-base text-gray-600">Plan and coordinate employee work assignments</p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
+          <div className="text-center sm:text-left">
+            <h2 className="text-xl sm:text-2xl font-bold">{t("employeeScheduling", displayLang)}</h2>
+            <p className="text-sm sm:text-base text-gray-600">Plan and coordinate employee work assignments</p>
+          </div>
+          <Link href="/" className="flex-shrink-0">
+            <Button variant="ghost" size="sm" className="py-2 px-3">
+              <ArrowLeft className="h-4 w-4 mr-1" />
+              <span className="hidden sm:inline">Back to Home</span>
+              <span className="sm:hidden">Home</span>
+            </Button>
+          </Link>
         </div>
         
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
