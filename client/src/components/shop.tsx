@@ -119,7 +119,7 @@ export default function Shop() {
 
   // Mutations
   const createMaterialMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/shop/materials", "POST", data),
+    mutationFn: (data: any) => apiRequest("POST", "/api/shop/materials", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/shop/materials"] });
       toast({ description: "Material added successfully" });
@@ -132,7 +132,7 @@ export default function Shop() {
 
   const updateMaterialMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => 
-      apiRequest(`/api/shop/materials/${id}`, "PUT", data),
+      apiRequest("PUT", `/api/shop/materials/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/shop/materials"] });
       toast({ description: "Material updated successfully" });
@@ -144,7 +144,7 @@ export default function Shop() {
   });
 
   const createRequestMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/shop/requests", "POST", data),
+    mutationFn: (data: any) => apiRequest("POST", "/api/shop/requests", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/shop/requests"] });
       toast({ description: "Request created successfully" });
@@ -157,7 +157,7 @@ export default function Shop() {
 
   const updateRequestMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => 
-      apiRequest(`/api/shop/requests/${id}`, "PUT", data),
+      apiRequest("PUT", `/api/shop/requests/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/shop/requests"] });
       toast({ description: "Request updated successfully" });
@@ -169,7 +169,7 @@ export default function Shop() {
   });
 
   const createScheduleMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("/api/shop/schedule", "POST", data),
+    mutationFn: (data: any) => apiRequest("POST", "/api/shop/schedule", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/shop/schedule"] });
       toast({ description: "Schedule item created successfully" });
@@ -182,7 +182,7 @@ export default function Shop() {
 
   const updateScheduleMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => 
-      apiRequest(`/api/shop/schedule/${id}`, "PUT", data),
+      apiRequest("PUT", `/api/shop/schedule/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/shop/schedule"] });
       toast({ description: "Schedule item updated successfully" });
