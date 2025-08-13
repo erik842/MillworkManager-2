@@ -168,6 +168,18 @@ export default function Shop() {
     },
   });
 
+  const completeRequestMutation = useMutation({
+    mutationFn: (id: string) => 
+      apiRequest("PUT", `/api/shop/material-requests/${id}`, { status: "completed" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/material-requests"] });
+      toast({ description: "Request marked as completed" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to complete request" });
+    },
+  });
+
   const createScheduleMutation = useMutation({
     mutationFn: (data: any) => apiRequest("POST", "/api/shop/schedule", data),
     onSuccess: () => {
@@ -609,6 +621,16 @@ export default function Shop() {
                             )}
                           </div>
                           <div className="flex items-center space-x-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => completeRequestMutation.mutate(request.id)}
+                              disabled={completeRequestMutation.isPending}
+                              className="text-green-600 border-green-600 hover:bg-green-50"
+                            >
+                              <CheckCircle className="h-4 w-4 mr-1" />
+                              Complete
+                            </Button>
                             <Button
                               variant="ghost"
                               size="sm"
