@@ -1908,6 +1908,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         materialId: null // We're using free text materialName, so materialId is null
       };
       const request = await storage.createMaterialRequest(requestData);
+      
+      // Find Erik Ward to send him a notification about the new material request
+      const erikWard = employees.find(emp => 
+        emp.name.toLowerCase().includes("erik ward") || 
+        emp.name.toLowerCase().includes("erik") && emp.name.toLowerCase().includes("ward")
+      );
+      
+      if (erikWard) {
+        await storage.createNotification({
+          employeeId: erikWard.id,
+          title: "New Material Request",
+          message: `New material request: ${request.materialName} (${request.quantityNeeded}) - Requested by ${matchingEmployee.name}`,
+          type: "material_request",
+          relatedId: request.id,
+          relatedType: "material_request",
+          read: false,
+        });
+      }
+      
       res.status(201).json(request);
     } catch (error) {
       console.error("Error creating material request:", error);
