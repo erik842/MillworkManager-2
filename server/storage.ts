@@ -148,6 +148,7 @@ export interface IStorage {
   
   // Job plan methods
   getJobPlans(jobId: string): Promise<JobPlan[]>;
+  getAllJobPlans(): Promise<JobPlan[]>;
   
   // Job task methods
   getJobTasks(jobId: string): Promise<JobTask[]>;
@@ -755,6 +756,11 @@ export class MemStorage implements IStorage {
   async getJobPlans(jobId: string): Promise<JobPlan[]> {
     return Array.from(this.jobPlans.values())
       .filter(plan => plan.jobId === jobId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getAllJobPlans(): Promise<JobPlan[]> {
+    return Array.from(this.jobPlans.values())
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 

@@ -1288,6 +1288,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all job plans (including shop drawings with null jobId)
+  app.get("/api/job-plans", async (req, res) => {
+    try {
+      const plans = await storage.getAllJobPlans();
+      res.json(plans);
+    } catch (error) {
+      console.error("Error fetching job plans:", error);
+      res.status(500).json({ error: "Failed to fetch job plans" });
+    }
+  });
+
   app.get("/api/jobs/:jobId/plans", async (req, res) => {
     try {
       const { jobId } = req.params;
