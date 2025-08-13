@@ -97,7 +97,7 @@ export default function Shop() {
   });
 
   const { data: requests = [], isLoading: requestsLoading } = useQuery<MaterialRequest[]>({
-    queryKey: ["/api/shop/requests"],
+    queryKey: ["/api/shop/material-requests"],
   });
 
   const { data: schedule = [], isLoading: scheduleLoading } = useQuery<ShopSchedule[]>({
@@ -144,9 +144,9 @@ export default function Shop() {
   });
 
   const createRequestMutation = useMutation({
-    mutationFn: (data: any) => apiRequest("POST", "/api/shop/requests", data),
+    mutationFn: (data: any) => apiRequest("POST", "/api/shop/material-requests", data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/shop/requests"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/material-requests"] });
       toast({ description: "Request created successfully" });
       resetRequestForm();
     },
@@ -157,9 +157,9 @@ export default function Shop() {
 
   const updateRequestMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => 
-      apiRequest("PUT", `/api/shop/requests/${id}`, data),
+      apiRequest("PUT", `/api/shop/material-requests/${id}`, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/shop/requests"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/material-requests"] });
       toast({ description: "Request updated successfully" });
       resetRequestForm();
     },
