@@ -1715,13 +1715,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Serve shop drawing file with authentication
-  app.get("/api/shop/drawings/file/*", isAuthenticated, async (req, res) => {
+  app.get("/api/shop/drawings/:id/file", isAuthenticated, async (req, res) => {
     try {
       const userId = (req.user as any)?.claims?.sub;
-      const filePath = req.params[0]; // Get the path after /file/
+      const drawingId = req.params.id;
+      
+      // Get the drawing record to find the actual file path
+      const drawings = await storage.getShopDrawings();
+      const drawing = drawings.find(d => d.id === drawingId);
+      
+      if (!drawing || !drawing.filePath) {
+        return res.status(404).json({ error: "Drawing not found" });
+      }
       
       const objectStorageService = new ObjectStorageService();
-      const objectFile = await objectStorageService.getObjectEntityFile(filePath);
+      const objectFile = await objectStorageService.getObjectEntityFile(drawing.filePath);
       
       // Check if user can access this file
       const canAccess = await objectStorageService.canAccessObjectEntity({

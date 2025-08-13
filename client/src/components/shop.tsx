@@ -216,7 +216,6 @@ export default function Shop() {
       case "normal": return "bg-primary";
       case "low": return "bg-gray-500";
       default: return "bg-gray-500";
-    }
   };
 
   const getStatusColor = (status: string) => {
@@ -228,7 +227,6 @@ export default function Shop() {
       case "ordered": return "bg-warning";
       case "pending": return "bg-gray-500";
       default: return "bg-gray-500";
-    }
   };
 
   const getEmployeeName = (employeeId: string) => {
@@ -258,7 +256,6 @@ export default function Shop() {
 
   if (loadingMaterials || loadingRequests || loadingSchedule) {
     return <div className="text-center py-8">Loading shop data...</div>;
-  }
 
   return (
     <div className="px-3 sm:px-4 py-4 space-y-6">
@@ -1366,12 +1363,10 @@ export default function Shop() {
                       type: "shop_drawing",
                       fileUrl: file.uploadURL,
                     });
-                  }
                   queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
                   toast({ title: "Success", description: "Drawing(s) uploaded successfully." });
                 } catch (error) {
                   toast({ title: "Error", description: "Failed to save drawing information.", variant: "destructive" });
-                }
               }}
             >
               <Plus size={16} className="mr-2" />
@@ -1399,12 +1394,11 @@ export default function Shop() {
                           size="sm"
                           onClick={() => {
                             const fileUrl = plan.filePath || plan.fileUrl;
-                            if (fileUrl) {
-                              // Convert direct storage URLs to authenticated route
-                              const fileName = fileUrl.split('/').pop();
-                              const authenticatedUrl = `/api/shop/drawings/file/${fileName}`;
+                            {
+                              const authenticatedUrl = `/api/shop/drawings/${plan.id}/file`;
+                              window.open(authenticatedUrl, "_blank");
+                              
                               window.open(authenticatedUrl, '_blank');
-                            }
                           }}
                         >
                           <Eye size={12} />
@@ -1432,12 +1426,10 @@ export default function Shop() {
                           type: "cabinet_plan",
                           fileUrl: file.uploadURL,
                         });
-                      }
                       queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
                       toast({ title: "Success", description: "Cabinet plan(s) uploaded successfully." });
                     } catch (error) {
                       toast({ title: "Error", description: "Failed to save cabinet plan information.", variant: "destructive" });
-                    }
                   }}
                   buttonClassName="w-full mt-3"
                 >
@@ -1465,12 +1457,11 @@ export default function Shop() {
                           size="sm"
                           onClick={() => {
                             const fileUrl = plan.filePath || plan.fileUrl;
-                            if (fileUrl) {
-                              // Convert direct storage URLs to authenticated route
-                              const fileName = fileUrl.split('/').pop();
-                              const authenticatedUrl = `/api/shop/drawings/file/${fileName}`;
+                            {
+                              const authenticatedUrl = `/api/shop/drawings/${plan.id}/file`;
+                              window.open(authenticatedUrl, "_blank");
+                              
                               window.open(authenticatedUrl, '_blank');
-                            }
                           }}
                         >
                           <Eye size={12} />
@@ -1498,12 +1489,10 @@ export default function Shop() {
                           type: "millwork_detail",
                           fileUrl: file.uploadURL,
                         });
-                      }
                       queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
                       toast({ title: "Success", description: "Millwork detail(s) uploaded successfully." });
                     } catch (error) {
                       toast({ title: "Error", description: "Failed to save millwork detail information.", variant: "destructive" });
-                    }
                   }}
                   buttonClassName="w-full mt-3"
                 >
@@ -1531,12 +1520,11 @@ export default function Shop() {
                           size="sm"
                           onClick={() => {
                             const fileUrl = plan.filePath || plan.fileUrl;
-                            if (fileUrl) {
-                              // Convert direct storage URLs to authenticated route
-                              const fileName = fileUrl.split('/').pop();
-                              const authenticatedUrl = `/api/shop/drawings/file/${fileName}`;
+                            {
+                              const authenticatedUrl = `/api/shop/drawings/${plan.id}/file`;
+                              window.open(authenticatedUrl, "_blank");
+                              
                               window.open(authenticatedUrl, '_blank');
-                            }
                           }}
                         >
                           <Eye size={12} />
@@ -1564,12 +1552,10 @@ export default function Shop() {
                           type: "assembly_drawing",
                           fileUrl: file.uploadURL,
                         });
-                      }
                       queryClient.invalidateQueries({ queryKey: ["/api/shop/drawings"] });
                       toast({ title: "Success", description: "Assembly drawing(s) uploaded successfully." });
                     } catch (error) {
                       toast({ title: "Error", description: "Failed to save assembly drawing information.", variant: "destructive" });
-                    }
                   }}
                   buttonClassName="w-full mt-3"
                 >
@@ -1608,7 +1594,6 @@ export default function Shop() {
                             window.open(drawing.filePath, '_blank');
                           } else if (drawing.fileUrl) {
                             window.open(drawing.fileUrl, '_blank');
-                          }
                         }}
                       >
                         <Eye size={14} />
@@ -1725,4 +1710,3 @@ export default function Shop() {
       </Tabs>
     </div>
   );
-}
