@@ -2383,6 +2383,14 @@ export class DatabaseStorage implements IStorage {
     return created;
   }
 
+  async getShopScheduleItem(id: string): Promise<ShopSchedule | null> {
+    const [item] = await db
+      .select()
+      .from(shopSchedule)
+      .where(eq(shopSchedule.id, id));
+    return item || null;
+  }
+
   async updateShopScheduleItem(id: string, item: Partial<ShopSchedule>): Promise<ShopSchedule | undefined> {
     const [updated] = await db
       .update(shopSchedule)

@@ -1955,6 +1955,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       const scheduleItem = await storage.createShopScheduleItem(scheduleData);
+      
+      // Create notification if task is assigned to a specific employee
+      if (scheduleItem.assignedTo && scheduleItem.assignedTo !== "none") {
+        await storage.createNotification({
+          employeeId: scheduleItem.assignedTo,
+          title: "New Shop Task Assignment",
+          message: `You have been assigned to shop task: ${scheduleItem.taskDescription}`,
+          type: "task_assignment",
+          relatedId: scheduleItem.id,
+          relatedType: "shop_schedule",
+          read: false,
+        });
+      }
+      
       res.status(201).json(scheduleItem);
     } catch (error) {
       console.error("Error creating shop schedule item:", error);
@@ -1965,10 +1979,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/shop/schedule/:id", isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
+      
+      // Get the original item to check if assignedTo changed
+      const originalItem = await storage.getShopScheduleItem(id);
+      
       const scheduleItem = await storage.updateShopScheduleItem(id, req.body);
       if (!scheduleItem) {
         return res.status(404).json({ message: "Shop schedule item not found" });
       }
+      
+      // Create notification if task was reassigned to a different employee
+      if (req.body.assignedTo && req.body.assignedTo !== "none" && 
+          originalItem && req.body.assignedTo !== originalItem.assignedTo) {
+        await storage.createNotification({
+          employeeId: req.body.assignedTo,
+          title: "Task Reassignment",
+          message: `You have been reassigned to shop task: ${scheduleItem.taskDescription}`,
+          type: "task_assignment",
+          relatedId: scheduleItem.id,
+          relatedType: "shop_schedule",
+          read: false,
+        });
+      }
+      
       res.json(scheduleItem);
     } catch (error) {
       console.error("Error updating shop schedule item:", error);
