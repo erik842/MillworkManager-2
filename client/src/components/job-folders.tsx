@@ -935,9 +935,12 @@ export default function JobFolders() {
   };
 
   const filteredJobs = jobs.filter((job) => {
-    const matchesSearch = (job.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         job.jobNumber.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = searchTerm === "" || 
+                         (job.name || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (job.client || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (job.jobNumber || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (job.builder || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (job.jobAddress || "").toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "all" || job.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
