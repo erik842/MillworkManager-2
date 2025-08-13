@@ -205,6 +205,18 @@ export default function Shop() {
     },
   });
 
+  const completeScheduleMutation = useMutation({
+    mutationFn: (id: string) => 
+      apiRequest("PUT", `/api/shop/schedule/${id}`, { status: "completed" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/schedule"] });
+      toast({ description: "Task marked as completed" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to complete task" });
+    },
+  });
+
   // Shop drawing upload mutations
   const createShopDrawingMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -713,6 +725,16 @@ export default function Shop() {
                             )}
                           </div>
                           <div className="flex items-center space-x-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => completeScheduleMutation.mutate(item.id)}
+                              disabled={completeScheduleMutation.isPending}
+                              className="text-green-600 border-green-600 hover:bg-green-50"
+                            >
+                              <CheckCircle className="h-4 w-4 mr-1" />
+                              Complete
+                            </Button>
                             <Button
                               variant="ghost"
                               size="sm"
