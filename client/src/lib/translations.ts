@@ -1,6 +1,7 @@
 export const translations = {
   en: {
     // Navigation
+    home: "Home",
     timeTracking: "Time Tracking",
     jobFolders: "Job Folders", 
     cutlists: "Cutlists",
@@ -252,6 +253,7 @@ export const translations = {
   
   pt: {
     // Navigation
+    home: "Início",
     timeTracking: "Controle de Ponto",
     jobFolders: "Pastas de Trabalho",
     cutlists: "Listas de Corte", 
@@ -490,7 +492,15 @@ export const translations = {
     delayNotifications: "Notificações de Atraso",
     includePhotos: "Incluir Fotos",
     saving: "Salvando...",
-    savePreferences: "Salvar Preferências"
+    savePreferences: "Salvar Preferências",
+    optimizeCuts: "Otimizar Cortes",
+    printShopCopy: "Imprimir Cópia da Oficina",
+    materialBreakdown: "Detalhamento de Material",
+    cutDiagram: "Diagrama de Corte",
+    wastePercentage: "Porcentagem de Desperdício",
+    boardFeet: "Pés de Tábua",
+    linearFeet: "Pés Lineares",
+    sheetCount: "Contagem de Folhas"
   }
 };
 
