@@ -1388,10 +1388,10 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Detailed cabinet construction drawings and specifications</p>
                 <div className="space-y-2">
-                  {shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).length === 0 ? (
+                  {shopDrawings.filter(plan => plan.planType === 'cabinet_plan').length === 0 ? (
                     <p className="text-sm text-gray-500">No cabinet plans uploaded</p>
                   ) : (
-                    shopDrawings.filter(plan => plan.planType === 'cabinet_plan' || plan.title?.toLowerCase().includes('cabinet')).map(plan => (
+                    shopDrawings.filter(plan => plan.planType === 'cabinet_plan').map(plan => (
                       <div key={plan.id} className="flex items-center justify-between">
                         <span className="text-sm truncate">{plan.title}</span>
                         <Button 
@@ -1452,10 +1452,10 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Custom millwork and trim detail drawings</p>
                 <div className="space-y-2">
-                  {shopDrawings.filter(plan => plan.planType === 'millwork_detail' || plan.title?.toLowerCase().includes('millwork')).length === 0 ? (
+                  {shopDrawings.filter(plan => plan.planType === 'millwork_detail').length === 0 ? (
                     <p className="text-sm text-gray-500">No millwork details uploaded</p>
                   ) : (
-                    shopDrawings.filter(plan => plan.planType === 'millwork_detail' || plan.title?.toLowerCase().includes('millwork')).map(plan => (
+                    shopDrawings.filter(plan => plan.planType === 'millwork_detail').map(plan => (
                       <div key={plan.id} className="flex items-center justify-between">
                         <span className="text-sm truncate">{plan.title}</span>
                         <Button 
@@ -1516,10 +1516,10 @@ export default function Shop() {
                 </h5>
                 <p className="text-sm text-gray-500 mb-4">Step-by-step assembly and installation guides</p>
                 <div className="space-y-2">
-                  {shopDrawings.filter(plan => plan.planType === 'assembly_drawing' || plan.title?.toLowerCase().includes('assembly')).length === 0 ? (
+                  {shopDrawings.filter(plan => plan.planType === 'assembly_drawing').length === 0 ? (
                     <p className="text-sm text-gray-500">No assembly drawings uploaded</p>
                   ) : (
-                    shopDrawings.filter(plan => plan.planType === 'assembly_drawing' || plan.title?.toLowerCase().includes('assembly')).map(plan => (
+                    shopDrawings.filter(plan => plan.planType === 'assembly_drawing').map(plan => (
                       <div key={plan.id} className="flex items-center justify-between">
                         <span className="text-sm truncate">{plan.title}</span>
                         <Button 
