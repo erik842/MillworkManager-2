@@ -304,6 +304,7 @@ export interface IStorage {
   getShopSchedule(): Promise<ShopSchedule[]>;
   createShopScheduleItem(item: InsertShopSchedule): Promise<ShopSchedule>;
   updateShopScheduleItem(id: string, item: Partial<ShopSchedule>): Promise<ShopSchedule | undefined>;
+  deleteShopScheduleItem(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -2389,6 +2390,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(shopSchedule.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteShopScheduleItem(id: string): Promise<boolean> {
+    const result = await db
+      .delete(shopSchedule)
+      .where(eq(shopSchedule.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 
 }

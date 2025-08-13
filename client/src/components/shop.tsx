@@ -217,6 +217,18 @@ export default function Shop() {
     },
   });
 
+  const deleteScheduleMutation = useMutation({
+    mutationFn: (id: string) => 
+      apiRequest("DELETE", `/api/shop/schedule/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shop/schedule"] });
+      toast({ description: "Task deleted successfully" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to delete task" });
+    },
+  });
+
   // Shop drawing upload mutations
   const createShopDrawingMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -773,7 +785,18 @@ export default function Shop() {
                             {item.estimatedHours && ` (Est: ${item.estimatedHours}h)`}
                           </p>
                         </div>
-                        <CheckCircle className="h-5 w-5 text-green-500" />
+                        <div className="flex items-center space-x-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => deleteScheduleMutation.mutate(item.id)}
+                            disabled={deleteScheduleMutation.isPending}
+                            className="text-red-600 border-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                          <CheckCircle className="h-5 w-5 text-green-500" />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

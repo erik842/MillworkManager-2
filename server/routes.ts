@@ -1976,6 +1976,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/shop/schedule/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteShopScheduleItem(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Shop schedule item not found" });
+      }
+      res.status(200).json({ message: "Shop schedule item deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting shop schedule item:", error);
+      res.status(500).json({ message: "Failed to delete shop schedule item" });
+    }
+  });
+
   // Object Storage routes for PDF uploads
   
   // Serve private objects (plans) with authentication
