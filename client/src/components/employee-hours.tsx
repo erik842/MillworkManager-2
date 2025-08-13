@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle, Home } from "lucide-react";
+import { Play, Square, Clock, Download, FileSpreadsheet, Calendar, DollarSign, Edit, Trash2, Plus, AlertCircle, CheckCircle, Home, FileText, Package, Camera, MapPin } from "lucide-react";
 import { Link } from "wouter";
 import type { Employee, TimeEntry, Job } from "@shared/schema";
 import { JobLocationManager } from "./job-location-manager";
@@ -589,13 +589,31 @@ export default function EmployeeHours() {
       </div>
 
       <Tabs defaultValue="timeclock" className="w-full">
-        <TabsList className="flex w-full flex-wrap gap-1 h-auto p-2 sm:grid sm:grid-cols-6 sm:h-10 sm:p-1">
-          <TabsTrigger value="timeclock" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("timeClock", displayLang)}</TabsTrigger>
-          <TabsTrigger value="records" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("timeRecords", displayLang)}</TabsTrigger>
-          <TabsTrigger value="export" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("payrollExport", displayLang)}</TabsTrigger>
-          <TabsTrigger value="photos" className="flex-1 min-w-[70px] text-xs sm:text-sm">{t("workPhotos", displayLang)}</TabsTrigger>
-          <TabsTrigger value="schedule" className="flex-1 min-w-[90px] text-xs sm:text-sm">{t("employeeScheduling", displayLang)}</TabsTrigger>
-          <TabsTrigger value="geofencing" className="flex-1 min-w-[90px] text-xs sm:text-sm">{t("jobLocations", displayLang)}</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-6 gap-0.5 h-auto p-1 bg-gray-100 dark:bg-gray-800">
+          <TabsTrigger value="timeclock" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+            <Clock className="h-3 w-3 mb-1" />
+            <span>{t("timeClock", displayLang)}</span>
+          </TabsTrigger>
+          <TabsTrigger value="records" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+            <FileText className="h-3 w-3 mb-1" />
+            <span>{t("timeRecords", displayLang)}</span>
+          </TabsTrigger>
+          <TabsTrigger value="export" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+            <Package className="h-3 w-3 mb-1" />
+            <span>{t("payrollExport", displayLang)}</span>
+          </TabsTrigger>
+          <TabsTrigger value="photos" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+            <Camera className="h-3 w-3 mb-1" />
+            <span>{t("workPhotos", displayLang)}</span>
+          </TabsTrigger>
+          <TabsTrigger value="schedule" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+            <Calendar className="h-3 w-3 mb-1" />
+            <span>{t("employeeScheduling", displayLang)}</span>
+          </TabsTrigger>
+          <TabsTrigger value="geofencing" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+            <MapPin className="h-3 w-3 mb-1" />
+            <span>{t("jobLocations", displayLang)}</span>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="timeclock" className="space-y-4">

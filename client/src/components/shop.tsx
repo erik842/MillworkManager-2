@@ -412,33 +412,33 @@ export default function Shop() {
 
         {/* Mobile-Optimized Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 gap-1 h-auto p-1 bg-gray-100 dark:bg-gray-800">
-            <TabsTrigger value="materials" className="px-2 py-3 text-xs sm:text-sm flex flex-col items-center space-y-1">
-              <Package className="h-4 w-4" />
+          <TabsList className="grid w-full grid-cols-7 gap-0.5 h-auto p-1 bg-gray-100 dark:bg-gray-800">
+            <TabsTrigger value="materials" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+              <Package className="h-3 w-3 mb-1" />
               <span>Materials</span>
             </TabsTrigger>
-            <TabsTrigger value="requests" className="px-2 py-3 text-xs sm:text-sm flex flex-col items-center space-y-1">
-              <ClipboardList className="h-4 w-4" />
+            <TabsTrigger value="requests" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+              <ClipboardList className="h-3 w-3 mb-1" />
               <span>Requests</span>
             </TabsTrigger>
-            <TabsTrigger value="prior-requests" className="px-2 py-3 text-xs sm:text-sm flex flex-col items-center space-y-1">
-              <Archive className="h-4 w-4" />
+            <TabsTrigger value="prior-requests" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+              <Archive className="h-3 w-3 mb-1" />
               <span>Prior</span>
             </TabsTrigger>
-            <TabsTrigger value="schedule" className="px-2 py-3 text-xs sm:text-sm flex flex-col items-center space-y-1">
-              <Calendar className="h-4 w-4" />
+            <TabsTrigger value="schedule" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+              <Calendar className="h-3 w-3 mb-1" />
               <span>Schedule</span>
             </TabsTrigger>
-            <TabsTrigger value="done" className="px-2 py-3 text-xs sm:text-sm flex flex-col items-center space-y-1">
-              <CheckCircle className="h-4 w-4" />
+            <TabsTrigger value="done" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+              <CheckCircle className="h-3 w-3 mb-1" />
               <span>Done</span>
             </TabsTrigger>
-            <TabsTrigger value="drawings" className="px-2 py-3 text-xs sm:text-sm flex flex-col items-center space-y-1">
-              <FileText className="h-4 w-4" />
+            <TabsTrigger value="drawings" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+              <FileText className="h-3 w-3 mb-1" />
               <span>Drawings</span>
             </TabsTrigger>
-            <TabsTrigger value="settings" className="px-2 py-3 text-xs sm:text-sm flex flex-col items-center space-y-1">
-              <Settings className="h-4 w-4" />
+            <TabsTrigger value="settings" className="flex flex-col items-center py-2 px-1 text-[10px] leading-tight">
+              <Settings className="h-3 w-3 mb-1" />
               <span>Settings</span>
             </TabsTrigger>
           </TabsList>
