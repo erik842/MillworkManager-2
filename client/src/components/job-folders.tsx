@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User, Pencil, Building } from "lucide-react";
+import { Search, Plus, Eye, Edit, Calendar, MapPin, Users, FileText, DollarSign, Package, Clock, Upload, Phone, Mail, Send, Smile, Paperclip, MoreVertical, Home, LogOut, User, Pencil, Building, CheckCircle, Pause, RotateCcw } from "lucide-react";
 import { Link } from "wouter";
 import type { Job, JobContact, JobPlan, ExtraWork, MaterialPurchase, JobTask, JobCommunication, Employee, JobSchedule, InsertExtraWork, InsertMaterialPurchase } from "@shared/schema";
 import { ObjectUploader } from "./ObjectUploader";
@@ -248,6 +248,33 @@ export default function JobFolders() {
       });
     },
   });
+
+  // Update job status mutation
+  const updateJobStatusMutation = useMutation({
+    mutationFn: async ({ jobId, status }: { jobId: string; status: string }) => {
+      const response = await apiRequest("PUT", `/api/jobs/${jobId}`, { status });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/jobs"] });
+      toast({
+        title: "Status Updated",
+        description: "Job status has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to Update Status",
+        description: "Could not update job status. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Handler for status updates
+  const handleStatusUpdate = (job: Job, newStatus: string) => {
+    updateJobStatusMutation.mutate({ jobId: job.id, status: newStatus });
+  };
 
   // Handler for emoji reactions
   const handleEmojiReaction = (communicationId: string, emoji: string) => {
@@ -1092,27 +1119,61 @@ export default function JobFolders() {
                 </div>
 
                 {/* Mobile-Optimized Action Buttons */}
-                <div className="flex gap-2">
+                <div className="flex gap-1">
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="flex-1 py-3 text-sm"
+                    className="flex-1 py-3 text-xs"
                     onClick={() => {
                       setSelectedJob(job);
                       setShowJobDetails(true);
                     }}
                   >
-                    <Eye size={16} className="mr-2" />
+                    <Eye size={14} className="mr-1" />
                     View
                   </Button>
                   <Button 
+                    variant="outline"
                     size="sm" 
-                    className="flex-1 bg-primary hover:bg-primary-dark py-3 text-sm"
+                    className="flex-1 py-3 text-xs"
                     onClick={() => handleEditJob(job)}
                   >
-                    <Edit size={16} className="mr-2" />
+                    <Edit size={14} className="mr-1" />
                     Edit
                   </Button>
+                  {job.status === "active" && (
+                    <>
+                      <Button 
+                        variant="outline"
+                        size="sm" 
+                        className="flex-1 py-3 text-xs text-green-600 hover:bg-green-50"
+                        onClick={() => handleStatusUpdate(job, "completed")}
+                      >
+                        <CheckCircle size={14} className="mr-1" />
+                        Done
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        size="sm" 
+                        className="flex-1 py-3 text-xs text-yellow-600 hover:bg-yellow-50"
+                        onClick={() => handleStatusUpdate(job, "on_hold")}
+                      >
+                        <Pause size={14} className="mr-1" />
+                        Hold
+                      </Button>
+                    </>
+                  )}
+                  {(job.status === "completed" || job.status === "on_hold") && (
+                    <Button 
+                      variant="outline"
+                      size="sm" 
+                      className="flex-1 py-3 text-xs text-blue-600 hover:bg-blue-50"
+                      onClick={() => handleStatusUpdate(job, "active")}
+                    >
+                      <RotateCcw size={14} className="mr-1" />
+                      Reopen
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
