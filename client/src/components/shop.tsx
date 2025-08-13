@@ -999,14 +999,14 @@ export default function Shop() {
               <div>
                 <Label htmlFor="jobId">Job (Optional)</Label>
                 <Select
-                  value={requestForm.jobId}
-                  onValueChange={(value) => setRequestForm(prev => ({ ...prev, jobId: value }))}
+                  value={requestForm.jobId || "none"}
+                  onValueChange={(value) => setRequestForm(prev => ({ ...prev, jobId: value === "none" ? "" : value }))}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select job" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No specific job</SelectItem>
+                    <SelectItem value="none">No specific job</SelectItem>
                     {jobs.map((job) => (
                       <SelectItem key={job.id} value={job.id}>{job.name}</SelectItem>
                     ))}
@@ -1103,14 +1103,14 @@ export default function Shop() {
               <div>
                 <Label htmlFor="jobId">Job (Optional)</Label>
                 <Select
-                  value={scheduleForm.jobId}
-                  onValueChange={(value) => setScheduleForm(prev => ({ ...prev, jobId: value }))}
+                  value={scheduleForm.jobId || "none"}
+                  onValueChange={(value) => setScheduleForm(prev => ({ ...prev, jobId: value === "none" ? "" : value }))}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Select job" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No specific job</SelectItem>
+                    <SelectItem value="none">No specific job</SelectItem>
                     {jobs.map((job) => (
                       <SelectItem key={job.id} value={job.id}>{job.name}</SelectItem>
                     ))}
