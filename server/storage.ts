@@ -2170,6 +2170,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(jobPlans.jobId, jobId));
   }
 
+  async getAllJobPlans(): Promise<JobPlan[]> {
+    return await db
+      .select()
+      .from(jobPlans)
+      .orderBy(desc(jobPlans.createdAt));
+  }
+
   // Job task methods
   async getJobTasks(jobId: string): Promise<JobTask[]> {
     return await db
