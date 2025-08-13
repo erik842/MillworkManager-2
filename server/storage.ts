@@ -102,7 +102,7 @@ import {
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
 import { db } from './db';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, or } from 'drizzle-orm';
 
 export interface IStorage {
   // User methods (for authentication)
@@ -1470,7 +1470,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getShopDrawings(): Promise<JobPlan[]> {
-    return await db.select().from(jobPlans).where(eq(jobPlans.planType, "shop_drawing"));
+    return await db.select().from(jobPlans).where(
+      or(
+        eq(jobPlans.planType, "shop_drawing"),
+        eq(jobPlans.planType, "cabinet_plan"),
+        eq(jobPlans.planType, "millwork_detail"),
+        eq(jobPlans.planType, "assembly_drawing")
+      )
+    ).orderBy(desc(jobPlans.uploadedAt));
   }
   
   async addJobPlan(plan: { jobId: string; planType: string; filePath: string; fileName: string; uploadedBy: string; title?: string }): Promise<JobPlan> {
