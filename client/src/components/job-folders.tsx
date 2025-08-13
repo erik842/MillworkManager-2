@@ -2286,40 +2286,43 @@ export default function JobFolders() {
               </TabsContent>
 
               <TabsContent value="communication" className="h-[600px] flex flex-col">
-                {/* Slack-style header */}
-                <div className="flex items-center justify-between p-4 border-b bg-white">
-                  <div className="flex items-center space-x-2">
-                    <h3 className="font-semibold text-lg">#{(selectedJob.name || 'untitled-job').toLowerCase().replace(/[^a-z0-9]/g, '-')}</h3>
-                    <Badge variant="outline" className="text-xs">
-                      {jobCommunications.length} messages
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">
-                      📱 SMS Group Chat
+                {/* Mobile-optimized chat header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 border-b bg-white gap-2 sm:gap-0">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <h3 className="font-semibold text-sm sm:text-lg truncate">#{(selectedJob.name || 'untitled-job').toLowerCase().replace(/[^a-z0-9]/g, '-')}</h3>
+                    <Badge variant="outline" className="text-xs shrink-0">
+                      {jobCommunications.length}
                     </Badge>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={() => setShowChatMembers(true)}
-                    >
-                      <Users size={16} className="mr-1" />
-                      {(() => {
-                        // Get employees assigned to this job through tasks
-                        const assignedEmployeeIds = new Set(
-                          jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
-                        );
-                        
-                        const assignedEmployees = employees.filter(emp => 
-                          assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
-                        );
-                        
-                        return assignedEmployees.length;
-                      })()}
-                    </Button>
-                    <Button variant="ghost" size="sm">
-                      <MoreVertical size={16} />
-                    </Button>
+                  <div className="flex items-center justify-between sm:justify-end space-x-2">
+                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-800">
+                      📱 SMS Chat
+                    </Badge>
+                    <div className="flex items-center space-x-1">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        className="text-xs py-1 px-2"
+                        onClick={() => setShowChatMembers(true)}
+                      >
+                        <Users size={14} className="mr-1" />
+                        {(() => {
+                          // Get employees assigned to this job through tasks
+                          const assignedEmployeeIds = new Set(
+                            jobTasks.filter(task => task.assignedTo).map(task => task.assignedTo)
+                          );
+                          
+                          const assignedEmployees = employees.filter(emp => 
+                            assignedEmployeeIds.has(emp.id) && emp.phoneNumber && emp.isActive
+                          );
+                          
+                          return assignedEmployees.length;
+                        })()}
+                      </Button>
+                      <Button variant="ghost" size="sm" className="py-1 px-2">
+                        <MoreVertical size={14} />
+                      </Button>
+                    </div>
                   </div>
                 </div>
 
@@ -2535,14 +2538,14 @@ export default function JobFolders() {
                       </Button>
                     </div>
 
-                    {/* Action toolbar - below input, not interfering */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4">
-                        {/* Message type selector */}
+                    {/* Mobile-optimized action toolbar */}
+                    <div className="space-y-2">
+                      {/* Top row - Type and Priority selectors */}
+                      <div className="flex flex-wrap items-center gap-3">
                         <div className="flex items-center space-x-2">
                           <label className="text-xs text-gray-600">Type:</label>
                           <Select value={messageType} onValueChange={setMessageType}>
-                            <SelectTrigger className="w-32 h-8 text-xs">
+                            <SelectTrigger className="w-28 h-8 text-xs">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -2555,7 +2558,6 @@ export default function JobFolders() {
                           </Select>
                         </div>
 
-                        {/* Priority selector */}
                         <div className="flex items-center space-x-2">
                           <label className="text-xs text-gray-600">Priority:</label>
                           <Select value={messagePriority} onValueChange={setMessagePriority}>
@@ -2571,16 +2573,15 @@ export default function JobFolders() {
                           </Select>
                         </div>
 
-                        {/* Action buttons */}
                         <div className="flex items-center space-x-1">
                           <Button 
                             type="button" 
                             variant="ghost" 
                             size="sm" 
-                            className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700"
+                            className="h-7 w-7 p-0 text-gray-500 hover:text-gray-700"
                             title="Attach file"
                           >
-                            <Paperclip size={16} />
+                            <Paperclip size={14} />
                           </Button>
                           <Popover open={emojiPickerOpen === 'compose'} onOpenChange={(open) => setEmojiPickerOpen(open ? 'compose' : null)}>
                             <PopoverTrigger asChild>
@@ -2588,10 +2589,10 @@ export default function JobFolders() {
                                 type="button" 
                                 variant="ghost" 
                                 size="sm" 
-                                className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700"
+                                className="h-7 w-7 p-0 text-gray-500 hover:text-gray-700"
                                 title="Add emoji"
                               >
-                                <Smile size={16} />
+                                <Smile size={14} />
                               </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-64 p-2" align="end">
@@ -2616,14 +2617,21 @@ export default function JobFolders() {
                         </div>
                       </div>
 
-                      {/* Character count and status */}
-                      <div className="flex items-center space-x-3 text-xs text-gray-500">
-                        {newMessage.length > 0 && (
-                          <span>{newMessage.length} characters</span>
-                        )}
-                        <div className="flex items-center space-x-1">
-                          <span className="text-green-600">📱</span>
-                          <span>{employees.filter(emp => emp.phoneNumber && emp.isActive).length} team members</span>
+                      {/* Bottom row - Status info */}
+                      <div className="flex items-center justify-between text-xs text-gray-500">
+                        <div className="flex items-center space-x-3">
+                          {newMessage.length > 0 && (
+                            <span>{newMessage.length} chars</span>
+                          )}
+                          <div className="flex items-center space-x-1">
+                            <span className="text-green-600">📱</span>
+                            <span className="hidden sm:inline">
+                              {employees.filter(emp => emp.phoneNumber && emp.isActive).length} team members
+                            </span>
+                            <span className="sm:hidden">
+                              {employees.filter(emp => emp.phoneNumber && emp.isActive).length} members
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
