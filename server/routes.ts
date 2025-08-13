@@ -1776,21 +1776,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const objectFile = await objectStorageService.getObjectEntityFile(fileUrl);
         
         // Set ACL policy to allow the uploader and any authenticated user to read
-        await objectStorageService.setObjectAclPolicy(objectFile, {
-          owner: userId,
-          visibility: "private",
-          aclRules: [{
-            group: { type: ObjectAccessGroupType.AUTHENTICATED_USERS, id: "authenticated" },
-            permission: ObjectPermission.READ
-          }]
-        });
+        await import("./objectAcl").then(({ setObjectAclPolicy }) => 
+          setObjectAclPolicy(objectFile, {
+            owner: userId,
+            visibility: "private",
+            aclRules: [{
+              group: { type: ObjectAccessGroupType.AUTHENTICATED_USERS, id: "authenticated" },
+              permission: ObjectPermission.READ
+            }]
+          })
+        );
       } catch (aclError) {
         console.error("Error setting ACL policy:", aclError);
         // Continue with drawing creation even if ACL setting fails
       }
       
       const drawing = await storage.addJobPlan({
-        jobId: null, // Shop drawings don't belong to specific jobs
+        jobId: "shop-drawings", // Shop drawings category
         planType: type,
         filePath: fileUrl,
         fileName: title,
@@ -1935,7 +1937,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         taskDescription: req.body.taskName, // Map taskName to taskDescription
         assignedTo: req.body.assignedTo || null,
         scheduledDate: new Date(req.body.scheduledDate),
-        estimatedHours: req.body.estimatedHours ? parseFloat(req.body.estimatedHours) : null,
+        estimatedHours: req.body.estimatedHours ? req.body.estimatedHours.toString() : null,
         actualHours: null, // Not set during creation
         status: req.body.status || "scheduled",
         notes: req.body.description || null, // Map description to notes

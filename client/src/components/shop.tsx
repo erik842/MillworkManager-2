@@ -28,7 +28,10 @@ import {
   ClipboardList,
   Settings,
   Archive,
-  ArrowLeft
+  ArrowLeft,
+  Upload,
+  Eye,
+  Download
 } from "lucide-react";
 import type { 
   ShopMaterial, 
@@ -40,6 +43,8 @@ import type {
 } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
 export default function Shop() {
   const { toast } = useToast();
@@ -188,6 +193,19 @@ export default function Shop() {
     },
   });
 
+  // Shop drawing upload mutations
+  const createShopDrawingMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("/api/job-plans", "PUT", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/job-plans"] });
+      toast({ description: "Shop drawing uploaded successfully" });
+    },
+    onError: (error) => {
+      console.error("Shop drawing upload error:", error);
+      toast({ variant: "destructive", description: "Failed to upload shop drawing" });
+    },
+  });
+
   // Form helpers
   const resetMaterialForm = () => {
     setMaterialForm({
@@ -229,6 +247,37 @@ export default function Shop() {
     });
     setEditingSchedule(null);
     setShowScheduleForm(false);
+  };
+
+  // Upload handlers for shop drawings
+  const handleGetUploadParameters = async () => {
+    try {
+      const response = await apiRequest("/api/objects/upload", "POST", {}) as { uploadURL: string };
+      return {
+        method: 'PUT' as const,
+        url: response.uploadURL,
+      };
+    } catch (error) {
+      console.error("Error getting upload parameters:", error);
+      toast({ variant: "destructive", description: "Failed to get upload URL" });
+      throw error;
+    }
+  };
+
+  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const fileName = uploadedFile.name || 'drawing.pdf';
+      const uploadURL = uploadedFile.uploadURL;
+      
+      // Create job plan entry for the shop drawing
+      createShopDrawingMutation.mutate({
+        planFileURL: uploadURL,
+        jobId: "shop-drawings", // Generic shop drawings category
+        planType: "shop_drawing",
+        fileName: fileName,
+      });
+    }
   };
 
   const handleEditMaterial = (material: ShopMaterial) => {
@@ -656,32 +705,79 @@ export default function Shop() {
           {/* Shop Drawings Tab */}
           <TabsContent value="drawings" className="mt-4">
             <div className="space-y-4">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Shop Drawings</h2>
-              
-              <div className="grid gap-4">
-                {shopDrawings.map((drawing) => (
-                  <Card key={drawing.id} className="w-full">
-                    <CardContent className="p-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-medium text-gray-900 dark:text-white">{drawing.title || drawing.fileName}</h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
-                            Type: {drawing.planType} • Upload: {new Date(drawing.uploadedAt).toLocaleDateString()}
-                          </p>
-                          {drawing.notes && (
-                            <p className="text-xs text-gray-500 mt-1">{drawing.notes}</p>
-                          )}
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Button variant="ghost" size="sm">
-                            <FileText className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Shop Drawings</h2>
+                
+                {/* Upload Button */}
+                <ObjectUploader
+                  maxNumberOfFiles={5}
+                  maxFileSize={52428800} // 50MB
+                  acceptedFileTypes={['.pdf', '.dwg', '.jpg', '.png']}
+                  onGetUploadParameters={handleGetUploadParameters}
+                  onComplete={handleUploadComplete}
+                  buttonClassName="flex items-center gap-2 py-3 px-4"
+                >
+                  <Upload className="h-4 w-4" />
+                  Upload Drawing
+                </ObjectUploader>
               </div>
+              
+              {shopDrawings.length === 0 ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <FileText className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No Shop Drawings</h3>
+                    <p className="text-gray-600 dark:text-gray-400 mb-4">
+                      Upload your first shop drawing to get started.
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-4">
+                  {shopDrawings.map((drawing) => (
+                    <Card key={drawing.id} className="w-full">
+                      <CardContent className="p-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between space-y-3 sm:space-y-0">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-medium text-gray-900 dark:text-white">{drawing.title || drawing.fileName}</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Type: {drawing.planType} • Uploaded: {new Date(drawing.uploadedAt).toLocaleDateString()}
+                            </p>
+                            {drawing.notes && (
+                              <p className="text-xs text-gray-500 mt-1">{drawing.notes}</p>
+                            )}
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => window.open(drawing.filePath || '', '_blank')}
+                            >
+                              <Eye className="h-4 w-4 mr-1" />
+                              View
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => {
+                                const link = document.createElement('a');
+                                link.href = drawing.filePath || '';
+                                link.download = drawing.fileName || '';
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                              }}
+                            >
+                              <Download className="h-4 w-4 mr-1" />
+                              Download
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </div>
           </TabsContent>
 
