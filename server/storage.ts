@@ -149,6 +149,7 @@ export interface IStorage {
   // Job plan methods
   getJobPlans(jobId: string): Promise<JobPlan[]>;
   getAllJobPlans(): Promise<JobPlan[]>;
+  deleteJobPlan(id: string): Promise<boolean>;
   
   // Job task methods
   getJobTasks(jobId: string): Promise<JobTask[]>;
@@ -2175,6 +2176,13 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(jobPlans)
       .orderBy(desc(jobPlans.createdAt));
+  }
+
+  async deleteJobPlan(id: string): Promise<boolean> {
+    const result = await db
+      .delete(jobPlans)
+      .where(eq(jobPlans.id, id));
+    return result.rowCount > 0;
   }
 
   // Job task methods

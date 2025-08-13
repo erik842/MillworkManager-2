@@ -2016,6 +2016,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete job plan
+  app.delete("/api/job-plans/:id", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const deleted = await storage.deleteJobPlan(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ error: "Job plan not found" });
+      }
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting job plan:", error);
+      res.status(500).json({ error: "Failed to delete job plan" });
+    }
+  });
+
   // Update job plan with uploaded PDF
   app.put("/api/job-plans", isAuthenticated, async (req, res) => {
     if (!req.body.planFileURL) {

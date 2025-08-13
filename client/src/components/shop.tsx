@@ -218,6 +218,17 @@ export default function Shop() {
     },
   });
 
+  const deleteShopDrawingMutation = useMutation({
+    mutationFn: (id: string) => apiRequest(`/api/job-plans/${id}`, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/job-plans"] });
+      toast({ description: "Shop drawing deleted successfully" });
+    },
+    onError: () => {
+      toast({ variant: "destructive", description: "Failed to delete shop drawing" });
+    },
+  });
+
   // Form helpers
   const resetMaterialForm = () => {
     setMaterialForm({
@@ -792,6 +803,19 @@ export default function Shop() {
                             >
                               <Download className="h-4 w-4 mr-1" />
                               Download
+                            </Button>
+                            <Button 
+                              variant="destructive" 
+                              size="sm"
+                              onClick={() => {
+                                if (window.confirm('Are you sure you want to delete this drawing? This action cannot be undone.')) {
+                                  deleteShopDrawingMutation.mutate(drawing.id);
+                                }
+                              }}
+                              disabled={deleteShopDrawingMutation.isPending}
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              Delete
                             </Button>
                           </div>
                         </div>
