@@ -1321,6 +1321,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/jobs/:jobId/contacts/:contactId", async (req, res) => {
     try {
       const { contactId } = req.params;
+      
+      if (!contactId || contactId === 'undefined') {
+        return res.status(400).json({ 
+          error: "Invalid contact ID", 
+          message: "Contact ID is required and cannot be undefined" 
+        });
+      }
+      
       const result = insertJobContactSchema.partial().safeParse(req.body);
 
       if (!result.success) {

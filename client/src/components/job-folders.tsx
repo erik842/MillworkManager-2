@@ -547,6 +547,7 @@ export default function JobFolders() {
       queryClient.invalidateQueries({ queryKey: ["/api/jobs", selectedJob?.id, "contacts"] });
       setShowEditContact(false);
       setEditingContact(null);
+      setEditingContactId(null);
       toast({
         title: "Contact Updated",
         description: "Contact has been updated successfully.",
@@ -753,6 +754,7 @@ export default function JobFolders() {
       notes: "",
     });
     setEditingContact(null);
+    setEditingContactId(null);
     setShowNewContact(false);
     setShowEditContact(false);
   };
@@ -781,7 +783,19 @@ export default function JobFolders() {
       return;
     }
     
-    updateContactMutation.mutate(editingContact);
+    if (!editingContactId) {
+      toast({
+        title: "Error",
+        description: "Cannot update contact: missing contact ID.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateContactMutation.mutate({
+      ...editingContact,
+      id: editingContactId
+    });
   };
 
   // Function to start editing a job
