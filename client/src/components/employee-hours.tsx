@@ -74,6 +74,11 @@ export default function EmployeeHours() {
     refetchInterval: 30000, // Refresh every 30 seconds
   });
 
+  // Fetch timesheet exports
+  const { data: timesheetExports = [] } = useQuery({
+    queryKey: ["/api/timesheet/exports"],
+  });
+
   // Clock in mutation
   const clockInMutation = useMutation({
     mutationFn: async ({ employeeId, jobId, location }: { employeeId: string; jobId?: string; location?: { latitude: number; longitude: number; address: string } }) => {
@@ -252,13 +257,16 @@ export default function EmployeeHours() {
         throw new Error("Export failed");
       }
 
-      // If CSV format, trigger download
-      if (exportData.format === 'csv') {
+      // If CSV or BizChecks format, trigger download
+      if (exportData.format === 'csv' || exportData.format === 'bizChecks') {
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `timesheet_${exportData.startDate}_to_${exportData.endDate}.csv`;
+        const fileName = exportData.format === 'bizChecks' 
+          ? `bizchecks_payroll_${exportData.startDate}_to_${exportData.endDate}.csv`
+          : `timesheet_${exportData.startDate}_to_${exportData.endDate}.csv`;
+        link.download = fileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -269,6 +277,7 @@ export default function EmployeeHours() {
       return response.json();
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/timesheet/exports"] });
       toast({
         title: "Export Successful",
         description: "Timesheet data has been exported successfully.",
@@ -1154,22 +1163,30 @@ export default function EmployeeHours() {
             <CardContent className="p-6">
               <h3 className="text-lg font-semibold mb-4">Recent Exports</h3>
               <div className="space-y-3">
-                <div className="flex justify-between items-center py-3 px-4 bg-gray-50 rounded border">
-                  <div>
-                    <p className="font-medium">Pay Period 01/15/2025 - 01/31/2025</p>
-                    <p className="text-sm text-gray-600">Exported as CSV • 156.5 total hours</p>
+                {timesheetExports.length > 0 ? (
+                  timesheetExports.slice(0, 5).map((export_: any) => (
+                    <div key={export_.id} className="flex justify-between items-center py-3 px-4 bg-gray-50 rounded border">
+                      <div>
+                        <p className="font-medium">
+                          Pay Period {new Date(export_.periodStart).toLocaleDateString()} - {new Date(export_.periodEnd).toLocaleDateString()}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          Exported as {export_.format.toUpperCase()} • {export_.totalHours} total hours • {export_.totalEmployees} employees
+                        </p>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-sm text-gray-600">{new Date(export_.createdAt).toLocaleDateString()}</span>
+                        <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">
+                          {export_.format === 'bizChecks' ? 'BizChecks' : export_.format.toUpperCase()}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center text-gray-500 py-4">
+                    No exports found
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm text-gray-600">01/31/2025</span>
-                    <Button variant="outline" size="sm">
-                      <Download size={14} className="mr-1" />
-                      Download
-                    </Button>
-                  </div>
-                </div>
-                <div className="text-center text-gray-500 py-4">
-                  No previous exports found
-                </div>
+                )}
               </div>
             </CardContent>
           </Card>

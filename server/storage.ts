@@ -65,6 +65,8 @@ import {
   type InsertMaterialRequest,
   type ShopSchedule,
   type InsertShopSchedule,
+  type TimesheetExport,
+  type InsertTimesheetExport,
   users,
   jobPlans,
   jobContacts,
@@ -97,7 +99,8 @@ import {
   notifications,
   shopMaterials,
   materialRequests,
-  shopSchedule
+  shopSchedule,
+  timesheetExports
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { sendBulkSMS, formatJobMessage, type SMSNotification } from './sms.js';
@@ -305,6 +308,10 @@ export interface IStorage {
   createShopScheduleItem(item: InsertShopSchedule): Promise<ShopSchedule>;
   updateShopScheduleItem(id: string, item: Partial<ShopSchedule>): Promise<ShopSchedule | undefined>;
   deleteShopScheduleItem(id: string): Promise<boolean>;
+
+  // Timesheet export methods
+  getTimesheetExports(): Promise<TimesheetExport[]>;
+  createTimesheetExport(export_: InsertTimesheetExport): Promise<TimesheetExport>;
 }
 
 export class MemStorage implements IStorage {
@@ -326,6 +333,7 @@ export class MemStorage implements IStorage {
   private jobContacts: Map<string, JobContact>;
   private jobPlans: Map<string, JobPlan>;
   private jobTasks: Map<string, JobTask>;
+  private timesheetExports: Map<string, TimesheetExport>;
   private jobCounter: number;
 
   constructor() {
@@ -347,6 +355,7 @@ export class MemStorage implements IStorage {
     this.jobContacts = new Map();
     this.jobPlans = new Map();
     this.jobTasks = new Map();
+    this.timesheetExports = new Map();
     this.jobCounter = 1;
 
     // Initialize with some default employees
@@ -1256,6 +1265,23 @@ export class MemStorage implements IStorage {
       return updated;
     }
     return communication;
+  }
+
+  // Timesheet export methods
+  async getTimesheetExports(): Promise<TimesheetExport[]> {
+    // MemStorage doesn't persist data, so return empty array
+    return [];
+  }
+
+  async createTimesheetExport(export_: InsertTimesheetExport): Promise<TimesheetExport> {
+    // MemStorage doesn't persist data, so just return a mock export
+    const id = randomUUID();
+    return {
+      id,
+      ...export_,
+      exportDate: new Date(),
+      createdAt: new Date(),
+    };
   }
 }
 
@@ -2405,6 +2431,19 @@ export class DatabaseStorage implements IStorage {
       .delete(shopSchedule)
       .where(eq(shopSchedule.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  // Timesheet export methods
+  async getTimesheetExports(): Promise<TimesheetExport[]> {
+    return await db
+      .select()
+      .from(timesheetExports)
+      .orderBy(desc(timesheetExports.createdAt));
+  }
+
+  async createTimesheetExport(export_: InsertTimesheetExport): Promise<TimesheetExport> {
+    const [created] = await db.insert(timesheetExports).values(export_).returning();
+    return created;
   }
 
 }

@@ -24,7 +24,8 @@ import {
   insertExtraWorkSchema,
   insertMaterialPurchaseSchema,
   insertJobContactSchema,
-  insertJobTaskSchema
+  insertJobTaskSchema,
+  insertTimesheetExportSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -599,6 +600,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Payroll export route
+  // Get timesheet exports route
+  app.get("/api/timesheet/exports", async (req, res) => {
+    try {
+      const exports = await storage.getTimesheetExports();
+      res.json(exports);
+    } catch (error) {
+      console.error("Error fetching timesheet exports:", error);
+      res.status(500).json({ message: "Failed to fetch timesheet exports" });
+    }
+  });
+
   app.post("/api/timesheet/export", async (req, res) => {
     try {
       const { startDate, endDate, format } = req.body;
@@ -654,7 +666,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           for (const entry of data.entries) {
             const clockIn = new Date(entry.clockIn);
             const clockOut = entry.clockOut ? new Date(entry.clockOut) : null;
-            const hours = entry.totalHours || '0';
+            const hours = entry.workingHours || entry.totalHours || '0';
             const rate = data.employee.hourlyRate || '0';
             const pay = (parseFloat(hours) * parseFloat(rate)).toFixed(2);
             
@@ -665,6 +677,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.setHeader('Content-Type', 'text/csv');
         res.setHeader('Content-Disposition', `attachment; filename=timesheet_${startDate}_to_${endDate}.csv`);
         return res.send(csvContent);
+      }
+
+      // Generate BizChecks format - compatible with payroll processing
+      if (format === 'bizChecks') {
+        let bizChecksContent = 'Employee ID,Employee Name,Pay Period Start,Pay Period End,Regular Hours,Overtime Hours,Total Hours,Hourly Rate,Regular Pay,Overtime Pay,Total Pay,Lunch Deducted\n';
+        
+        for (const [employeeId, data] of Array.from(employeeData.entries())) {
+          const regularHours = Math.min(data.totalHours, 40);
+          const overtimeHours = Math.max(data.totalHours - 40, 0);
+          const hourlyRate = parseFloat(data.employee.hourlyRate || '0');
+          const regularPay = regularHours * hourlyRate;
+          const overtimePay = overtimeHours * hourlyRate * 1.5; // 1.5x overtime rate
+          const totalPay = regularPay + overtimePay;
+          
+          // Check if any entries had lunch deducted
+          const hasLunchDeduction = data.entries.some(entry => entry.lunchDeducted && !entry.noLunchTaken);
+          
+          bizChecksContent += `"${employeeId}","${data.employee.name}","${startDate}","${endDate}","${regularHours.toFixed(2)}","${overtimeHours.toFixed(2)}","${data.totalHours.toFixed(2)}","${hourlyRate.toFixed(2)}","${regularPay.toFixed(2)}","${overtimePay.toFixed(2)}","${totalPay.toFixed(2)}","${hasLunchDeduction ? 'Yes' : 'No'}"\n`;
+        }
+        
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename=bizchecks_payroll_${startDate}_to_${endDate}.csv`);
+        return res.send(bizChecksContent);
+      }
+
+      // Record the export in the database for audit trail
+      try {
+        const userId = (req.user as any)?.claims?.sub || 'system';
+        const totalHours = Array.from(employeeData.values()).reduce((sum, data) => sum + data.totalHours, 0);
+        const totalEmployees = employeeData.size;
+        
+        await storage.createTimesheetExport({
+          periodStart: new Date(startDate),
+          periodEnd: new Date(endDate),
+          format: format,
+          totalHours: totalHours.toString(),
+          totalEmployees: totalEmployees,
+          exportedBy: userId
+        });
+      } catch (dbError) {
+        console.error("Error recording export:", dbError);
+        // Continue with response even if recording fails
       }
 
       // Return summary for other formats
@@ -684,6 +738,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
     } catch (error) {
+      console.error("Export error:", error);
       res.status(500).json({ message: "Failed to export timesheet" });
     }
   });

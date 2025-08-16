@@ -58,6 +58,21 @@ export const timeEntries = pgTable("time_entries", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Payroll export tracking table
+export const timesheetExports = pgTable("timesheet_exports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  exportedBy: varchar("exported_by").notNull(),
+  exportFormat: text("export_format").notNull(), // bizchecks, csv, excel
+  startDate: timestamp("start_date").notNull(),
+  endDate: timestamp("end_date").notNull(),
+  totalEmployees: integer("total_employees").notNull().default(0),
+  totalEntries: integer("total_entries").notNull().default(0),
+  totalHours: decimal("total_hours", { precision: 10, scale: 2 }).notNull().default("0"),
+  fileName: text("file_name"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const jobs = pgTable("jobs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   jobNumber: text("job_number").notNull().unique(),
@@ -245,20 +260,7 @@ export const shopSchedule = pgTable("shop_schedule", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-// Enhanced time entries for payroll
-export const timesheetExports = pgTable("timesheet_exports", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  exportDate: timestamp("export_date").notNull().defaultNow(),
-  periodStart: timestamp("period_start").notNull(),
-  periodEnd: timestamp("period_end").notNull(),
-  fileName: text("file_name"),
-  fileUrl: text("file_url"),
-  exportFormat: text("export_format").notNull().default("csv"), // csv, excel, bizChecks
-  totalEntries: integer("total_entries"),
-  totalHours: decimal("total_hours", { precision: 8, scale: 2 }),
-  notes: text("notes"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+
 
 // Notifications for employee task assignments and updates
 export const notifications = pgTable("notifications", {
@@ -377,7 +379,6 @@ export const insertShopScheduleSchema = createInsertSchema(shopSchedule).omit({
 export const insertTimesheetExportSchema = createInsertSchema(timesheetExports).omit({
   id: true,
   createdAt: true,
-  exportDate: true,
 });
 
 export const insertNotificationSchema = createInsertSchema(notifications).omit({
