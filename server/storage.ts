@@ -1279,7 +1279,6 @@ export class MemStorage implements IStorage {
     return {
       id,
       ...export_,
-      exportDate: new Date(),
       createdAt: new Date(),
     };
   }
@@ -2145,7 +2144,6 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(leaderboards)
       .where(eq(leaderboards.period, period))
-      .where(eq(leaderboards.category, category))
       .orderBy(leaderboards.rank);
   }
 
