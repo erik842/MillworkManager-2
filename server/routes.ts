@@ -119,6 +119,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Company directory route (All authenticated users can access)
+  app.get("/api/company-directory", isAuthenticated, async (req, res) => {
+    try {
+      const employees = await storage.getEmployees();
+      // Return only basic contact information for all users
+      const publicEmployeeInfo = employees
+        .filter(emp => emp.isActive)
+        .map(emp => ({
+          id: emp.id,
+          name: emp.name,
+          username: emp.username,
+          phoneNumber: emp.phoneNumber,
+          isActive: emp.isActive,
+          createdAt: emp.createdAt
+        }));
+      res.json(publicEmployeeInfo);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch company directory" });
+    }
+  });
+
   app.post("/api/employees", requireRole('admin'), async (req, res) => {
     try {
       console.log("Creating employee with data:", JSON.stringify(req.body, null, 2));

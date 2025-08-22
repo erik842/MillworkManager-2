@@ -12,7 +12,7 @@ export default function CompanyComms() {
   const { t } = useLanguage();
   
   const { data: employees = [], isLoading, error } = useQuery<Employee[]>({
-    queryKey: ["/api/employees"],
+    queryKey: ["/api/company-directory"],
   });
 
   // Filter active employees and sort alphabetically
