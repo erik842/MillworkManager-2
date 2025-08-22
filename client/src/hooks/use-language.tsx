@@ -1,11 +1,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { Language } from '@/lib/translations';
+import { translations } from '@/lib/translations';
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   isAdmin: boolean;
   setIsAdmin: (admin: boolean) => void;
+  t: (key: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -33,8 +35,13 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     localStorage.setItem('millwork-admin-mode', isAdmin.toString());
   }, [isAdmin]);
 
+  const t = (key: string) => {
+    const translation = translations[language];
+    return translation[key as keyof typeof translation] || key;
+  };
+
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, isAdmin, setIsAdmin }}>
+    <LanguageContext.Provider value={{ language, setLanguage, isAdmin, setIsAdmin, t }}>
       {children}
     </LanguageContext.Provider>
   );

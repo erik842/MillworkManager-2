@@ -137,22 +137,36 @@ export default function Home() {
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Generate and manage material cutlists
                 </p>
-                <Button className="w-full">View Cutlists</Button>
+                <Button className="w-full py-3 text-base">View Cutlists</Button>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link href="/company-comms">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
+              <CardHeader className="text-center pb-3 pt-6">
+                <CardTitle className="text-lg sm:text-xl">Team Directory</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center pb-6">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  Contact information for all team members
+                </p>
+                <Button className="w-full py-3 text-base">View Directory</Button>
               </CardContent>
             </Card>
           </Link>
 
           {user?.role === 'admin' && (
             <Link href="/employees">
-              <Card className="cursor-pointer hover:shadow-lg transition-shadow">
-                <CardHeader className="text-center pb-3">
-                  <CardTitle className="text-lg">Employees</CardTitle>
+              <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
+                <CardHeader className="text-center pb-3 pt-6">
+                  <CardTitle className="text-lg sm:text-xl">Employees</CardTitle>
                 </CardHeader>
-                <CardContent className="text-center">
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-                    Add and manage team members
+                <CardContent className="text-center pb-6">
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                    Add and manage team members (Admin Only)
                   </p>
-                  <Button className="w-full">Manage Team</Button>
+                  <Button className="w-full py-3 text-base">Manage Team</Button>
                 </CardContent>
               </Card>
             </Link>

@@ -44,6 +44,14 @@ export const translations = {
     activeEmployees: "Active Employees",
     avgHoursPerEmployee: "Avg Hours/Employee",
     
+    // Company Directory
+    company_directory: "Company Directory",
+    team_contact_information: "Team contact information",
+    active_employees: "Active Employees",
+    no_employees_found: "No Employees Found",
+    employees_will_appear_here: "Team members will appear here when added",
+    joined: "Joined",
+    
     // Time Records
     allTimeRecords: "All Time Records",
     filterByJob: "Filter by Job",
@@ -73,6 +81,10 @@ export const translations = {
     export: "Export",
     download: "Download",
     save: "Save",
+    back: "Back",
+    
+    // Common
+    error_loading_data: "Error loading data",
     cancel: "Cancel",
     edit: "Edit",
     delete: "Delete",
@@ -296,6 +308,14 @@ export const translations = {
     activeEmployees: "Funcionários Ativos",
     avgHoursPerEmployee: "Média Horas/Funcionário",
     
+    // Company Directory
+    company_directory: "Diretório da Empresa",
+    team_contact_information: "Informações de contato da equipe",
+    active_employees: "Funcionários Ativos",
+    no_employees_found: "Nenhum Funcionário Encontrado",
+    employees_will_appear_here: "Os membros da equipe aparecerão aqui quando adicionados",
+    joined: "Entrou em",
+    
     // Time Records
     allTimeRecords: "Todos os Registros",
     filterByJob: "Filtrar por Trabalho",
@@ -325,11 +345,15 @@ export const translations = {
     export: "Exportar",
     download: "Baixar",
     save: "Salvar",
+    back: "Voltar",
     cancel: "Cancelar",
     edit: "Editar",
     delete: "Deletar",
     configure: "Configurar",
     close: "Fechar",
+    
+    // Common
+    error_loading_data: "Erro ao carregar dados",
     
     // Job Location Management
     jobLocationManagement: "Gestão de Locais de Trabalho",
