@@ -47,7 +47,17 @@ export default function CompanyComms() {
           </div>
           <Card>
             <CardContent className="p-6">
-              <p className="text-red-600">{t('error_loading_data')}</p>
+              <div className="text-center space-y-4">
+                <p className="text-red-600">Unable to load team directory</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Please login first to access the company directory.
+                </p>
+                <Button asChild>
+                  <a href="/api/login" data-testid="button-login">
+                    Login to View Directory
+                  </a>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </div>
