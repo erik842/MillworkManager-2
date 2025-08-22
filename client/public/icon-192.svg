@@ -1,0 +1,14 @@
+<svg width="192" height="192" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="192" height="192" rx="24" fill="#2563eb"/>
+  <g transform="translate(32, 32)">
+    <!-- Hammer and Saw Icon for Millwork -->
+    <path d="M20 20L40 40M40 20L20 40" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <path d="M60 60L80 80M80 60L60 80" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <rect x="45" y="45" width="30" height="30" rx="4" fill="white"/>
+    <text x="60" y="65" text-anchor="middle" fill="#2563eb" font-family="Arial, sans-serif" font-size="20" font-weight="bold">W</text>
+  </g>
+  <!-- Time tracking dots -->
+  <circle cx="156" cy="36" r="6" fill="#10b981"/>
+  <circle cx="156" cy="60" r="6" fill="#f59e0b"/>
+  <circle cx="156" cy="84" r="6" fill="#ef4444"/>
+</svg>
