@@ -117,3 +117,12 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - **Bundle Optimization**: Removed backup components to reduce bundle size from 1.1MB
 - **TypeScript Cleanup**: Addressed critical type safety issues for production deployment
 - **Production Readiness**: App is fully configured for Replit deployment with proper secrets and build process
+
+### August 28, 2025 (Standard Operating Procedures System)
+- **SOP Main Page**: Added Standard Operating Procedures tab to home page with professional card design
+- **Three Core Categories**: Installation Procedures, Training & Development, and Daily Operations
+- **Individual Procedure Pages**: Created dedicated pages for each SOP category with detailed templates
+- **Structured Content Framework**: Each procedure includes status tracking, step-by-step outlines, and customization buttons
+- **Mobile-Responsive Design**: Full mobile optimization for field access on phones and tablets
+- **Navigation System**: Proper routing between main SOP page and individual category pages
+- **Ready for Customization**: Framework in place for adding company-specific procedures, photos, and standards

@@ -15,6 +15,9 @@ import Workflow from "@/pages/Workflow";
 import Employees from "@/pages/Employees";
 import CompanyComms from "@/pages/CompanyComms";
 import StandardOperatingProcedures from "@/pages/StandardOperatingProcedures";
+import InstallationProcedures from "@/pages/sop/InstallationProcedures";
+import TrainingDevelopment from "@/pages/sop/TrainingDevelopment";
+import DailyOperations from "@/pages/sop/DailyOperations";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -38,6 +41,9 @@ function Router() {
           <Route path="/workflow" component={Workflow} />
           <Route path="/company-comms" component={CompanyComms} />
           <Route path="/sop" component={StandardOperatingProcedures} />
+          <Route path="/sop/installation" component={InstallationProcedures} />
+          <Route path="/sop/training" component={TrainingDevelopment} />
+          <Route path="/sop/operations" component={DailyOperations} />
           <Route path="/employees" component={Employees} />
         </>
       )}

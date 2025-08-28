@@ -120,10 +120,12 @@ export default function StandardOperatingProcedures() {
                       </div>
                     ))}
                   </div>
-                  <Button variant="outline" className="w-full" data-testid={`button-view-${category.id}`}>
-                    <FileText className="h-4 w-4 mr-2" />
-                    View Procedures
-                  </Button>
+                  <Link href={`/sop/${category.id}`}>
+                    <Button variant="outline" className="w-full" data-testid={`button-view-${category.id}`}>
+                      <FileText className="h-4 w-4 mr-2" />
+                      View Procedures
+                    </Button>
+                  </Link>
                 </CardContent>
               </Card>
             );
