@@ -14,6 +14,7 @@ import Cutlists from "@/pages/Cutlists";
 import Workflow from "@/pages/Workflow";
 import Employees from "@/pages/Employees";
 import CompanyComms from "@/pages/CompanyComms";
+import StandardOperatingProcedures from "@/pages/StandardOperatingProcedures";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -36,6 +37,7 @@ function Router() {
           <Route path="/cutlists" component={Cutlists} />
           <Route path="/workflow" component={Workflow} />
           <Route path="/company-comms" component={CompanyComms} />
+          <Route path="/sop" component={StandardOperatingProcedures} />
           <Route path="/employees" component={Employees} />
         </>
       )}
