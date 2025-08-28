@@ -10,62 +10,6 @@ export default function StandardOperatingProcedures() {
 
   const sopCategories = [
     {
-      id: "safety",
-      title: "Safety Procedures",
-      icon: AlertTriangle,
-      color: "bg-red-600",
-      description: "Safety protocols and emergency procedures",
-      procedures: [
-        "Personal Protective Equipment (PPE) Requirements",
-        "Machine Safety Protocols", 
-        "Emergency Evacuation Procedures",
-        "Accident Reporting Process",
-        "Chemical Handling Guidelines"
-      ]
-    },
-    {
-      id: "quality",
-      title: "Quality Control",
-      icon: CheckCircle,
-      color: "bg-green-600", 
-      description: "Quality standards and inspection procedures",
-      procedures: [
-        "Material Inspection Checklist",
-        "Finished Product Quality Standards",
-        "Customer Approval Process",
-        "Rework and Correction Procedures",
-        "Final Delivery Inspection"
-      ]
-    },
-    {
-      id: "operations",
-      title: "Daily Operations",
-      icon: Clock,
-      color: "bg-blue-600",
-      description: "Standard work procedures and processes",
-      procedures: [
-        "Morning Setup Procedures",
-        "Time Tracking Guidelines",
-        "Job Site Setup Protocol",
-        "End of Day Cleanup Checklist", 
-        "Equipment Maintenance Schedule"
-      ]
-    },
-    {
-      id: "communication",
-      title: "Communication Protocols",
-      icon: Users,
-      color: "bg-purple-600",
-      description: "Team communication and reporting standards",
-      procedures: [
-        "Daily Check-in Requirements",
-        "Customer Communication Guidelines",
-        "Progress Reporting Format",
-        "Issue Escalation Process",
-        "Documentation Standards"
-      ]
-    },
-    {
       id: "installation",
       title: "Installation Procedures",
       icon: FileText,
@@ -91,6 +35,20 @@ export default function StandardOperatingProcedures() {
         "Skill Assessment Guidelines",
         "Continuing Education Programs",
         "Certification Requirements"
+      ]
+    },
+    {
+      id: "operations",
+      title: "Daily Operations",
+      icon: Clock,
+      color: "bg-blue-600",
+      description: "Standard work procedures and processes",
+      procedures: [
+        "Morning Setup Procedures",
+        "Time Tracking Guidelines",
+        "Job Site Setup Protocol",
+        "End of Day Cleanup Checklist", 
+        "Equipment Maintenance Schedule"
       ]
     }
   ];
