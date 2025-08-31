@@ -126,3 +126,12 @@ Ward Millwork Manager is a comprehensive web application designed for managing i
 - **Mobile-Responsive Design**: Full mobile optimization for field access on phones and tablets
 - **Navigation System**: Proper routing between main SOP page and individual category pages
 - **Ready for Customization**: Framework in place for adding company-specific procedures, photos, and standards
+
+### August 31, 2025 (Recent Rework & Field Tasks Enhancement)
+- **Recent Rework System**: Implemented comprehensive project issue tracking system with root cause analysis, solutions, and prevention planning
+- **Issue Management**: Complete workflow for documenting problems, tracking solutions, and building knowledge base to prevent recurring issues
+- **Team Directory Enhancement**: Verified and optimized company directory showing all employee contact information accessible to all authenticated users
+- **Field Tasks Documentation**: Added comprehensive list of 9 core millwork installation procedures to SOP system:
+  - Door Install, Pocket Doors, Exterior Door Trim, Cased Openings, Window Trim, Baseboard, Crown Moulding, Wall Paneling, Coffered Ceilings
+- **Professional Procedure Framework**: Each field task includes 5-step installation workflow with professional descriptions and ready status
+- **Expandable System**: Framework prepared for additional field tasks as requested by user (list to be uploaded later)
