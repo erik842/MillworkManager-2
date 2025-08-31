@@ -10,68 +10,120 @@ export default function InstallationProcedures() {
 
   const procedures = [
     {
-      id: "cabinet-installation",
-      title: "Cabinet Installation Process",
-      status: "draft",
-      description: "Complete step-by-step cabinet installation procedures",
+      id: "door-install",
+      title: "Door Install",
+      status: "ready",
+      description: "Standard procedures for interior door installation",
       steps: [
-        "Site preparation and measurement verification",
-        "Layout marking and leveling", 
-        "Base cabinet installation",
-        "Wall cabinet installation",
-        "Final adjustments and alignment"
+        "Site measurement and preparation",
+        "Frame alignment and leveling",
+        "Door hanging and adjustment",
+        "Hardware installation",
+        "Final inspection and operation test"
       ]
     },
     {
-      id: "trim-molding",
-      title: "Trim and Molding Installation",
-      status: "draft",
-      description: "Standard procedures for trim and molding work",
+      id: "pocket-doors",
+      title: "Pocket Doors",
+      status: "ready",
+      description: "Installation procedures for pocket door systems",
       steps: [
-        "Material preparation and cutting",
-        "Corner joint preparation",
-        "Installation sequence",
-        "Finishing and touch-up",
-        "Quality inspection checklist"
+        "Rough opening verification",
+        "Frame assembly and installation",
+        "Track and hardware mounting",
+        "Door hanging and adjustment",
+        "Smooth operation testing"
       ]
     },
     {
-      id: "hardware-installation",
-      title: "Hardware Installation Standards",
-      status: "draft", 
-      description: "Guidelines for installing cabinet hardware",
+      id: "exterior-door-trim",
+      title: "Exterior Door Trim",
+      status: "ready", 
+      description: "Weatherproof exterior door trim installation",
       steps: [
-        "Hardware layout and marking",
-        "Drilling templates and guides",
-        "Installation techniques",
-        "Adjustment procedures",
-        "Final inspection requirements"
+        "Weather protection setup",
+        "Trim measurement and cutting",
+        "Caulking and sealing procedures",
+        "Trim installation and fastening",
+        "Weather seal inspection"
       ]
     },
     {
-      id: "site-cleanup",
-      title: "Site Cleanup Requirements",
-      status: "draft",
-      description: "Standard cleanup procedures for job sites",
+      id: "cased-openings",
+      title: "Cased Openings",
+      status: "ready",
+      description: "Professional cased opening installation procedures",
       steps: [
-        "Daily cleanup requirements",
-        "Tool and material organization",
-        "Debris removal procedures",
-        "Customer area protection",
-        "Final site inspection"
+        "Opening measurement and squaring",
+        "Jamb installation and shimming",
+        "Casing layout and cutting",
+        "Mitered corner assembly",
+        "Final trim installation"
       ]
     },
     {
-      id: "customer-walkthrough",
-      title: "Customer Walkthrough Checklist",
-      status: "draft",
-      description: "Procedures for final customer inspection",
+      id: "window-trim",
+      title: "Window Trim",
+      status: "ready",
+      description: "Interior window trim and casing installation",
       steps: [
-        "Pre-walkthrough preparation",
-        "Demonstration of features",
-        "Quality review process",
-        "Documentation requirements",
-        "Customer sign-off procedures"
+        "Window frame inspection",
+        "Sill and apron installation",
+        "Side and head casing cutting",
+        "Corner joint assembly",
+        "Caulking and finishing"
+      ]
+    },
+    {
+      id: "baseboard",
+      title: "Baseboard",
+      status: "ready",
+      description: "Professional baseboard installation procedures",
+      steps: [
+        "Wall preparation and cleaning",
+        "Inside and outside corner cutting",
+        "Scribe fitting techniques",
+        "Nailing and fastening methods",
+        "Caulking and touch-up procedures"
+      ]
+    },
+    {
+      id: "crown-moulding",
+      title: "Crown Moulding",
+      status: "ready",
+      description: "Crown moulding installation and finishing",
+      steps: [
+        "Ceiling and wall preparation",
+        "Compound miter cutting techniques",
+        "Backing block installation",
+        "Crown installation sequence",
+        "Joint filling and finishing"
+      ]
+    },
+    {
+      id: "wall-paneling",
+      title: "Wall Paneling",
+      status: "ready",
+      description: "Decorative wall paneling installation",
+      steps: [
+        "Wall layout and design transfer",
+        "Furring strip installation",
+        "Panel cutting and fitting",
+        "Installation sequence and fastening",
+        "Trim and finishing details"
+      ]
+    },
+    {
+      id: "coffered-ceilings",
+      title: "Coffered Ceilings",
+      status: "ready",
+      description: "Complex coffered ceiling construction procedures",
+      steps: [
+        "Ceiling layout and grid planning",
+        "Beam installation and alignment",
+        "Coffer box construction",
+        "Trim and molding installation",
+        "Final assembly and finishing"
       ]
     }
   ];
