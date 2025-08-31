@@ -170,6 +170,20 @@ export default function Home() {
             </Card>
           </Link>
 
+          <Link href="/recent-rework">
+            <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
+              <CardHeader className="text-center pb-3 pt-6">
+                <CardTitle className="text-lg sm:text-xl">Recent Rework</CardTitle>
+              </CardHeader>
+              <CardContent className="text-center pb-6">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  Track project issues and improvement solutions
+                </p>
+                <Button className="w-full py-3 text-base">View Rework Log</Button>
+              </CardContent>
+            </Card>
+          </Link>
+
           {user?.role === 'admin' && (
             <Link href="/employees">
               <Card className="cursor-pointer hover:shadow-lg transition-shadow active:scale-95 transition-transform">
